@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>บทเรียนคอร์ดสากลเชิงลึก (Chord Functions, 7th & Tensions)</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #09090b;
+      --panel-bg: #121217;
+      --panel-border: #272730;
+      
+      --gold-primary: #f59e0b;
+      --gold-light: #fbbf24;
+      --gold-glow: rgba(245, 158, 11, 0.25);
+      
+      --neon-cyan: #06b6d4;
+      --neon-purple: #a855f7;
+      --neon-pink: #ec4899;
+      --accent-red: #ef4444;
+      --accent-green: #10b981;
+      
+      --text-white: #f4f4f5;
+      --text-gray: #a1a1aa;
+      
+      --font-title: 'Outfit', 'Sarabun', sans-serif;
+      --font-body: 'Sarabun', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-dark);
+      color: var(--text-white);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .lesson-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #271e05, #121217);
+      border: 1px solid var(--gold-primary);
+      color: var(--gold-light);
+      padding: 0.4rem 1.2rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 1rem;
+      box-shadow: 0 0 15px var(--gold-glow);
+    }
+
+    h1 {
+      font-family: var(--font-title);
+      font-size: 2.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 40%, var(--gold-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--text-gray);
+      font-size: 1.15rem;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    /* Tab Controls */
+    .tabs-container {
+      display: flex;
+      justify-content: center;
+      gap: 0.8rem;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      color: var(--text-gray);
+      padding: 0.8rem 1.6rem;
+      border-radius: 12px;
+      font-family: var(--font-title);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--gold-primary);
+      color: var(--text-white);
+      transform: translateY(-2px);
+    }
+
+    .tab-btn.active {
+      background-color: var(--gold-primary);
+      border-color: var(--gold-primary);
+      color: var(--bg-dark);
+      box-shadow: 0 0 20px var(--gold-glow);
+    }
+
+    /* Panel layout */
+    .panel {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      font-family: var(--font-title);
+      font-size: 1.8rem;
+      color: var(--gold-light);
+      margin-bottom: 1.5rem;
+      border-left: 4px solid var(--gold-primary);
+      padding-left: 0.8rem;
+    }
+
+    p {
+      color: var(--text-gray);
+      margin-bottom: 1.2rem;
+      font-size: 1.05rem;
+    }
+
+    .bold-white {
+      color: var(--text-white);
+      font-weight: 600;
+    }
+
+    /* Interactive Chord Builder Styles */
+    .builder-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 850px) {
+      .builder-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .builder-controls {
+      background-color: #181820;
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .section-label {
+      font-family: var(--font-title);
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: var(--gold-light);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.6rem;
+    }
+
+    .btn-group-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .choice-btn {
+      background-color: #0c0c10;
+      border: 1.5px solid var(--panel-border);
+      color: var(--text-white);
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-family: var(--font-title);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--gold-primary);
+      background-color: #1c1c28;
+    }
+
+    .choice-btn.active {
+      background-color: var(--gold-primary);
+      border-color: var(--gold-primary);
+      color: var(--bg-dark);
+      box-shadow: 0 0 10px var(--gold-glow);
+    }
+
+    /* Tension Switches */
+    .tension-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+
+    .tension-btn {
+      background-color: #0c0c10;
+      border: 1.5px solid var(--panel-border);
+      color: var(--text-gray);
+      padding: 0.6rem 0.4rem;
+      border-radius: 8px;
+      font-family: var(--font-title);
+      font-weight: bold;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .tension-btn:hover {
+      border-color: var(--neon-cyan);
+      color: var(--text-white);
+    }
+
+    .tension-btn.active {
+      background-color: var(--neon-cyan);
+      border-color: var(--neon-cyan);
+      color: var(--bg-dark);
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.4);
+    }
+
+    .tension-btn.active-alt {
+      background-color: var(--neon-pink);
+      border-color: var(--neon-pink);
+      color: var(--bg-dark);
+      box-shadow: 0 0 10px rgba(236, 72, 153, 0.4);
+    }
+
+    /* Chord Display Console */
+    .chord-display-card {
+      background: linear-gradient(145deg, #1a1a24, #0e0e14);
+      border: 1.5px solid var(--panel-border);
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .chord-symbol-large {
+      font-family: var(--font-title);
+      font-size: 4rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      line-height: 1;
+      text-shadow: 0 0 20px var(--gold-glow);
+    }
+
+    .chord-formula-box {
+      background-color: #08080c;
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: left;
+    }
+
+    .formula-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .notes-breakdown {
+      font-family: var(--font-title);
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: var(--neon-cyan);
+      letter-spacing: 2px;
+    }
+
+    .play-chord-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .action-synth-btn {
+      background-color: var(--gold-primary);
+      color: var(--bg-dark);
+      border: none;
+      padding: 0.9rem 1rem;
+      border-radius: 30px;
+      font-family: var(--font-title);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 0 15px var(--gold-glow);
+    }
+
+    .action-synth-btn:hover {
+      background-color: var(--gold-light);
+      transform: translateY(-2px);
+    }
+
+    .action-synth-btn.secondary {
+      background-color: #272738;
+      color: var(--text-white);
+      border: 1px solid var(--panel-border);
+      box-shadow: none;
+    }
+
+    .action-synth-btn.secondary:hover {
+      background-color: #323247;
+      border-color: var(--neon-cyan);
+    }
+
+    /* Harmonic Functions Tab Styles */
+    .function-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .function-cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .function-card {
+      background-color: #14141c;
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .function-card.tonic { border-top: 4px solid var(--accent-green); }
+    .function-card.subdominant { border-top: 4px solid var(--neon-cyan); }
+    .function-card.dominant { border-top: 4px solid var(--accent-red); }
+
+    .func-title {
+      font-family: var(--font-title);
+      font-size: 1.4rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+    }
+
+    .tonic .func-title { color: var(--accent-green); }
+    .subdominant .func-title { color: var(--neon-cyan); }
+    .dominant .func-title { color: var(--accent-red); }
+
+    .func-badge {
+      font-size: 0.8rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-weight: bold;
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+
+    .tonic .func-badge { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); }
+    .subdominant .func-badge { background: rgba(6, 182, 212, 0.15); color: var(--neon-cyan); }
+    .dominant .func-badge { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+
+    /* Sound confirmation banner */
+    .sound-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0,0,0,0.85);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .sound-modal {
+      background-color: var(--panel-bg);
+      border: 2px solid var(--gold-primary);
+      padding: 2.5rem;
+      border-radius: 24px;
+      max-width: 500px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+      margin: 1rem;
+    }
+
+    .sound-modal h3 {
+      font-family: var(--font-title);
+      font-size: 1.8rem;
+      color: var(--gold-light);
+      margin-bottom: 1rem;
+    }
+
+    .sound-modal p {
+      margin-bottom: 2rem;
+    }
+
+    .sound-modal button {
+      background-color: var(--gold-primary);
+      color: var(--bg-dark);
+      border: none;
+      padding: 1rem 2.5rem;
+      border-radius: 50px;
+      font-family: var(--font-title);
+      font-weight: 800;
+      font-size: 1.15rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 0 15px var(--gold-glow);
+    }
+
+    .sound-modal button:hover {
+      background-color: var(--gold-light);
+      transform: scale(1.05);
+    }
+
+    /* Footer Nav */
+    .footer-nav {
+      margin-top: 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--panel-border);
+      padding-top: 2rem;
+    }
+
+    .quiz-link-btn {
+      background: linear-gradient(135deg, var(--gold-primary), #b45309);
+      color: var(--bg-dark);
+      border: none;
+      padding: 0.9rem 1.8rem;
+      border-radius: 50px;
+      font-family: var(--font-title);
+      font-weight: bold;
+      font-size: 1.1rem;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 0 15px var(--gold-glow);
+      transition: all 0.2s ease;
+    }
+
+    .quiz-link-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 25px var(--gold-glow);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- โมดอลเปิดเสียง Web Audio API -->
+  <div class="sound-overlay" id="soundOverlay">
+    <div class="sound-modal">
+      <h3>🎹 สตูดิโอทฤษฎีคอร์ดเชิงลึก</h3>
+      <p>สื่อการสอนนี้สามารถคำนวณสูตรโน้ตและสังเคราะห์เสียงคอร์ด 7th รวมถึงโน้ตสีสัน Tensions จริงผ่าน Web Audio API กรุณากดเปิดใช้งานระบบเสียงเพื่อเริ่มเรียนรู้</p>
+      <button onclick="enableAudio()">เปิดระบบเสียงและเริ่มเรียน</button>
+    </div>
+  </div>
+
+  <div class="container">
+    header>
+      <div class="lesson-badge">ทฤษฎีเสียงประสาน • Lesson 5</div>
+      <h1>คอร์ด 7th, Tensions & ฟังก์ชันคอร์ด</h1>
+      <p class="subtitle">เรียนรู้โครงสร้างคอร์ดขั้นสูง ตัวเลขสีสัน (Tensions) และหน้าที่อารมณ์เพลง (Harmonic Functions)</p>
+    </header
+
+    <!-- แท็บเมนู -->
+    <div class="tabs-container">
+      <button class="tab-btn active" onclick="switchTab('builder')">🎛️ เครื่องมือผสมคอร์ด 7th & Tensions</button>
+      <button class="tab-btn" onclick="switchTab('functions')">🏛️ ฟังก์ชันของคอร์ด (Harmonic Functions)</button>
+    </div>
+
+    <!-- แท็บที่ 1: เครื่องมือผสมคอร์ด -->
+    <div class="panel active" id="tab-builder">
+      <h2>เครื่องผสมและฟังเสียงคอร์ด (Interactive Chord Builder)</h2>
+      <p>เลือกคอร์ด 7th และทดลองกดเพิ่มโน้ตสีสัน <span class="bold-white" style="color: var(--neon-cyan);">Tensions (9, 11, 13)</span> หรือ <span class="bold-white" style="color: var(--neon-pink);">Altered Tensions (b9, #9, #11, b13)</span> เพื่อดูสูตรโครงสร้างโน้ตและฟังการผสมเสียงประสานได้ทันที!</p>
+
+      <div class="builder-layout">
+        <!-- ฝั่งตัวเลือกกดควบคุม -->
+        <div class="builder-controls">
+          <!-- 1. เลือก Root Note -->
+          <div>
+            <div class="section-label">1. เลือกโน้ตเบสหลัก (Root Note)</div>
+            <div class="btn-group-row">
+              <button class="choice-btn active" onclick="selectRoot('C')" id="root-C">C</button>
+              <button class="choice-btn" onclick="selectRoot('D')" id="root-D">D</button>
+              <button class="choice-btn" onclick="selectRoot('E')" id="root-E">E</button>
+              <button class="choice-btn" onclick="selectRoot('F')" id="root-F">F</button>
+              <button class="choice-btn" onclick="selectRoot('G')" id="root-G">G</button>
+              <button class="choice-btn" onclick="selectRoot('A')" id="root-A">A</button>
+              <button class="choice-btn" onclick="selectRoot('B')" id="root-B">B</button>
+            </div>
+          </div>
+
+          <!-- 2. เลือกประเภทคอร์ด 7th -->
+          <div>
+            <div class="section-label">2. เลือกโครงสร้างคอร์ด 7th (Chord Type)</div>
+            <div class="btn-group-row">
+              <button class="choice-btn active" onclick="selectType('Maj7')" id="type-Maj7">Major 7th (Maj7)</button>
+              <button class="choice-btn" onclick="selectType('m7')" id="type-m7">Minor 7th (m7)</button>
+              <button class="choice-btn" onclick="selectType('7')" id="type-7">Dominant 7th (7)</button>
+              <button class="choice-btn" onclick="selectType('m7b5')" id="type-m7b5">Half-Dim (m7b5)</button>
+              <button class="choice-btn" onclick="selectType('dim7')" id="type-dim7">Diminished 7th (dim7)</button>
+              <button class="choice-btn" onclick="selectType('mMaj7')" id="type-mMaj7">Minor Major 7th</button>
+            </div>
+          </div>
+
+          <!-- 3. เลือกเพิ่ม Tensions สีสัน -->
+          <div>
+            <div class="section-label">3. เติมตัวเลขสีสัน (Tensions & Extensions)</div>
+            <div class="tension-grid">
+              <button class="tension-btn" onclick="toggleTension('9')" id="ten-9">9th</button>
+              <button class="tension-btn" onclick="toggleTension('11')" id="ten-11">11th</button>
+              <button class="tension-btn" onclick="toggleTension('13')" id="ten-13">13th</button>
+              <button class="tension-btn" onclick="toggleTension('b9')" id="ten-b9">♭9 (Flat 9)</button>
+              <button class="tension-btn" onclick="toggleTension('#9')" id="ten-#9">♯9 (Sharp 9)</button>
+              <button class="tension-btn" onclick="toggleTension('#11')" id="ten-#11">♯11 (Sharp 11)</button>
+            </div>
+            <p style="font-size: 0.8rem; margin-top: 0.5rem; color: var(--text-gray);">* หมายเหตุ: Altered Tensions (♭9, ♯9, ♯11) นิยมใช้เติมมิติในคอร์ด Dominant 7th</p>
+          </div>
+        </div>
+
+        <!-- ฝั่งแสดงผลคอร์ดและเล่นเสียง -->
+        <div class="chord-display-card">
+          <div>
+            <div style="font-size: 0.85rem; color: var(--text-gray); text-transform: uppercase; letter-spacing: 1px;">สัญลักษณ์คอร์ดฉบับเต็ม</div>
+            <div class="chord-symbol-large" id="fullChordSymbol">Cmaj7</div>
+          </div>
+
+          <div class="chord-formula-box">
+            <div class="formula-row">
+              <span style="color: var(--text-gray);">สูตรโครงสร้างโน้ต:</span>
+              <span class="bold-white" id="chordFormulaText">1 - 3 - 5 - 7</span>
+            </div>
+            <div class="formula-row">
+              <span style="color: var(--text-gray);">โน้ตในคอร์ดจริง:</span>
+              <span class="notes-breakdown" id="chordNotesText">C - E - G - B</span>
+            </div>
+            <div class="formula-row" style="margin-bottom: 0;">
+              <span style="color: var(--text-gray);">อารมณ์และคุณลักษณะ:</span>
+              <span style="color: var(--gold-light);" id="chordEmotionText">อบอุ่น หรูหรา ฟังดูผ่อนคลายฝันๆ</span>
+            </div>
+          </div>
+
+          <div class="play-chord-actions">
+            <button class="action-synth-btn" onclick="playCurrentBuiltChord(false)">🔊 ดีดประสานเสียง</button>
+            <button class="action-synth-btn secondary" onclick="playCurrentBuiltChord(true)">🎹 เล่นแยกทีละโน้ต</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- แท็บที่ 2: ฟังก์ชันของคอร์ด -->
+    <div class="panel" id="tab-functions">
+      <h2>ฟังก์ชันของคอร์ด (Harmonic Functions)</h2>
+      <p>ในบทเพลง คอร์ดจะถูกจัดกลุ่มหน้าที่อารมณ์ออกเป็น 3 กลุ่มหลัก ได้แก่ <span class="bold-white" style="color: var(--accent-green);">Tonic</span> (ความผ่อนคลาย), <span class="bold-white" style="color: var(--neon-cyan);">Subdominant</span> (การเตรียมเคลื่อนไหว), และ <span class="bold-white" style="color: var(--accent-red);">Dominant</span> (ความตึงเครียดสูงสุด)</p>
+
+      <div class="function-cards-grid">
+        <!-- Tonic Card -->
+        <div class="function-card tonic">
+          <div>
+            <div class="func-title">1. Tonic (โทนิก)</div>
+            <div class="func-badge">ความผ่อนคลาย มั่นคง (Home)</div>
+            <p style="font-size: 0.95rem;">ทำหน้าที่เป็นจุดเริ่มต้นและจุดจบของเพลง สื่อถึงความรู้สึกปลอดภัย มั่นคง และคลี่คลายปัญหาในบทเพลง</p>
+            <ul style="margin-left: 1.2rem; font-size: 0.9rem; color: var(--text-gray); display: flex; flex-direction: column; gap: 0.4rem;">
+              <li><span class="bold-white">คอร์ดหลัก:</span> I (Cmaj7)</li>
+              <li><span class="bold-white">คอร์ดแทน:</span> vi (Am7), iii (Em7)</li>
+            </ul>
+          </div>
+          <button class="play-note-btn" style="margin-top: 1.2rem; width: 100%; justify-content: center;" onclick="playFunctionDemo(['Cmaj7', 'Am7', 'Em7'])">
+            🔊 ฟังคอร์ดแทนกลุ่ม Tonic
+          </button>
+        </div>
+
+        <!-- Subdominant Card -->
+        <div class="function-card subdominant">
+          <div>
+            <div class="func-title">2. Subdominant</div>
+            <div class="func-badge">การเคลื่อนไหว ลอยตัว (Movement)</div>
+            <p style="font-size: 0.95rem;">ทำหน้าที่นำพาเพลงออกจากความผ่อนคลายเดิม เกิดความลอยตัวกลางทาง เพื่อเตรียมส่งต่อเข้าหาคอร์ดตึงเครียด</p>
+            <ul style="margin-left: 1.2rem; font-size: 0.9rem; color: var(--text-gray); display: flex; flex-direction: column; gap: 0.4rem;">
+              <li><span class="bold-white">คอร์ดหลัก:</span> IV (Fmaj7)</li>
+              <li><span class="bold-white">คอร์ดแทน:</span> ii (Dm7)</li>
+            </ul>
+          </div>
+          <button class="play-note-btn" style="margin-top: 1.2rem; width: 100%; justify-content: center;" onclick="playFunctionDemo(['Fmaj7', 'Dm7'])">
+            🔊 ฟังคอร์ดกลุ่ม Subdominant
+          </button>
+        </div>
+
+        <!-- Dominant Card -->
+        <div class="function-card dominant">
+          <div>
+            <div class="func-title">3. Dominant (โดมิแนนท์)</div>
+            <div class="func-badge">ความตึงเครียดสูงสุด (Tension)</div>
+            <p style="font-size: 0.95rem;">ทำหน้าที่สร้างพลังงานตึงเครียดสูงสุดกระตุ้นผู้ฟัง เพื่อบังคับให้หูของผู้ฟังอยากฟังการคลายกลับเข้า Tonic</p>
+            <ul style="margin-left: 1.2rem; font-size: 0.9rem; color: var(--text-gray); display: flex; flex-direction: column; gap: 0.4rem;">
+              <li><span class="bold-white">คอร์ดหลัก:</span> V7 (G7, G7#9)</li>
+              <li><span class="bold-white">คอร์ดแทน:</span> vii° (Bm7b5)</li>
+            </ul>
+          </div>
+          <button class="play-note-btn" style="margin-top: 1.2rem; width: 100%; justify-content: center;" onclick="playFunctionDemo(['G7', 'G7#9', 'Bm7b5'])">
+            🔊 ฟังคอร์ดตึงเครียด Dominant
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ส่วนท้าย -->
+    <div class="footer-nav">
+      <div>
+        <p style="margin: 0; font-size: 0.95rem; color: var(--text-gray);">เข้าใจทฤษฎีคอร์ด 7th, Tensions และฟังก์ชันอารมณ์เรียบร้อยแล้ว</p>
+        <p style="margin: 0; font-size: 0.95rem; font-weight: bold; color: var(--text-white);">ทดสอบความรู้ความเข้าใจกับแบบทดสอบกันครับ!</p>
+      </div>
+      <a href="quiz.html" class="quiz-link-btn">
+        📝 ไปที่แบบทดสอบทฤษฎีคอร์ด ➔
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // --- ระบบจำลองเสียง (Web Audio API Synthesizer) ---
+    let audioCtx = null;
+
+    function enableAudio() {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      } catch (e) {
+        console.warn("Web Audio API is not supported or blocked:", e);
+      }
+      document.getElementById('soundOverlay').style.display = 'none';
+      updateChordDisplay();
+    }
+
+    // ตารางความถี่โน้ตสากล (Hz)
+    const pitchFrequencies = {
+      'C3': 130.81, 'C#3': 138.59, 'D3': 146.83, 'D#3': 155.56, 'E3': 164.81, 'F3': 174.61, 'F#3': 185.00, 'G3': 196.00, 'G#3': 207.65, 'A3': 220.00, 'A#3': 233.08, 'B3': 246.94,
+      'C4': 261.63, 'C#4': 277.18, 'D4': 293.66, 'D#4': 311.13, 'E4': 329.63, 'F4': 349.23, 'F#4': 369.99, 'G4': 392.00, 'G#4': 415.30, 'A4': 440.00, 'A#4': 466.16, 'B4': 493.88,
+      'C5': 523.25, 'C#5': 554.37, 'D5': 587.33, 'D#5': 622.25, 'E5': 659.25, 'F5': 698.46, 'F#5': 739.99, 'G5': 783.99, 'A5': 880.00
+    };
+
+    const chromScale = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+    function getOffsetNote(root, semitones) {
+      const idx = chromScale.indexOf(root);
+      if (idx === -1) return root;
+      const targetIdx = (idx + semitones) % 12;
+      const octaveShift = Math.floor((idx + semitones) / 12);
+      const name = chromScale[targetIdx];
+      const baseOctave = (root === 'A' || root === 'B') ? 3 : 3;
+      const octave = baseOctave + octaveShift;
+      return { note: name, key: `${name}${octave}` };
+    }
+
+    // --- การจัดการสถานะ Chord Builder ---
+    let currentRoot = 'C';
+    let currentType = 'Maj7';
+    let activeTensions = new Set();
+
+    function selectRoot(root) {
+      currentRoot = root;
+      document.querySelectorAll('.choice-btn[id^="root-"]').forEach(b => b.classList.remove('active'));
+      document.getElementById(`root-${root}`).classList.add('active');
+      updateChordDisplay();
+    }
+
+    function selectType(type) {
+      currentType = type;
+      document.querySelectorAll('.choice-btn[id^="type-"]').forEach(b => b.classList.remove('active'));
+      document.getElementById(`type-${type}`).classList.add('active');
+      updateChordDisplay();
+    }
+
+    function toggleTension(ten) {
+      if (activeTensions.has(ten)) {
+        activeTensions.delete(ten);
+      } else {
+        activeTensions.add(ten);
+      }
+      
+      const btn = document.getElementById(`ten-${ten}`);
+      if (ten.includes('b') || ten.includes('#')) {
+        btn.classList.toggle('active-alt');
+      } else {
+        btn.classList.toggle('active');
+      }
+
+      updateChordDisplay();
+    }
+
+    // คำนวณสูตรและชื่อคอร์ดแบบไดนามิก
+    function calculateChordData() {
+      let symbol = `${currentRoot}`;
+      let formula = '';
+      let semitones = [0]; // Root 1
+      let emotion = '';
+
+      // 1. กำหนดชนิดคอร์ดฐาน 7th
+      if (currentType === 'Maj7') {
+        symbol += 'maj7';
+        formula = '1 - 3 - 5 - 7';
+        semitones.push(4, 7, 11);
+        emotion = 'อบอุ่น หรูหรา ฟังดูผ่อนคลายฝันๆ สไตล์ป๊อป/แจ๊ส';
+      } else if (currentType === 'm7') {
+        symbol += 'm7';
+        formula = '1 - ♭3 - 5 - ♭7';
+        semitones.push(3, 7, 10);
+        emotion = 'นุ่มนวล ละมุน อึมครึมปานกลาง สไตล์ R&B/แจ๊ส';
+      } else if (currentType === '7') {
+        symbol += '7';
+        formula = '1 - 3 - 5 - ♭7';
+        semitones.push(4, 7, 10);
+        emotion = 'ตึงเครียด มีพลัง สไตล์บลูส์/ฟังก์/ร็อค';
+      } else if (currentType === 'm7b5') {
+        symbol += 'm7♭5';
+        formula = '1 - ♭3 - ♭5 - ♭7';
+        semitones.push(3, 6, 10);
+        emotion = 'เศร้า ลึกลับ ใช้ส่งเข้าหาคอร์ดไมเนอร์หลัก';
+      } else if (currentType === 'dim7') {
+        symbol += 'dim7';
+        formula = '1 - ♭3 - ♭5 - 𝄫7';
+        semitones.push(3, 6, 9);
+        emotion = 'ตึงเครียดดิ่งด่าน ลึกลับ ใช้สไลด์เป็นคอร์ดผ่าน';
+      } else if (currentType === 'mMaj7') {
+        symbol += 'm(maj7)';
+        formula = '1 - ♭3 - 5 - 7';
+        semitones.push(3, 7, 11);
+        emotion = 'ปริศนา ลึกลับ มีความซับซ้อน (คอร์ดสายลับ)';
+      }
+
+      // 2. ปรับแต่งตาม Tensions ที่เลือก
+      let tensionFormula = [];
+      if (activeTensions.has('9')) {
+        tensionFormula.push('9');
+        semitones.push(14); // 9th = 2nd + 12
+      }
+      if (activeTensions.has('11')) {
+        tensionFormula.push('11');
+        semitones.push(17);
+      }
+      if (activeTensions.has('13')) {
+        tensionFormula.push('13');
+        semitones.push(21);
+      }
+      if (activeTensions.has('b9')) {
+        tensionFormula.push('♭9');
+        semitones.push(13);
+      }
+      if (activeTensions.has('#9')) {
+        tensionFormula.push('♯9');
+        semitones.push(15);
+      }
+      if (activeTensions.has('#11')) {
+        tensionFormula.push('♯11');
+        semitones.push(18);
+      }
+
+      if (tensionFormula.length > 0) {
+        symbol += `(${tensionFormula.join(',')})`;
+        formula += ' - ' + tensionFormula.join(' - ');
+        emotion += ' (เสริมมิติสีสัน Tensions)';
+      }
+
+      // คำนวณรายชื่อโน้ตจริง
+      const notesList = semitones.map(st => getOffsetNote(currentRoot, st).note);
+
+      return {
+        symbol: symbol,
+        formula: formula,
+        notes: notesList.join(' - '),
+        semitones: semitones,
+        emotion: emotion
+      };
+    }
+
+    function updateChordDisplay() {
+      const data = calculateChordData();
+      document.getElementById('fullChordSymbol').textContent = data.symbol;
+      document.getElementById('chordFormulaText').textContent = data.formula;
+      document.getElementById('chordNotesText').textContent = data.notes;
+      document.getElementById('chordEmotionText').textContent = data.emotion;
+    }
+
+    // เล่นเสียงสังเคราะห์คอร์ด
+    function playCurrentBuiltChord(isArpeggio = false) {
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const data = calculateChordData();
+      const now = audioCtx.currentTime;
+
+      data.semitones.forEach((st, idx) => {
+        const offsetObj = getOffsetNote(currentRoot, st);
+        const pitchKey = offsetObj.key;
+        const freq = pitchFrequencies[pitchKey] || (261.63 * Math.pow(2, st/12));
+        
+        const delay = isArpeggio ? idx * 0.25 : idx * 0.02;
+        const duration = isArpeggio ? 1.2 : 2.0;
+
+        playSynthTone(freq, now + delay, duration);
+      });
+    }
+
+    function playSynthTone(freq, time, duration) {
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, time);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1200, time);
+      filter.frequency.exponentialRampToValueAtTime(150, time + duration - 0.1);
+
+      gainNode.gain.setValueAtTime(0, time);
+      gainNode.gain.linearRampToValueAtTime(0.3, time + 0.01);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+
+      osc.connect(filter);
+      filter.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      osc.start(time);
+      osc.stop(time + duration + 0.1);
+    }
+
+    // ตัวอย่างฟังคอร์ดกลุ่ม Harmonic Functions
+    function playFunctionDemo(chordsList) {
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      
+      const now = audioCtx.currentTime;
+      chordsList.forEach((chord, idx) => {
+        const delay = idx * 1.5;
+        // ตัวแปลงเสียงง่ายๆ
+        setTimeout(() => {
+          if (chord.includes('Cmaj7')) playChordByNotes(['C3', 'E3', 'G3', 'B3']);
+          else if (chord.includes('Am7')) playChordByNotes(['A2', 'C3', 'E3', 'G3']);
+          else if (chord.includes('Em7')) playChordByNotes(['E3', 'G3', 'B3', 'D4']);
+          else if (chord.includes('Fmaj7')) playChordByNotes(['F3', 'A3', 'C4', 'E4']);
+          else if (chord.includes('Dm7')) playChordByNotes(['D3', 'F3', 'A3', 'C4']);
+          else if (chord.includes('G7#9')) playChordByNotes(['G2', 'B2', 'F3', 'A#3']);
+          else if (chord.includes('G7')) playChordByNotes(['G2', 'B2', 'D3', 'F3']);
+          else if (chord.includes('Bm7b5')) playChordByNotes(['B2', 'D3', 'F3', 'A3']);
+        }, delay * 1000);
+      });
+    }
+
+    function playChordByNotes(notes) {
+      const now = audioCtx.currentTime;
+      notes.forEach((n, idx) => {
+        const freq = pitchFrequencies[n] || 440;
+        playSynthTone(freq, now + idx * 0.02, 1.4);
+      });
+    }
+
+    // --- จัดการแท็บ ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
+      
+      const clickedBtn = Array.from(document.querySelectorAll('.tab-btn')).find(btn => btn.getAttribute('onclick').includes(tabId));
+      if (clickedBtn) clickedBtn.classList.add('active');
+      
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+    }
+  </script>
+</body>
+</html>

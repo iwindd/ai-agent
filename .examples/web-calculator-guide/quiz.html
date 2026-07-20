@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แบบทดสอบประจำบทเรียน: Web Calculator Guide</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --text-color: #f8fafc;
+      --primary-color: #6366f1;
+      --primary-glow: rgba(99, 102, 241, 0.15);
+      --accent-color: #38bdf8;
+      --card-bg: #1e293b;
+      --border-color: #334155;
+      
+      --correct-color: #10b981;
+      --correct-bg: rgba(16, 185, 129, 0.1);
+      --wrong-color: #ef4444;
+      --wrong-bg: rgba(239, 68, 68, 0.1);
+
+      --font-title: 'Outfit', 'Sarabun', sans-serif;
+      --font-body: 'Sarabun', sans-serif;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    [data-theme="light"] {
+      --bg-color: #f8fafc;
+      --text-color: #0f172a;
+      --primary-color: #4f46e5;
+      --primary-glow: rgba(79, 70, 229, 0.1);
+      --accent-color: #0284c7;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --correct-bg: rgba(16, 185, 129, 0.08);
+      --wrong-bg: rgba(239, 68, 68, 0.08);
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .quiz-container {
+      width: 100%;
+      max-width: 700px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 2.5rem;
+      box-shadow: var(--shadow);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quiz-header {
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .quiz-title {
+      font-family: var(--font-title);
+      font-size: 2rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .quiz-subtitle {
+      font-size: 1.1rem;
+      opacity: 0.7;
+    }
+
+    .screen { display: none; }
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .quiz-type-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .selector-card {
+      background: var(--primary-glow);
+      border: 2px solid var(--border-color);
+      padding: 2rem;
+      border-radius: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .selector-card:hover {
+      border-color: var(--primary-color);
+      transform: translateY(-4px);
+    }
+    .selector-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: var(--primary-color);
+    }
+    .selector-card p { font-size: 0.95rem; opacity: 0.8; }
+
+    .progress-bar-outer {
+      width: 100%;
+      height: 6px;
+      background-color: var(--border-color);
+      border-radius: 3px;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-bar-inner {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary-color);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .question-number {
+      font-family: var(--font-title);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent-color);
+      margin-bottom: 0.5rem;
+    }
+
+    .question-text {
+      font-size: 1.35rem;
+      line-height: 1.6;
+      margin-bottom: 1.8rem;
+      font-weight: 600;
+    }
+
+    .options-list { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2rem; }
+
+    .option-btn {
+      background: transparent;
+      border: 1.5px solid var(--border-color);
+      color: var(--text-color);
+      padding: 1.1rem 1.5rem;
+      border-radius: 12px;
+      text-align: left;
+      font-size: 1.1rem;
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .option-btn:hover { background: var(--primary-glow); border-color: var(--primary-color); }
+    .option-btn.selected { background: var(--primary-glow); border-color: var(--primary-color); font-weight: 600; }
+
+    .feedback-box {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      border-radius: 12px;
+      display: none;
+      animation: slideDown 0.3s ease;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .feedback-box.correct { display: block; background-color: var(--correct-bg); border-left: 4px solid var(--correct-color); }
+    .feedback-box.wrong { display: block; background-color: var(--wrong-bg); border-left: 4px solid var(--wrong-color); }
+
+    .feedback-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .feedback-box.correct .feedback-title { color: var(--correct-color); }
+    .feedback-box.wrong .feedback-title { color: var(--wrong-color); }
+    .feedback-explanation { font-size: 1rem; line-height: 1.6; }
+
+    .action-row { display: flex; justify-content: flex-end; margin-top: 1.5rem; }
+    .primary-btn {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 0.9rem 1.8rem;
+      border-radius: 50px;
+      font-family: var(--font-title);
+      font-weight: 600;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .primary-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+    .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .result-score-circle {
+      width: 150px; height: 150px; border-radius: 50%;
+      border: 8px solid var(--primary-color);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      margin: 2rem auto; font-family: var(--font-title);
+    }
+    .score-num { font-size: 3rem; font-weight: 800; line-height: 1; }
+    .score-total { font-size: 1.1rem; opacity: 0.7; }
+    .result-comment { text-align: center; font-size: 1.25rem; margin-bottom: 2rem; font-weight: 600; }
+    .rag-recommendation {
+      background: var(--primary-glow); border: 1px dashed var(--primary-color);
+      padding: 1.5rem; border-radius: 16px; margin-top: 2rem; text-align: center;
+    }
+
+    .theme-btn-container { position: absolute; top: 1.5rem; right: 1.5rem; }
+    .theme-btn { background: transparent; border: none; color: var(--text-color); font-size: 1.2rem; cursor: pointer; opacity: 0.6; transition: opacity 0.2s; }
+    .theme-btn:hover { opacity: 1; }
+    .back-btn { margin-right: auto; background-color: var(--border-color); color: var(--text-color); }
+
+    @media (max-width: 600px) {
+      .quiz-container { padding: 1.5rem 1rem; }
+      .quiz-type-selector { grid-template-columns: 1fr; gap: 1rem; }
+      .quiz-title { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-container">
+    <div class="theme-btn-container">
+      <button class="theme-btn" id="themeToggleBtn">☀️</button>
+    </div>
+
+    <div class="quiz-header">
+      <div class="quiz-title" id="lessonTitle">[หัวข้อวิชา หรือ บทเรียน]</div>
+      <div class="quiz-subtitle">แบบทดสอบวัดผลการเรียนรู้แบบโต้ตอบ</div>
+    </div>
+
+    <div class="screen active" id="screenIntro">
+      <p style="text-align: center; font-size: 1.15rem; margin-bottom: 2rem;">
+        ยินดีต้อนรับสู่ระบบแบบทดสอบ โปรดเลือกประเภทการทำแบบทดสอบที่คุณต้องการด้านล่างนี้:
+      </p>
+      
+      <div class="quiz-type-selector">
+        <div class="selector-card" onclick="startQuiz('pre')">
+          <h3>📝 แบบทดสอบก่อนเรียน</h3>
+          <p>(Pre-Test) วัดความรู้พื้นฐานก่อนเริ่มศึกษาบทเรียน</p>
+        </div>
+        <div class="selector-card" onclick="startQuiz('post')">
+          <h3>🏆 แบบทดสอบหลังเรียน</h3>
+          <p>(Post-Test) ประเมินผลความเข้าใจหลังจบบทเรียน</p>
+        </div>
+      </div>
+      
+      <div class="action-row" style="justify-content: center;">
+          <button class="primary-btn back-btn" onclick="window.location.href='lesson/index.html'">กลับสู่สารบัญบทเรียน</button>
+      </div>
+    </div>
+
+    <div class="screen" id="screenQuestion">
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="quizProgress"></div>
+      </div>
+      
+      <div class="question-number" id="questionNum">ข้อที่ 1 จาก 5</div>
+      <div class="question-text" id="questionText">กำลังโหลดคำถาม...</div>
+
+      <div class="options-list" id="optionsContainer"></div>
+
+      <div class="feedback-box" id="feedbackBox">
+        <div class="feedback-title" id="feedbackTitle">คำตอบถูกต้อง!</div>
+        <div class="feedback-explanation" id="feedbackExplanation"></div>
+      </div>
+
+      <div class="action-row">
+        <button class="primary-btn" id="actionBtn" onclick="handleAction()" disabled>ตรวจคำตอบ</button>
+      </div>
+    </div>
+
+    <div class="screen" id="screenResult">
+      <h2 style="text-align: center; font-family: var(--font-title);">สรุปคะแนนสอบของคุณ</h2>
+      <div class="result-score-circle">
+        <span class="score-num" id="scoreValue">0</span>
+        <span class="score-total" id="scoreTotal">จาก 10 คะแนน</span>
+      </div>
+      
+      <div class="result-comment" id="resultComment">
+        ทำได้ดีมาก! คุณมีความเข้าใจบทเรียนนี้อย่างยอดเยี่ยม
+      </div>
+
+      <div class="action-row" style="justify-content: center; gap: 1rem; margin-top: 2rem;">
+        <button class="primary-btn" onclick="resetQuiz()">ทำข้อสอบอีกครั้ง</button>
+        <button class="primary-btn back-btn" onclick="window.location.href='lesson/index.html'">กลับสู่สารบัญบทเรียน</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const quizData = {
+      title: "Web Calculator Guide",
+      questions: [
+        {
+          question: "แท็ก HTML ใดที่เหมาะสมที่สุดสำหรับสร้างปุ่มบนเครื่องคิดเลข?",
+          options: [
+            "<div>",
+            "<span>",
+            "<input type='button'>",
+            "<button>"
+          ],
+          correct: 3,
+          explanation: "แท็ก <button> เหมาะสมที่สุดสำหรับการสร้างปุ่มที่ผู้ใช้สามารถคลิกได้ เพราะออกแบบมาเพื่อการโต้ตอบโดยเฉพาะ"
+        },
+        {
+          question: "คำสั่ง CSS ใดเหมาะที่สุดสำหรับการจัดปุ่มเครื่องคิดเลขเป็นรูปแบบตาราง?",
+          options: [
+            "display: inline-block;",
+            "display: flex;",
+            "display: grid;",
+            "display: table;"
+          ],
+          correct: 2,
+          explanation: "CSS Grid (display: grid;) ออกแบบมาโดยเฉพาะสำหรับการจัดวางเนื้อหาในรูปแบบตาราง 2 มิติ (แถวและคอลัมน์) ทำให้เหมาะมากสำหรับทำแผงปุ่มเครื่องคิดเลข"
+        },
+        {
+          question: "เหตุใดจึงไม่แนะนำให้ใช้ฟังก์ชัน eval() ในการคำนวณผลลัพธ์ของเครื่องคิดเลขเว็บ?",
+          options: [
+            "เพราะทำงานช้าเกินไป",
+            "เพราะเป็นช่องโหว่ด้านความปลอดภัยที่อาจทำให้เกิดการโจมตี (Code injection)",
+            "เพราะไม่รองรับการคำนวณจุดทศนิยม",
+            "เพราะรองรับเฉพาะเบราว์เซอร์เก่าๆ เท่านั้น"
+          ],
+          correct: 1,
+          explanation: "ฟังก์ชัน eval() เป็นช่องโหว่ความปลอดภัยร้ายแรง เพราะมันจะรันคำสั่ง JavaScript ใดๆ ก็ตามที่ส่งให้มัน ทำให้ผู้ไม่หวังดีอาจใช้เพื่อเจาะระบบได้"
+        },
+        {
+          question: "ใน JavaScript การดักจับเหตุการณ์การกดปุ่มจากผู้ใช้ ควรใช้เมธอด (Method) ใด?",
+          options: [
+            "document.querySelector()",
+            "console.log()",
+            "addEventListener()",
+            "setTimeout()"
+          ],
+          correct: 2,
+          explanation: "addEventListener('click', ...) ถูกใช้เพื่อรับฟัง (listen) เหตุการณ์ว่ามีผู้ใช้คลิกปุ่มหรือไม่"
+        },
+        {
+          question: "DOM (Document Object Model) มีความหมายตรงกับข้อใดมากที่สุด?",
+          options: [
+            "ภาษาคอมพิวเตอร์ชนิดหนึ่ง",
+            "โครงสร้างของหน้าเว็บที่ JavaScript สามารถแก้ไขได้แบบเรียลไทม์",
+            "รูปแบบตารางใน CSS",
+            "ฐานข้อมูลสำหรับเก็บข้อมูลหน้าเว็บ"
+          ],
+          correct: 1,
+          explanation: "DOM เป็นแบบจำลองโครงสร้างต้นไม้ของหน้าเว็บที่ทำให้ภาษาอย่าง JavaScript เข้าไปแก้ไขโครงสร้าง HTML หรือคุณสมบัติอื่นๆ ได้"
+        },
+        {
+          question: "Pseudo-class :hover ใน CSS มีประโยชน์อย่างไรสำหรับปุ่มเครื่องคิดเลข?",
+          options: [
+            "ทำปุ่มให้เป็นวงกลม",
+            "เปลี่ยนสีหรือคุณสมบัติปุ่มเมื่อเอาเมาส์ชี้ เพื่อให้เกิดสถานะการโต้ตอบ (Interactive State)",
+            "ป้องกันไม่ให้ผู้ใช้กดปุ่มซ้ำ",
+            "เปลี่ยนขนาดหน้าจอตามอุปกรณ์ (Responsive)"
+          ],
+          correct: 1,
+          explanation: ":hover ใช้เปลี่ยนสไตล์ขององค์ประกอบเมื่อผู้ใช้นำเมาส์ไปชี้ ทำให้ผู้ใช้รู้ว่าปุ่มนี้สามารถคลิกได้"
+        },
+        {
+          question: "Edge Case (กรณีขอบข่าย) ใดต่อไปนี้ที่ต้องระวังในการพัฒนาเครื่องคิดเลข?",
+          options: [
+            "การบวกเลขจำนวนมาก",
+            "การคูณเลขทศนิยม",
+            "การหารด้วยศูนย์ (Division by Zero)",
+            "การกดปุ่มเครื่องหมายเท่ากับ"
+          ],
+          correct: 2,
+          explanation: "การหารด้วยศูนย์ใน JavaScript จะให้ค่า Infinity ซึ่งหากไม่เขียนโปรแกรมดักไว้ (เช่น if(divisor === 0)) อาจทำให้การคำนวณต่อๆ ไปผิดพลาดหรือพังได้"
+        },
+        {
+          question: "ถ้าต้องการให้หน้าจอเครื่องคิดเลขไม่สามารถพิมพ์ตัวอักษรใส่เข้าไปได้โดยตรง ควรใช้แท็กใด?",
+          options: [
+            "<input type='text'>",
+            "<input type='number'>",
+            "<input type='text' readonly>",
+            "<textarea>"
+          ],
+          correct: 2,
+          explanation: "แอตทริบิวต์ readonly ป้องกันไม่ให้ผู้ใช้พิมพ์ข้อความลงในช่อง input ได้ แต่ยังสามารถแก้ไขค่าผ่าน JavaScript ได้"
+        },
+        {
+          question: "การใช้คำสั่ง Switch/Case ในการประเมินเครื่องหมายดำเนินการ (Operators) มีข้อดีอย่างไร?",
+          options: [
+            "ทำให้หน้าเว็บโหลดเร็วขึ้น 10 เท่า",
+            "ใช้จัดตำแหน่งปุ่มให้สวยงามขึ้น",
+            "ช่วยให้โค้ดเป็นระเบียบและประมวลผลการคำนวณได้อย่างปลอดภัยกว่าการใช้ eval()",
+            "ทำให้ปุ่มสามารถเปลี่ยนสีได้ตามเครื่องหมาย"
+          ],
+          correct: 2,
+          explanation: "Switch/Case ช่วยจับคู่เครื่องหมายเพื่อแยกแยะว่าต้องนำตัวเลขมาบวก ลบ คูณ หรือหารอย่างชัดเจน ทำให้ปลอดภัยและโค้ดอ่านง่ายกว่าการประเมินสตริงทั้งก้อน"
+        },
+        {
+          question: "ถ้าต้องการให้เครื่องคิดเลขอยู่กึ่งกลางหน้าจอเสมอ คำสั่ง Flexbox ใดบนแท็ก <body> ที่ถูกต้อง?",
+          options: [
+            "display: flex; center: all;",
+            "display: flex; justify-content: center; align-items: center;",
+            "display: flex; text-align: center; margin: auto;",
+            "display: flex; position: center;"
+          ],
+          correct: 1,
+          explanation: "justify-content: center; จัดกึ่งกลางแนวนอน และ align-items: center; จัดกึ่งกลางแนวตั้ง ในโหมด display: flex;"
+        }
+      ]
+    };
+
+    let quizType = 'pre';
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedOptionIndex = null;
+    let isChecked = false;
+
+    document.getElementById('lessonTitle').textContent = quizData.title;
+
+    function startQuiz(type) {
+      quizType = type;
+      currentQuestionIndex = 0;
+      score = 0;
+      isChecked = false;
+      selectedOptionIndex = null;
+      
+      document.querySelector('.quiz-subtitle').textContent = 
+        quizType === 'pre' ? 'แบบทดสอบก่อนเรียน (Pre-Test)' : 'แบบทดสอบหลังเรียน (Post-Test)';
+
+      switchScreen('screenQuestion');
+      renderQuestion();
+    }
+
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function renderQuestion() {
+      isChecked = false;
+      selectedOptionIndex = null;
+      document.getElementById('feedbackBox').className = 'feedback-box';
+      
+      const q = quizData.questions[currentQuestionIndex];
+      const progressPercent = ((currentQuestionIndex) / quizData.questions.length) * 100;
+      document.getElementById('quizProgress').style.width = `${progressPercent}%`;
+      
+      document.getElementById('questionNum').textContent = `ข้อที่ ${currentQuestionIndex + 1} จาก ${quizData.questions.length}`;
+      document.getElementById('questionText').textContent = q.question;
+      
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+      
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span>${opt}</span> <span class="badge"></span>`;
+        btn.onclick = () => selectOption(idx);
+        optionsContainer.appendChild(btn);
+      });
+      
+      const actionBtn = document.getElementById('actionBtn');
+      actionBtn.textContent = 'ตรวจคำตอบ';
+      actionBtn.disabled = true;
+    }
+
+    function selectOption(index) {
+      if (isChecked) return;
+      
+      selectedOptionIndex = index;
+      const buttons = document.querySelectorAll('.option-btn');
+      
+      buttons.forEach((btn, idx) => {
+        if (idx === index) {
+          btn.classList.add('selected');
+        } else {
+          btn.classList.remove('selected');
+        }
+      });
+      
+      document.getElementById('actionBtn').disabled = false;
+    }
+
+    function handleAction() {
+      const actionBtn = document.getElementById('actionBtn');
+      const q = quizData.questions[currentQuestionIndex];
+      const buttons = document.querySelectorAll('.option-btn');
+      
+      if (!isChecked) {
+        isChecked = true;
+        
+        if (selectedOptionIndex === q.correct) {
+          score++;
+          showFeedback(true, q.explanation);
+          buttons[selectedOptionIndex].style.borderColor = 'var(--correct-color)';
+          buttons[selectedOptionIndex].style.backgroundColor = 'var(--correct-bg)';
+          buttons[selectedOptionIndex].querySelector('.badge').textContent = '✅';
+        } else {
+          showFeedback(false, q.explanation);
+          buttons[selectedOptionIndex].style.borderColor = 'var(--wrong-color)';
+          buttons[selectedOptionIndex].style.backgroundColor = 'var(--wrong-bg)';
+          buttons[selectedOptionIndex].querySelector('.badge').textContent = '❌';
+          
+          buttons[q.correct].style.borderColor = 'var(--correct-color)';
+          buttons[q.correct].style.backgroundColor = 'var(--correct-bg)';
+          buttons[q.correct].querySelector('.badge').textContent = '✅';
+        }
+        
+        buttons.forEach(btn => btn.style.cursor = 'default');
+        
+        if (currentQuestionIndex === quizData.questions.length - 1) {
+          actionBtn.textContent = 'ดูผลลัพธ์การทดสอบ';
+        } else {
+          actionBtn.textContent = 'ข้อถัดไป';
+        }
+      } else {
+        if (currentQuestionIndex < quizData.questions.length - 1) {
+          currentQuestionIndex++;
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      }
+    }
+
+    function showFeedback(isCorrect, explanation) {
+      const box = document.getElementById('feedbackBox');
+      const title = document.getElementById('feedbackTitle');
+      const exp = document.getElementById('feedbackExplanation');
+      
+      box.className = 'feedback-box ' + (isCorrect ? 'correct' : 'wrong');
+      title.textContent = isCorrect ? 'ถูกต้อง! 🎉' : 'ยังไม่ถูกน้า 🧐';
+      exp.innerHTML = explanation;
+    }
+
+    function showResults() {
+      document.getElementById('quizProgress').style.width = '100%';
+      
+      switchScreen('screenResult');
+      document.getElementById('scoreValue').textContent = score;
+      document.getElementById('scoreTotal').textContent = `จาก ${quizData.questions.length} คะแนน`;
+      
+      const ratio = score / quizData.questions.length;
+      let comment = '';
+      if (ratio === 1) {
+        comment = '🏆 ยอดเยี่ยมที่สุด! คุณผ่านแบบทดสอบนี้ด้วยคะแนนเต็มเปี่ยม';
+      } else if (ratio >= 0.7) {
+        comment = '👍 เก่งมาก! คุณมีความเข้าใจเนื้อหานี้เป็นอย่างดี';
+      } else if (ratio >= 0.5) {
+        comment = '😊 ผ่านครึ่งพอดี! มีความเข้าใจพื้นฐานแต่ยังสามารถพัฒนาได้อีกครับ';
+      } else {
+        comment = '📚 สู้ ๆ นะครับ! แนะนำให้อ่านทบทวนเพิ่มเติม';
+      }
+      document.getElementById('resultComment').textContent = comment;
+    }
+
+    function resetQuiz() {
+      switchScreen('screenIntro');
+      document.querySelector('.quiz-subtitle').textContent = 'แบบทดสอบวัดผลการเรียนรู้แบบโต้ตอบ';
+    }
+
+    const themeBtn = document.getElementById('themeToggleBtn');
+    if (localStorage.getItem('theme') === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+        themeBtn.textContent = '🌙';
+    }
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      if (isLight) {
+        document.documentElement.removeAttribute('data-theme');
+        themeBtn.textContent = '☀️';
+        localStorage.setItem('theme', 'dark');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        themeBtn.textContent = '🌙';
+        localStorage.setItem('theme', 'light');
+      }
+    });
+  </script>
+</body>
+</html>

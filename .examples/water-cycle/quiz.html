@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แบบทดสอบวัดผลการเรียนรู้: วัฏจักรน้ำ (Water Cycle Quiz)</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --text-color: #f8fafc;
+      --primary-color: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.15);
+      --accent-color: #06b6d4;
+      --card-bg: #1e293b;
+      --border-color: #334155;
+      
+      --correct-color: #10b981;
+      --correct-bg: rgba(16, 185, 129, 0.1);
+      --wrong-color: #ef4444;
+      --wrong-bg: rgba(239, 68, 68, 0.1);
+
+      --font-title: 'Outfit', 'Sarabun', sans-serif;
+      --font-body: 'Sarabun', sans-serif;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    [data-theme="light"] {
+      --bg-color: #f8fafc;
+      --text-color: #0f172a;
+      --primary-color: #2563eb;
+      --primary-glow: rgba(37, 99, 235, 0.1);
+      --accent-color: #0891b2;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --correct-bg: rgba(16, 185, 129, 0.08);
+      --wrong-bg: rgba(239, 68, 68, 0.08);
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* Quiz Card Container */
+    .quiz-container {
+      width: 100%;
+      max-width: 700px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 2.5rem;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      transition: background-color 0.3s, border-color 0.3s;
+    }
+
+    /* Header styling */
+    .quiz-header {
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .quiz-title {
+      font-family: var(--font-title);
+      font-size: 2rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .quiz-subtitle {
+      font-size: 1.1rem;
+      opacity: 0.7;
+    }
+
+    /* Screen management */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Intro Screen */
+    .quiz-type-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .selector-card {
+      background: var(--primary-glow);
+      border: 2px solid var(--border-color);
+      padding: 2rem;
+      border-radius: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .selector-card:hover {
+      border-color: var(--primary-color);
+      transform: translateY(-4px);
+    }
+
+    .selector-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: var(--primary-color);
+    }
+
+    .selector-card p {
+      font-size: 0.95rem;
+      opacity: 0.8;
+    }
+
+    /* Question Screen */
+    .progress-bar-outer {
+      width: 100%;
+      height: 6px;
+      background-color: var(--border-color);
+      border-radius: 3px;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-bar-inner {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary-color);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .question-number {
+      font-family: var(--font-title);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent-color);
+      margin-bottom: 0.5rem;
+    }
+
+    .question-text {
+      font-size: 1.35rem;
+      line-height: 1.6;
+      margin-bottom: 1.8rem;
+      font-weight: 600;
+    }
+
+    /* Options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .option-btn {
+      background: transparent;
+      border: 1.5px solid var(--border-color);
+      color: var(--text-color);
+      padding: 1.1rem 1.5rem;
+      border-radius: 12px;
+      text-align: left;
+      font-size: 1.1rem;
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .option-btn:hover {
+      background: var(--primary-glow);
+      border-color: var(--primary-color);
+    }
+
+    .option-btn.selected {
+      background: var(--primary-glow);
+      border-color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    /* Feedback Box */
+    .feedback-box {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      border-radius: 12px;
+      display: none;
+      animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feedback-box.correct {
+      display: block;
+      background-color: var(--correct-bg);
+      border-left: 4px solid var(--correct-color);
+    }
+
+    .feedback-box.wrong {
+      display: block;
+      background-color: var(--wrong-bg);
+      border-left: 4px solid var(--wrong-color);
+    }
+
+    .feedback-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .feedback-box.correct .feedback-title { color: var(--correct-color); }
+    .feedback-box.wrong .feedback-title { color: var(--wrong-color); }
+
+    .feedback-explanation {
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    /* Navigation Action Buttons */
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+    }
+
+    .primary-btn {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 0.9rem 1.8rem;
+      border-radius: 50px;
+      font-family: var(--font-title);
+      font-weight: 600;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      padding: 0.9rem 1.8rem;
+      border-radius: 50px;
+      font-family: var(--font-title);
+      font-weight: 600;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary-color);
+      background-color: var(--primary-glow);
+    }
+
+    /* Result Screen */
+    .result-score-circle {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 8px solid var(--primary-color);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 2rem auto;
+      font-family: var(--font-title);
+    }
+
+    .score-num {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .score-total {
+      font-size: 1.1rem;
+      opacity: 0.7;
+    }
+
+    .result-comment {
+      text-align: center;
+      font-size: 1.25rem;
+      margin-bottom: 2rem;
+      font-weight: 600;
+    }
+
+    .rag-recommendation {
+      background: var(--primary-glow);
+      border: 1px dashed var(--primary-color);
+      padding: 1.5rem;
+      border-radius: 16px;
+      margin-top: 2rem;
+      text-align: center;
+    }
+
+    /* Theme Toggle */
+    .theme-btn-container {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+    }
+
+    .theme-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-color);
+      font-size: 1.2rem;
+      cursor: pointer;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+    }
+
+    .theme-btn:hover { opacity: 1; }
+
+    @media (max-width: 600px) {
+      .quiz-container { padding: 1.5rem 1rem; }
+      .quiz-type-selector { grid-template-columns: 1fr; gap: 1rem; }
+      .quiz-title { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-container">
+    
+    <!-- ปุ่มเปลี่ยนธีม -->
+    <div class="theme-btn-container">
+      <button class="theme-btn" id="themeToggleBtn">☀️</button>
+    </div>
+
+    <!-- ส่วนหัวบทเรียน -->
+    <div class="quiz-header">
+      <div class="quiz-title" id="lessonTitle">วัฏจักรน้ำ (Water Cycle)</div>
+      <div class="quiz-subtitle">แบบทดสอบวัดผลการเรียนรู้แบบโต้ตอบ</div>
+    </div>
+
+    <!-- 1. หน้าหลัก (Intro Screen) -->
+    <div class="screen active" id="screenIntro">
+      <p style="text-align: center; font-size: 1.15rem; margin-bottom: 2rem;">
+        ยินดีต้อนรับสู่ระบบแบบทดสอบวิชาอุทกวิทยา โปรดเลือกประเภทการทำแบบทดสอบที่คุณต้องการด้านล่างนี้:
+      </p>
+      
+      <div class="quiz-type-selector">
+        <div class="selector-card" onclick="startQuiz('pre')">
+          <h3>📝 แบบทดสอบก่อนเรียน</h3>
+          <p>(Pre-Test) วัดความรู้พื้นฐานก่อนเริ่มศึกษาบทเรียน</p>
+        </div>
+        <div class="selector-card" onclick="startQuiz('post')">
+          <h3>🏆 แบบทดสอบหลังเรียน</h3>
+          <p>(Post-Test) ประเมินผลความเข้าใจหลังจบบทเรียน</p>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 1rem;">
+        <a href="interactive_lesson.html" class="btn-secondary" style="display:inline-block;">⬅️ กลับไปยังห้องเรียนจำลอง</a>
+      </div>
+    </div>
+
+    <!-- 2. หน้าแสดงคำถาม (Question Screen) -->
+    <div class="screen" id="screenQuestion">
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="quizProgress"></div>
+      </div>
+      
+      <div class="question-number" id="questionNum">ข้อที่ 1 จาก 5</div>
+      <div class="question-text" id="questionText">กำลังโหลดคำถาม...</div>
+
+      <div class="options-list" id="optionsContainer">
+        <!-- ตัวเลือกจะถูกเรนเดอร์ผ่าน JavaScript -->
+      </div>
+
+      <!-- กล่องฟีดแบ็กอธิบายคำเฉลย -->
+      <div class="feedback-box" id="feedbackBox">
+        <div class="feedback-title" id="feedbackTitle">คำตอบถูกต้อง!</div>
+        <div class="feedback-explanation" id="feedbackExplanation">
+          คำอธิบายเฉลย
+        </div>
+      </div>
+
+      <div class="action-row">
+        <a href="interactive_lesson.html" class="btn-secondary">🏫 เข้าชมห้องเรียน</a>
+        <button class="primary-btn" id="actionBtn" onclick="handleAction()" disabled>ตรวจคำตอบ</button>
+      </div>
+    </div>
+
+    <!-- 3. หน้าสรุปผลลัพธ์ (Result Screen) -->
+    <div class="screen" id="screenResult">
+      <h2 style="text-align: center; font-family: var(--font-title);">สรุปคะแนนสอบของคุณ</h2>
+      <div class="result-score-circle">
+        <span class="score-num" id="scoreValue">0</span>
+        <span class="score-total" id="scoreTotal">จาก 5 คะแนน</span>
+      </div>
+      
+      <div class="result-comment" id="resultComment">
+        การประเมินคะแนน...
+      </div>
+
+      <!-- คำแนะนำในการเรียนรู้ต่อ -->
+      <div class="rag-recommendation">
+        <h4>🔍 อยากค้นคว้าและศึกษาเพิ่มเติมเชิงลึกหรือไม่?</h4>
+        <p style="font-size: 0.95rem; margin-top: 0.5rem; opacity: 0.9;">
+          หากมีจุดกระบวนการใดที่ท่านยังติดขัด สามารถศึกษาเพิ่มเติมได้ทันทีที่ 
+          <a href="interactive_lesson.html" style="color: var(--primary-color); font-weight: 600; text-decoration: underline;">ห้องเรียนจำลองวัฏจักรน้ำเชิงโต้ตอบ</a> 
+          หรือใช้สรุปเอกสารเพื่อพูดคุยค้นคว้าร่วมกับ AI ผ่านระบบ NotebookLM ได้อย่างอิสระ
+        </p>
+      </div>
+
+      <div class="action-row" style="justify-content: center; gap: 1rem; margin-top: 2rem;">
+        <button class="primary-btn" onclick="resetQuiz()">ทำข้อสอบอีกครั้ง</button>
+        <a href="interactive_lesson.html" class="btn-secondary">🏫 กลับสู่ห้องเรียนจำลอง</a>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ชุดข้อมูลข้อสอบจริงเกี่ยวกับวัฏจักรน้ำ (ความรู้ตรงกับในแบบจำลอง 100%)
+    const quizData = {
+      title: "วัฏจักรน้ำ (Water Cycle)",
+      questions: [
+        {
+          question: "พลังงานหลัก 2 ประการจากธรรมชาติที่เป็นตัวขับเคลื่อนหลักให้เกิดวัฏจักรน้ำ (Water Cycle) บนโลกคือข้อใด?",
+          options: [
+            "แรงดึงดูดของโลก และ แรงลมในชั้นบรรยากาศ",
+            "พลังงานความร้อนจากดวงอาทิตย์ และ แรงโน้มถ่วงของโลก",
+            "พลังงานจลน์จากคลื่นทะเล และ รังสีคอสมิกจากอวกาศ",
+            "ความกดอากาศในชั้นบรรยากาศ และ พลังงานความร้อนใต้พิภพ"
+          ],
+          correct: 1,
+          explanation: "วัฏจักรน้ำได้รับพลังงานขับเคลื่อนหลัก 2 ส่วนคือ (1) พลังงานความร้อนจากดวงอาทิตย์ ทำให้น้ำได้รับพลังงานจนเปลี่ยนสถานะกลายเป็นไอน้ำลอยขึ้นสู่บรรยากาศ และ (2) แรงโน้มถ่วงของโลก ซึ่งทำหน้าที่ดึงดูดหยาดน้ำฟ้าให้ตกลงมา รวมถึงดึงน้ำให้ไหลตามความชันผิวดินลงสู่แหล่งน้ำและซึมลึกลงใต้ดิน"
+        },
+        {
+          question: "กระบวนการใดที่เป็นผลรวมระหว่างการสูญเสียน้ำในรูปของไอน้ำจากพื้นดินและแหล่งน้ำ ร่วมกับการระเหยของน้ำที่พืชคายออกทางปากใบ?",
+          options: [
+            "การระเหยคายน้ำ (Evapotranspiration)",
+            "การซึมลงใต้ดิน (Infiltration)",
+            "การไหลบ่าบนผิวดิน (Surface Runoff)",
+            "การควบแน่น (Condensation)"
+          ],
+          correct: 0,
+          explanation: "การระเหยคายน้ำ (Evapotranspiration) คือคำจำกัดความทางอุทกวิทยาที่ควบรวมปริมาณการหมุนเวียนน้ำส่งคืนสู่บรรยากาศผ่านการระเหย (Evaporation) จากพื้นดินและแหล่งน้ำผิวดิน ร่วมกับการคายน้ำ (Transpiration) ของพืชผ่านปากใบ (Stomata)"
+        },
+        {
+          question: "กระบวนการ 'ควบแน่น (Condensation)' ในวัฏจักรน้ำ เกิดขึ้นภายใต้กลไกทางวิทยาศาสตร์ตามข้อใด?",
+          options: [
+            "เมื่อโมเลกุลน้ำผิวดินได้รับพลังงานความร้อนสูงพอที่จะทำลายพันธะไฮโดรเจนกลายเป็นแก๊สลอยสูงขึ้น",
+            "เมื่อไอน้ำในอากาศลอยขึ้นสู่ระดับสูงที่เย็นลงจนอุณหภูมิต่ำกว่าจุดน้ำค้าง สูญเสียความร้อนและเปลี่ยนสถานะกลับเป็นหยดน้ำขนาดเล็กเกาะตัวเป็นเมฆ",
+            "เมื่อเม็ดดินเหนียวดูดซับน้ำและพืชชะลอความเร็วการไหลทำให้ปริมาณไอน้ำลดลง",
+            "เมื่อมีการสูบน้ำใต้ดินมากเกินไปทำให้เกิดความดันชลศาสตร์ดึงน้ำจากทะเลเค็มเข้ามาแทนที่"
+          ],
+          correct: 1,
+          explanation: "การควบแน่น (Condensation) เกิดขึ้นเมื่อไอน้ำลอยสูงขึ้นและเจอกับอากาศที่เย็นลงจนอากาศอิ่มตัว (ความชื้นสัมพัทธ์ 100% หรืออุณหภูมิต่ำกว่าจุดน้ำค้าง - Dew Point) ทำให้ไอน้ำสูญเสียความร้อนแฝงและเปลี่ยนกลับมาอยู่ในสถานะของเหลวเป็นละอองน้ำหรือผลึกน้ำแข็งขนาดเล็กเกาะกลุ่มกันเป็นเมฆและหมอก"
+        },
+        {
+          question: "หากมีการเปลี่ยนสภาพพื้นที่ป่าไม้และพื้นดินธรรมชาติเป็น 'เมืองคอนกรีต (Urbanization)' จะส่งผลกระทบโดยตรงต่อวัฏจักรน้ำอย่างไร?",
+          options: [
+            "กระตุ้นให้เกิดการคายน้ำและการซึมลงใต้ดินเพิ่มขึ้นในเขตเมือง",
+            "อัตราการซึมลงใต้ดิน (Infiltration) หยุดทำงานหรือลดลงอย่างรวดเร็ว ส่งผลให้น้ำไหลบ่าผิวดิน (Surface Runoff) เพิ่มขึ้นจนเสี่ยงต่อน้ำท่วมฉับพลัน",
+            "การระเหยคายน้ำรวมในบรรยากาศหนาแน่นขึ้นทำให้เกิดพายุฝนหิมะในระยะยาว",
+            "ทำให้การควบแน่นของเมฆล่าช้าลงและลดความเร็วลมใต้ดิน"
+          ],
+          correct: 1,
+          explanation: "การสร้างเมืองคอนกรีตจะแทนที่พื้นดินที่เคยมีช่องรูพรุนธรรมชาติด้วยพื้นผิวทึบน้ำ ส่งผลให้น้ำจากหยาดน้ำฟ้าไม่สามารถไหลซึมลงใต้ดินได้ อัตราการซึม (Infiltration) จึงลดลงอย่างมากหรือหยุดทำงาน ส่งผลให้น้ำฝนสะสมและไหลนองตามแนวลาดผิวดิน (Surface Runoff) ปริมาณมากและรวดเร็ว ก่อให้เกิดปัญหาน้ำท่วมฉับพลัน (Flash Flood) ในเขตเมือง"
+        },
+        {
+          question: "การสูบน้ำใต้ดินขึ้นมาใช้มากเกินขีดจำกัด (Groundwater Overextraction) หรือการสูบน้ำบาดาลบริเวณใกล้ชายฝั่งทะเล ส่งผลกระทบเชิงระบบตามข้อใด?",
+          options: [
+            "ทำให้ระดับน้ำทะเลปานกลางลดลงและเกิดกระแสลมพายุทะเลรุนแรงขึ้น",
+            "ระดับน้ำใต้ดินในชั้นหินอุ้มน้ำลดต่ำลงอย่างรวดเร็ว โพรงตะกอนยุบตัวก่อให้เกิดแผ่นดินทรุด และน้ำทะเลเค็มหนุนเข้าปนเปื้อนในชั้นหินอุ้มน้ำจืด",
+            "ทำให้พืชคายน้ำมากขึ้นและเพิ่มอัตราการระเหยของแหล่งน้ำจืดเหนืออ่างเก็บน้ำ",
+            "ทำให้น้ำฝนที่ตกลงมามีความเป็นกรดสูงและขัดขวางการควบแน่นของไอน้ำ"
+          ],
+          correct: 1,
+          explanation: "การดึงน้ำบาดาลขึ้นมาใช้ในปริมาณเกินกว่าขีดจำกัดที่ธรรมชาติจะเติมน้ำทดแทนลงไปได้ (Overdrafting) ส่งผลให้ระดับน้ำบาดาลในชั้นหินอุ้มน้ำ (Aquifer) ลดลงอย่างต่อเนื่อง เมื่อช่องว่างในชั้นตะกอนขาดแรงดันน้ำคอยพยุงโครงสร้างจะทำให้ชั้นตะกอนบดอัดแน่นและเกิดดินทรุด (Land Subsidence) ในเขตเมือง ส่วนเขตชายฝั่งการสูญเสียระดับแรงดันน้ำจืดจะทำให้น้ำเค็มจากทะเลไหลย้อนหนุนเข้ามา (Saltwater Intrusion) ปนเปื้อนชั้นน้ำจืด"
+        }
+      ]
+    };
+
+    let quizType = 'pre';
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedOptionIndex = null;
+    let isChecked = false;
+
+    // ตั้งค่าหัวข้อบทเรียน
+    document.getElementById('lessonTitle').textContent = quizData.title;
+
+    function startQuiz(type) {
+      quizType = type;
+      currentQuestionIndex = 0;
+      score = 0;
+      isChecked = false;
+      selectedOptionIndex = null;
+      
+      document.querySelector('.quiz-subtitle').textContent = 
+        quizType === 'pre' ? 'แบบทดสอบก่อนเรียน (Pre-Test)' : 'แบบทดสอบหลังเรียน (Post-Test)';
+
+      switchScreen('screenQuestion');
+      renderQuestion();
+    }
+
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function renderQuestion() {
+      isChecked = false;
+      selectedOptionIndex = null;
+      document.getElementById('feedbackBox').className = 'feedback-box'; // ซ่อนฟีดแบ็ก
+      
+      const q = quizData.questions[currentQuestionIndex];
+      
+      // อัปเดต Progress
+      const progressPercent = ((currentQuestionIndex) / quizData.questions.length) * 100;
+      document.getElementById('quizProgress').style.width = `${progressPercent}%`;
+      
+      document.getElementById('questionNum').textContent = `ข้อที่ ${currentQuestionIndex + 1} จาก ${quizData.questions.length}`;
+      document.getElementById('questionText').textContent = q.question;
+      
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+      
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span>${opt}</span> <span class="badge"></span>`;
+        btn.onclick = () => selectOption(idx);
+        optionsContainer.appendChild(btn);
+      });
+      
+      const actionBtn = document.getElementById('actionBtn');
+      actionBtn.textContent = 'ตรวจคำตอบ';
+      actionBtn.disabled = true;
+    }
+
+    function selectOption(index) {
+      if (isChecked) return;
+      
+      selectedOptionIndex = index;
+      const buttons = document.querySelectorAll('.option-btn');
+      
+      buttons.forEach((btn, idx) => {
+        if (idx === index) {
+          btn.classList.add('selected');
+        } else {
+          btn.classList.remove('selected');
+        }
+      });
+      
+      document.getElementById('actionBtn').disabled = false;
+    }
+
+    function handleAction() {
+      const actionBtn = document.getElementById('actionBtn');
+      const q = quizData.questions[currentQuestionIndex];
+      const buttons = document.querySelectorAll('.option-btn');
+      
+      if (!isChecked) {
+        isChecked = true;
+        
+        if (selectedOptionIndex === q.correct) {
+          score++;
+          showFeedback(true, q.explanation);
+          buttons[selectedOptionIndex].style.borderColor = 'var(--correct-color)';
+          buttons[selectedOptionIndex].style.backgroundColor = 'var(--correct-bg)';
+          buttons[selectedOptionIndex].querySelector('.badge').textContent = '✅';
+        } else {
+          showFeedback(false, q.explanation);
+          buttons[selectedOptionIndex].style.borderColor = 'var(--wrong-color)';
+          buttons[selectedOptionIndex].style.backgroundColor = 'var(--wrong-bg)';
+          buttons[selectedOptionIndex].querySelector('.badge').textContent = '❌';
+          
+          buttons[q.correct].style.borderColor = 'var(--correct-color)';
+          buttons[q.correct].style.backgroundColor = 'var(--correct-bg)';
+          buttons[q.correct].querySelector('.badge').textContent = '✅';
+        }
+        
+        buttons.forEach(btn => btn.style.cursor = 'default');
+        
+        if (currentQuestionIndex === quizData.questions.length - 1) {
+          actionBtn.textContent = 'ดูผลลัพธ์การทดสอบ';
+        } else {
+          actionBtn.textContent = 'ข้อถัดไป';
+        }
+      } else {
+        if (currentQuestionIndex < quizData.questions.length - 1) {
+          currentQuestionIndex++;
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      }
+    }
+
+    function showFeedback(isCorrect, explanation) {
+      const box = document.getElementById('feedbackBox');
+      const title = document.getElementById('feedbackTitle');
+      const exp = document.getElementById('feedbackExplanation');
+      
+      box.className = 'feedback-box ' + (isCorrect ? 'correct' : 'wrong');
+      title.textContent = isCorrect ? 'ถูกต้อง! 🎉' : 'ยังไม่ถูกต้องน้า 🧐';
+      exp.innerHTML = explanation;
+    }
+
+    function showResults() {
+      document.getElementById('quizProgress').style.width = '100%';
+      
+      switchScreen('screenResult');
+      document.getElementById('scoreValue').textContent = score;
+      document.getElementById('scoreTotal').textContent = `จาก ${quizData.questions.length} คะแนน`;
+      
+      const ratio = score / quizData.questions.length;
+      let comment = '';
+      if (ratio === 1) {
+        comment = '🏆 ยอดเยี่ยมที่สุด! คุณมีความรู้ความเข้าใจในวัฏจักรน้ำอย่างสมบูรณ์แบบ';
+      } else if (ratio >= 0.7) {
+        comment = '👍 เก่งมาก! คุณเข้าใจกลไกและปัจจัยที่มีผลต่อวัฏจักรน้ำเป็นอย่างดี';
+      } else if (ratio >= 0.5) {
+        comment = '😊 ผ่านเกณฑ์พื้นฐาน! ยังมีจุดที่สามารถศึกษาเพิ่มเติมและพัฒนาการเรียนรู้ได้';
+      } else {
+        comment = '📚 สู้ ๆ นะครับ! แนะนำให้กลับไปทบทวนในห้องเรียนจำลองหรือศึกษาต่อเพิ่มเติม';
+      }
+      document.getElementById('resultComment').textContent = comment;
+    }
+
+    function resetQuiz() {
+      switchScreen('screenIntro');
+      document.querySelector('.quiz-subtitle').textContent = 'แบบทดสอบวัดผลการเรียนรู้แบบโต้ตอบ';
+    }
+
+    // จัดการธีม
+    const themeBtn = document.getElementById('themeToggleBtn');
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      if (isLight) {
+        document.documentElement.removeAttribute('data-theme');
+        themeBtn.textContent = '☀️';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        themeBtn.textContent = '🌙';
+      }
+    });
+  </script>
+</body>
+</html>

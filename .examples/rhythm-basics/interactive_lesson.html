@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>บทเรียนจังหวะดนตรีพื้นฐาน (Rhythm Basics Interactive Lesson)</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #0a0a0f;
+      --panel-bg: #111119;
+      --panel-border: #222235;
+      
+      --neon-magenta: #d946ef;
+      --neon-blue: #3b82f6;
+      --neon-cyan: #06b6d4;
+      --neon-green: #10b981;
+      --neon-yellow: #eab308;
+      
+      --text-white: #f3f4f6;
+      --text-gray: #9ca3af;
+      
+      --font-title: 'Outfit', 'Sarabun', sans-serif;
+      --font-body: 'Sarabun', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-dark);
+      color: var(--text-white);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .lesson-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #1e1b4b, #111119);
+      border: 1px solid var(--neon-magenta);
+      color: var(--neon-magenta);
+      padding: 0.4rem 1.2rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 1rem;
+      box-shadow: 0 0 15px rgba(217, 70, 239, 0.25);
+    }
+
+    h1 {
+      font-family: var(--font-title);
+      font-size: 2.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 40%, var(--neon-magenta));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--text-gray);
+      font-size: 1.15rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Tab Controls */
+    .tabs-container {
+      display: flex;
+      justify-content: center;
+      gap: 0.8rem;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      color: var(--text-gray);
+      padding: 0.8rem 1.6rem;
+      border-radius: 12px;
+      font-family: var(--font-title);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--neon-magenta);
+      color: var(--text-white);
+      transform: translateY(-2px);
+    }
+
+    .tab-btn.active {
+      background-color: var(--neon-magenta);
+      border-color: var(--neon-magenta);
+      color: var(--bg-dark);
+      box-shadow: 0 0 20px rgba(217, 70, 239, 0.4);
+    }
+
+    /* Panel layout */
+    .panel {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      font-family: var(--font-title);
+      font-size: 1.8rem;
+      color: var(--neon-magenta);
+      margin-bottom: 1.5rem;
+      border-left: 4px solid var(--neon-magenta);
+      padding-left: 0.8rem;
+    }
+
+    p {
+      color: var(--text-gray);
+      margin-bottom: 1.2rem;
+      font-size: 1.05rem;
+    }
+
+    .bold-white {
+      color: var(--text-white);
+      font-weight: 600;
+    }
+
+    /* Metronome Panel Specifics */
+    .metronome-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    @media (max-width: 800px) {
+      .metronome-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metronome-device {
+      background: linear-gradient(145deg, #151522, #0d0d15);
+      border: 1px solid var(--panel-border);
+      border-radius: 20px;
+      padding: 2.5rem;
+      text-align: center;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.6);
+    }
+
+    .bpm-display {
+      font-family: var(--font-title);
+      font-size: 5rem;
+      font-weight: 800;
+      color: var(--text-white);
+      line-height: 1;
+      margin-bottom: 0.2rem;
+    }
+
+    .bpm-label {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--neon-cyan);
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+    }
+
+    .tempo-slider {
+      width: 100%;
+      -webkit-appearance: none;
+      height: 8px;
+      background: #222235;
+      border-radius: 5px;
+      outline: none;
+      margin-bottom: 2rem;
+    }
+
+    .tempo-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--neon-magenta);
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--neon-magenta);
+      border: 2px solid white;
+    }
+
+    .metronome-btn {
+      background-color: var(--neon-magenta);
+      color: var(--bg-dark);
+      border: none;
+      padding: 1rem 2.5rem;
+      border-radius: 50px;
+      font-family: var(--font-title);
+      font-weight: 800;
+      font-size: 1.25rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 0 15px rgba(217, 70, 239, 0.3);
+      width: 100%;
+      max-width: 250px;
+    }
+
+    .metronome-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(217, 70, 239, 0.5);
+    }
+
+    .metronome-btn.active {
+      background-color: var(--neon-cyan);
+      box-shadow: 0 0 25px rgba(6, 182, 212, 0.5);
+    }
+
+    /* Pendulum Visual */
+    .pendulum-container {
+      width: 100%;
+      height: 40px;
+      background-color: #0b0b12;
+      border-radius: 12px;
+      position: relative;
+      margin-bottom: 2rem;
+      overflow: hidden;
+      border: 1px solid var(--panel-border);
+    }
+
+    .pendulum-dot {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background-color: var(--neon-cyan);
+      border-radius: 50%;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 0 15px var(--neon-cyan);
+      transition: left 0.1s ease-out, background-color 0.1s;
+    }
+
+    .pendulum-dot.accent {
+      background-color: var(--neon-magenta);
+      box-shadow: 0 0 15px var(--neon-magenta);
+    }
+
+    .time-signatures {
+      display: flex;
+      justify-content: center;
+      gap: 0.8rem;
+      margin-bottom: 2rem;
+    }
+
+    .sig-btn {
+      background-color: #1e1e2d;
+      border: 1.5px solid var(--panel-border);
+      color: var(--text-gray);
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      font-family: var(--font-title);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .sig-btn:hover {
+      border-color: var(--neon-cyan);
+      color: var(--text-white);
+    }
+
+    .sig-btn.active {
+      background-color: var(--neon-cyan);
+      border-color: var(--neon-cyan);
+      color: var(--bg-dark);
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.3);
+    }
+
+    /* Beat Indicator lights */
+    .beat-lights {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .light-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background-color: #1a1a24;
+      border: 1px solid var(--panel-border);
+      transition: background-color 0.1s;
+    }
+
+    .light-dot.active {
+      background-color: var(--neon-cyan);
+      box-shadow: 0 0 12px var(--neon-cyan);
+    }
+
+    .light-dot.active.accent {
+      background-color: var(--neon-magenta);
+      box-shadow: 0 0 12px var(--neon-magenta);
+    }
+
+    /* Note Values Tab Styles */
+    .notes-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1.5rem;
+    }
+
+    .notes-table th, .notes-table td {
+      border-bottom: 1px solid var(--panel-border);
+      padding: 1.2rem;
+      text-align: left;
+    }
+
+    .notes-table th {
+      color: var(--neon-magenta);
+      font-family: var(--font-title);
+      font-size: 1.1rem;
+    }
+
+    .note-symbol {
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .play-note-btn {
+      background-color: #1e1e2d;
+      border: 1px solid var(--panel-border);
+      color: var(--text-white);
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--font-title);
+      font-weight: 600;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .play-note-btn:hover {
+      border-color: var(--neon-magenta);
+      background-color: #27273a;
+    }
+
+    .progress-bar-note {
+      width: 100px;
+      height: 6px;
+      background-color: #1a1a24;
+      border-radius: 3px;
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 1rem;
+    }
+
+    .progress-fill-note {
+      width: 0%;
+      height: 100%;
+      background-color: var(--neon-magenta);
+      position: absolute;
+      left: 0;
+      top: 0;
+      transition: width 0.1s linear;
+    }
+
+    /* Rhythm Game Panel Styles */
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 800px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .game-control-panel {
+      background-color: #151522;
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 1.8rem;
+      text-align: center;
+    }
+
+    .tap-pad {
+      width: 100%;
+      height: 180px;
+      background: linear-gradient(135deg, #1e1e2e, #0e0e18);
+      border: 2px dashed var(--panel-border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .tap-pad:hover {
+      border-color: var(--neon-magenta);
+    }
+
+    .tap-pad:active {
+      transform: scale(0.98);
+      background: #252538;
+    }
+
+    .tap-pad h3 {
+      font-family: var(--font-title);
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .tap-pad p {
+      font-size: 0.9rem;
+      margin: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .tap-effect {
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      background-color: rgba(217, 70, 239, 0.3);
+      border-radius: 50%;
+      transform: scale(0);
+      animation: ripple 0.4s ease-out;
+      pointer-events: none;
+    }
+
+    @keyframes ripple {
+      to {
+        transform: scale(2.5);
+        opacity: 0;
+      }
+    }
+
+    /* Feedback Display */
+    .accuracy-display {
+      font-family: var(--font-title);
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.1s ease;
+    }
+
+    .score-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      background-color: #0b0b12;
+      padding: 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--panel-border);
+    }
+
+    .stat-box {
+      text-align: center;
+    }
+
+    .stat-val {
+      font-family: var(--font-title);
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: var(--neon-cyan);
+    }
+
+    .stat-lbl {
+      font-size: 0.8rem;
+      color: var(--text-gray);
+    }
+
+    /* Sound confirmation banner */
+    .sound-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0,0,0,0.85);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .sound-modal {
+      background-color: var(--panel-bg);
+      border: 2px solid var(--neon-magenta);
+      padding: 2.5rem;
+      border-radius: 24px;
+      max-width: 500px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+      margin: 1rem;
+    }
+
+    .sound-modal h3 {
+      font-family: var(--font-title);
+      font-size: 1.8rem;
+      color: var(--neon-magenta);
+      margin-bottom: 1rem;
+    }
+
+    .sound-modal p {
+      margin-bottom: 2rem;
+    }
+
+    .sound-modal button {
+      background-color: var(--neon-magenta);
+      color: var(--bg-dark);
+      border: none;
+      padding: 1rem 2.5rem;
+      border-radius: 50px;
+      font-family: var(--font-title);
+      font-weight: 800;
+      font-size: 1.15rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 0 15px rgba(217, 70, 239, 0.4);
+    }
+
+    .sound-modal button:hover {
+      background-color: #f472b6;
+      transform: scale(1.05);
+    }
+
+    /* Footer Nav */
+    .footer-nav {
+      margin-top: 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--panel-border);
+      padding-top: 2rem;
+    }
+
+    .quiz-link-btn {
+      background: linear-gradient(135deg, var(--neon-magenta), #a21caf);
+      color: white;
+      border: none;
+      padding: 0.9rem 1.8rem;
+      border-radius: 50px;
+      font-family: var(--font-title);
+      font-weight: bold;
+      font-size: 1.1rem;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 0 15px rgba(217, 70, 239, 0.3);
+      transition: all 0.2s ease;
+    }
+
+    .quiz-link-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 25px rgba(217, 70, 239, 0.5);
+    }
+
+    .tap-history {
+      margin-top: 1rem;
+      background-color: #0b0b12;
+      padding: 0.8rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      max-height: 100px;
+      overflow-y: auto;
+      text-align: left;
+      font-family: monospace;
+      border: 1px solid var(--panel-border);
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.2rem 0;
+      border-bottom: 1px solid #1a1a24;
+    }
+
+    .history-item.perfect { color: var(--neon-green); }
+    .history-item.good { color: var(--neon-cyan); }
+    .history-item.early { color: var(--neon-magenta); }
+    .history-item.late { color: var(--neon-yellow); }
+  </style>
+</head>
+<body>
+
+  <!-- โมดอลเปิดเสียง Web Audio API -->
+  <div class="sound-overlay" id="soundOverlay">
+    <div class="sound-modal">
+      <h3>🥁 ฝึกฝนจังหวะดนตรี</h3>
+      <p>สื่อการสอนนี้จำลองเสียงเคาะเครื่องเมโทรนอมและสร้างโทนเสียงสั้น-ยาวของตัวโน้ตจริงด้วย Web Audio API เพื่อให้ระบบทำงานได้สำเร็จกรุณากดเปิดใช้งานเสียง</p>
+      <button onclick="enableAudio()">เปิดระบบเสียงและเริ่มเรียน</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="lesson-badge">ทฤษฎีดนตรีพื้นฐาน • Lesson 2</div>
+      <h1>จังหวะดนตรีพื้นฐาน (Rhythm Basics)</h1>
+      <p class="subtitle">เรียนรู้ความหมายของอัตราจังหวะ ค่าตัวโน้ต และฝึกเคาะควบคุมจังหวะด้วยเมโทรนอม</p>
+    </header>
+
+    <!-- แท็บเนื้อหา -->
+    <div class="tabs-container">
+      <button class="tab-btn active" onclick="switchTab('metronome')">🔊 เครื่องเมโทรนอมจำลอง</button>
+      <button class="tab-btn" onclick="switchTab('note-values')">🎶 ค่าความยาวตัวโน้ต</button>
+      <button class="tab-btn" onclick="switchTab('tap-game')">🎮 เกมเคาะจังหวะ (Tap Game)</button>
+    </div>
+
+    <!-- แท็บที่ 1: เครื่องเมโทรนอมจำลอง -->
+    <div class="panel active" id="tab-metronome">
+      <h2>เครื่องเมโทรนอมจำลอง (Metronome Simulator)</h2>
+      <p>เครื่องเมโทรนอมเป็นอุปกรณ์รักษาจังหวะและชีพจรดนตรีให้เสถียรที่สุด ความเร็วของจังหวะจะวัดเป็นหน่วย <span class="bold-white">BPM (Beats Per Minute)</span> ยิ่งค่าสูงจังหวะจะยิ่งเคาะเร็วขึ้น โดยการเคาะจังหวะแรกสุดของห้องจะทำเสียงโดดเด่นขึ้น (Accent Beat)</p>
+      
+      <div class="metronome-grid">
+        <div class="metronome-instructions">
+          <p>ทดลองปรับแต่งและสังเกตการทำงาน:</p>
+          <ul style="margin-left: 1.5rem; display: flex; flex-direction: column; gap: 0.8rem; color: var(--text-gray);">
+            <li><span class="bold-white">อัตราจังหวะ (Time Signature):</span> ลองเปลี่ยนปุ่ม 2/4 (ห้องละ 2 จังหวะ), 3/4 (ห้องละ 3 จังหวะ), หรือ 4/4 (ห้องละ 4 จังหวะ) และสังเกตไฟสัญญาณเคาะ</li>
+            <li><span class="bold-white">ความเร็ว (BPM Slider):</span> สไลด์สเกลเพื่อเร่งความเร็ว และดูผลการเคลื่อนที่ของลูกตุ้มจำลอง</li>
+            <li><span class="bold-white">Accent:</span> เสียงเคาะแรกจะมีระดับเสียงที่แหลมสูงกว่าเสียงเคาะอื่นๆ เสมอเพื่อให้จดจำจุดเริ่มต้นของห้องเพลง</li>
+          </ul>
+        </div>
+
+        <div class="metronome-device">
+          <div class="bpm-display" id="bpmValue">120</div>
+          <div class="bpm-label">Beats Per Minute</div>
+          
+          <input type="range" min="40" max="200" value="120" class="tempo-slider" id="bpmSlider" oninput="updateBPM(this.value)">
+          
+          <div class="time-signatures">
+            <button class="sig-btn" onclick="switchSignature(2)" id="sig-2">2/4</button>
+            <button class="sig-btn" onclick="switchSignature(3)" id="sig-3">3/4</button>
+            <button class="sig-btn active" onclick="switchSignature(4)" id="sig-4">4/4</button>
+          </div>
+
+          <div class="beat-lights" id="beatLightsContainer">
+            <!-- Lights rendered by JS -->
+          </div>
+
+          <div class="pendulum-container">
+            <div class="pendulum-dot" id="pendulumDot"></div>
+          </div>
+
+          <button class="metronome-btn" onclick="toggleMetronome()" id="startBtn">▶️ เริ่มเล่น (Start)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- แท็บที่ 2: ค่าความยาวตัวโน้ต -->
+    <div class="panel" id="tab-note-values">
+      <h2>ระดับและค่าความยาวของตัวโน้ต (Note Durations)</h2>
+      <p>ในดนตรีสากล ตัวโน้ตประเภทต่างกันจะบอกให้เราออกเสียงลากยาวไม่เท่ากัน ลองกดปุ่มฟังตัวโน้ตแต่ละแบบดูว่ามันสั้นยาวแค่ไหน โดยระดับความเร็วของจังหวะจะแปรผันตรงตามความเร็วของเมโทรนอมที่คุณตั้งไว้ในแท็บแรก!</p>
+      
+      <table class="notes-table">
+        <thead>
+          <tr>
+            <th>สัญลักษณ์โน้ต</th>
+            <th>ชื่อเรียกภาษาไทย</th>
+            <th>สัญลักษณ์สากล</th>
+            <th>ค่าจังหวะเคาะ</th>
+            <th>ฟังตัวอย่างระดับเสียง</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="note-symbol" style="color: var(--neon-magenta);">𝅝</td>
+            <td class="bold-white">โน้ตตัวกลม</td>
+            <td>Whole Note</td>
+            <td>4 จังหวะ</td>
+            <td>
+              <div style="display: flex; align-items: center;">
+                <button class="play-note-btn" onclick="playNoteValue(4, 'noteWhole')">🔊 เล่นเสียง (4s)</button>
+                <div class="progress-bar-note"><div class="progress-fill-note" id="noteWhole"></div></div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="note-symbol" style="color: var(--neon-blue);">𝅗𝅥</td>
+            <td class="bold-white">โน้ตตัวขาว</td>
+            <td>Half Note</td>
+            <td>2 จังหวะ</td>
+            <td>
+              <div style="display: flex; align-items: center;">
+                <button class="play-note-btn" onclick="playNoteValue(2, 'noteHalf')">🔊 เล่นเสียง (2s)</button>
+                <div class="progress-bar-note"><div class="progress-fill-note" id="noteHalf"></div></div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="note-symbol" style="color: var(--neon-cyan);">𝅘𝅥</td>
+            <td class="bold-white">โน้ตตัวดำ</td>
+            <td>Quarter Note</td>
+            <td>1 จังหวะ</td>
+            <td>
+              <div style="display: flex; align-items: center;">
+                <button class="play-note-btn" onclick="playNoteValue(1, 'noteQuarter')">🔊 เล่นเสียง (1s)</button>
+                <div class="progress-bar-note"><div class="progress-fill-note" id="noteQuarter"></div></div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="note-symbol" style="color: var(--neon-green);">𝅘𝅥𝅮</td>
+            <td class="bold-white">โน้ตตัวเขบ็ต 1 ชั้น</td>
+            <td>Eighth Note</td>
+            <td>0.5 จังหวะ</td>
+            <td>
+              <div style="display: flex; align-items: center;">
+                <button class="play-note-btn" onclick="playNoteValue(0.5, 'noteEighth')">🔊 เล่นเสียง (0.5s)</button>
+                <div class="progress-bar-note"><div class="progress-fill-note" id="noteEighth"></div></div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- แท็บที่ 3: เกมฝึกเคาะจังหวะ -->
+    <div class="panel" id="tab-tap-game">
+      <h2>เกมทดสอบความเที่ยงจังหวะ (Rhythm Accuracy Game)</h2>
+      <p>มาวัดกันว่าสัมผัสการจับจังหวะของคุณมีความเที่ยงตรงแค่ไหน โดยระบบจะประเมินพิกัดความคลาดเคลื่อนในการเคาะของคุณเปรียบเทียบกับสัญญาณความถี่ชีพจรจริงของเมโทรนอม</p>
+      
+      <div class="game-layout">
+        <div class="game-instructions">
+          <h3 style="font-family: var(--font-title); color: var(--neon-cyan); margin-bottom: 0.8rem;">🎮 วิธีการกดยืนยันระดับจังหวะ:</h3>
+          <ol style="margin-left: 1.5rem; display: flex; flex-direction: column; gap: 0.8rem; color: var(--text-gray); font-size: 0.95rem;">
+            <li>เปิดใช้งานระบบเมโทรนอม (Metronome) เคาะอย่างต่อเนื่อง</li>
+            <li>ใช้นิ้วคลิกที่ <span class="bold-white" style="color: var(--neon-magenta);">แผ่น TAPPING PAD</span> ด้านขวา หรือกดปุ่ม <span class="bold-white">Spacebar</span> บนคีย์บอร์ดให้ตรงกับจังหวะเคาะพอดี</li>
+            <li>พยายามเคาะอย่างต่อเนื่องเพื่อสร้างคะแนนความแม่นยำ (Perfect / Good / Too Early / Too Late)</li>
+            <li>กดปุ่ม "ล้างข้อมูลสถิติ" เพื่อเริ่มจับระดับจังหวะใหม่ได้ตลอดเวลา</li>
+          </ol>
+          
+          <div style="margin-top: 1.5rem;">
+            <button class="play-note-btn" style="background-color: #ef4444; border-color: #ef4444; color: white;" onclick="resetStats()">
+              🗑️ ล้างข้อมูลและสถิติคะแนนเกม
+            </button>
+          </div>
+        </div>
+
+        <div class="game-control-panel">
+          <div class="accuracy-display" id="accuracyText">กดเริ่ม Metronome และเคาะที่นี่</div>
+          
+          <div class="tap-pad" id="tapPad" onmousedown="triggerPlayerTap(event)">
+            <h3>TAPPING PAD</h3>
+            <p>คลิกที่นี่ หรือกดคีย์ Spacebar</p>
+          </div>
+
+          <div class="score-stats">
+            <div class="stat-box">
+              <div class="stat-val" id="scoreHits">0</div>
+              <div class="stat-lbl">จำนวนครั้งเคาะทั้งหมด</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="accuracyPercent">0%</div>
+              <div class="stat-lbl">อัตราความเที่ยงตรง (Avg)</div>
+            </div>
+          </div>
+
+          <div class="tap-history" id="tapHistory">
+            <div style="text-align: center; color: var(--text-gray);">ประวัติบันทึกการเคาะจะแสดงที่นี่...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ส่วนท้าย -->
+    <div class="footer-nav">
+      <div>
+        <p style="margin: 0; font-size: 0.95rem; color: var(--text-gray);">เข้าใจทฤษฎีจังหวะและค่าความยาวตัวโน้ตแล้วหรือยัง?</p>
+        <p style="margin: 0; font-size: 0.95rem; font-weight: bold; color: var(--text-white);">ทดสอบความรู้ของคุณผ่านข้อสอบประเมินได้เลยครับ!</p>
+      </div>
+      <a href="quiz.html" class="quiz-link-btn">
+        📝 ไปที่แบบทดสอบจังหวะ ➔
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // --- ระบบจำลองเสียง (Web Audio API) ---
+    let audioCtx = null;
+
+    function enableAudio() {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      } catch (e) {
+        console.warn("Web Audio API is not supported or blocked in this browser:", e);
+      }
+      document.getElementById('soundOverlay').style.display = 'none';
+      setupMetronomeLights();
+    }
+
+    function playBeep(frequency, duration, volume = 0.5) {
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+
+      gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration + 0.1);
+    }
+
+    // --- เมโทรนอมจำลอง (Metronome Loop Scheduling) ---
+    let isPlaying = false;
+    let bpm = 120;
+    let beatsPerMeasure = 4;
+    let currentBeat = 0;
+    let nextNoteTime = 0.0;
+    let timerID = null;
+    let lastScheduledBeatTime = 0; // เก็บค่าเวลาล่าสุดที่เคาะสำหรับเกมเคาะจังหวะ
+
+    function updateBPM(val) {
+      bpm = parseInt(val);
+      document.getElementById('bpmValue').textContent = bpm;
+    }
+
+    function switchSignature(beats) {
+      beatsPerMeasure = beats;
+      document.querySelectorAll('.sig-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`sig-${beats}`).classList.add('active');
+      setupMetronomeLights();
+    }
+
+    function setupMetronomeLights() {
+      const container = document.getElementById('beatLightsContainer');
+      container.innerHTML = '';
+      for (let i = 0; i < beatsPerMeasure; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'light-dot';
+        dot.id = `light-${i}`;
+        container.appendChild(dot);
+      }
+    }
+
+    function scheduler() {
+      // ตรวจสอบเวลาปัจจุบันใน Audio Context
+      while (nextNoteTime < audioCtx.currentTime + 0.1) {
+        scheduleNote(currentBeat, nextNoteTime);
+        advanceBeat();
+      }
+      timerID = setTimeout(scheduler, 25.0);
+    }
+
+    function scheduleNote(beatNum, time) {
+      const secondsPerBeat = 60.0 / bpm;
+      lastScheduledBeatTime = time; // บันทึกเวลาที่ถูกต้องสำหรับเปรียบเทียบในเกม
+      
+      // ส่งเสียงเคาะจังหวะ
+      const isAccent = (beatNum === 0);
+      const freq = isAccent ? 1000 : 600;
+      const vol = isAccent ? 0.6 : 0.45;
+      
+      // เล่นบี๊บที่พิกัดเวลาของ Audio Context
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, time);
+      gainNode.gain.setValueAtTime(vol, time);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, time + 0.06);
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.1);
+
+      // จัดการแอนิเมชั่น (Visual Effects) ในเทรดของเบราว์เซอร์
+      const delayMs = (time - audioCtx.currentTime) * 1000;
+      setTimeout(() => {
+        if (!isPlaying) return;
+        
+        // เคลื่อนที่ลูกตุ้ม Pendulum (ปัดซ้าย-ขวาสลับจังหวะ)
+        const pendulum = document.getElementById('pendulumDot');
+        if (beatNum % 2 === 0) {
+          pendulum.style.left = '20%';
+        } else {
+          pendulum.style.left = '80%';
+        }
+        
+        if (isAccent) {
+          pendulum.classList.add('accent');
+        } else {
+          pendulum.classList.remove('accent');
+        }
+
+        // ไฮไลต์สัญญาณไฟเคาะตามสัดส่วน
+        document.querySelectorAll('.light-dot').forEach(dot => dot.className = 'light-dot');
+        const activeDot = document.getElementById(`light-${beatNum}`);
+        if (activeDot) {
+          activeDot.className = `light-dot active ${isAccent ? 'accent' : ''}`;
+        }
+      }, Math.max(0, delayMs));
+    }
+
+    function advanceBeat() {
+      const secondsPerBeat = 60.0 / bpm;
+      nextNoteTime += secondsPerBeat;
+      currentBeat = (currentBeat + 1) % beatsPerMeasure;
+    }
+
+    function toggleMetronome() {
+      if (!audioCtx) return;
+      
+      const startBtn = document.getElementById('startBtn');
+      if (isPlaying) {
+        isPlaying = false;
+        clearTimeout(timerID);
+        startBtn.textContent = '▶️ เริ่มเล่น (Start)';
+        startBtn.classList.remove('active');
+        
+        // รีเซ็ตการแสดงผล
+        document.querySelectorAll('.light-dot').forEach(dot => dot.classList.remove('active'));
+        document.getElementById('pendulumDot').style.left = '50%';
+        document.getElementById('pendulumDot').classList.remove('accent');
+      } else {
+        isPlaying = true;
+        currentBeat = 0;
+        nextNoteTime = audioCtx.currentTime + 0.05;
+        startBtn.textContent = '⏹️ หยุดเล่น (Stop)';
+        startBtn.classList.add('active');
+        scheduler();
+      }
+    }
+
+    // --- จัดการแท็บ (Tab Switching) ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
+      
+      const clickedBtn = Array.from(document.querySelectorAll('.tab-btn')).find(btn => btn.getAttribute('onclick').includes(tabId));
+      if (clickedBtn) clickedBtn.classList.add('active');
+      
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+    }
+
+    // --- เล่นเสียงความยาวของตัวโน้ต ---
+    function playNoteValue(beatDuration, barId) {
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      // คำนวณความยาวเสียง (วินาที) แปรผันตาม BPM ปัจจุบัน
+      // 1 Beat = 60 / BPM วินาที
+      const durationSeconds = beatDuration * (60.0 / bpm);
+      
+      // เล่นเสียงสังเคราะห์โทนคงที่ (Sustained Tone 440Hz E4 หรือ A4)
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(329.63, audioCtx.currentTime); // โน้ต E4 เป็นตัวแทนเสียง
+
+      gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+      gainNode.gain.linearRampToValueAtTime(0.4, audioCtx.currentTime + 0.01);
+      gainNode.gain.setValueAtTime(0.4, audioCtx.currentTime + durationSeconds - 0.05);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + durationSeconds);
+
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + durationSeconds + 0.05);
+
+      // เอฟเฟกต์ภาพความก้าวหน้า (Progress Bar Animation)
+      const bar = document.getElementById(barId);
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+      
+      // บังคับให้เบราว์เซอร์รีเฟรชค่าการแสดงผล
+      bar.offsetHeight;
+      
+      bar.style.transition = `width ${durationSeconds}s linear`;
+      bar.style.width = '100%';
+
+      setTimeout(() => {
+        bar.style.transition = 'none';
+        bar.style.width = '0%';
+      }, durationSeconds * 1000 + 100);
+    }
+
+    // --- เกมเคาะจังหวะ (Rhythm Tap Game) ---
+    let totalTaps = 0;
+    let totalScore = 0;
+    let accuracyRates = [];
+
+    function triggerPlayerTap(e) {
+      if (e) e.preventDefault();
+      createTapRipple();
+      
+      if (!isPlaying) {
+        document.getElementById('accuracyText').textContent = '⚠️ ต้องกดเริ่ม Metronome ก่อนเล่นครับ!';
+        document.getElementById('accuracyText').style.color = 'var(--neon-yellow)';
+        return;
+      }
+
+      // เล่นเสียงตอบรับการเคาะของผู้เล่น (เสียงทุ้มเบา)
+      playBeep(400, 0.05, 0.25);
+
+      const clickTime = audioCtx.currentTime;
+      const secondsPerBeat = 60.0 / bpm;
+      
+      // หาจังหวะเคาะที่ใกล้เคียงที่สุดในอดีตหรืออนาคต
+      // lastScheduledBeatTime คือจังหวะที่ผ่านมาล่าสุด
+      // nextBeatTime คือจังหวะถัดไป
+      const lastBeat = lastScheduledBeatTime;
+      const nextBeat = lastBeat + secondsPerBeat;
+      
+      const diffToLast = Math.abs(clickTime - lastBeat);
+      const diffToNext = Math.abs(clickTime - nextBeat);
+      
+      const minDiff = Math.min(diffToLast, diffToNext);
+      const chosenTargetBeat = (diffToLast < diffToNext) ? lastBeat : nextBeat;
+      
+      let rating = '';
+      let colorClass = '';
+      let score = 0;
+      let displayColor = '';
+
+      // เปรียบเทียบความเพี้ยน (60ms = Perfect, 150ms = Good, นอกนั้นคือเร็ว/ช้าไป)
+      if (minDiff <= 0.06) {
+        rating = 'PERFECT (ตรงจังหวะเป๊ะ! 🎯)';
+        score = 100;
+        displayColor = 'var(--neon-green)';
+        colorClass = 'perfect';
+      } else if (minDiff <= 0.15) {
+        rating = 'GOOD (จังหวะใช้ได้ 👍)';
+        score = 75;
+        displayColor = 'var(--neon-cyan)';
+        colorClass = 'good';
+      } else {
+        score = 25;
+        if (clickTime < chosenTargetBeat) {
+          rating = 'TOO EARLY (ดีดเร็วไปนิด ⚡)';
+          displayColor = 'var(--neon-magenta)';
+          colorClass = 'early';
+        } else {
+          rating = 'TOO LATE (ดีดช้าไปหน่อย 🐌)';
+          displayColor = 'var(--neon-yellow)';
+          colorClass = 'late';
+        }
+      }
+
+      totalTaps++;
+      totalScore += score;
+      
+      // บันทึกความแม่นยำเป็นเปอร์เซ็นต์ (ความผิดพลาด 0 วินาที = 100%, ผิดพลาด 0.3 วินาทีขึ้นไป = 0%)
+      const accuracyPercent = Math.max(0, Math.round((1 - (minDiff / 0.3)) * 100));
+      accuracyRates.push(accuracyPercent);
+
+      // อัปเดต UI หน้าจอคะแนน
+      const avgAccuracy = Math.round(accuracyRates.reduce((a,b) => a+b, 0) / accuracyRates.length);
+      document.getElementById('accuracyText').textContent = rating;
+      document.getElementById('accuracyText').style.color = displayColor;
+      
+      document.getElementById('scoreHits').textContent = totalTaps;
+      document.getElementById('accuracyPercent').textContent = `${avgAccuracy}%`;
+
+      // อัปเดตประวัติการเล่น
+      const history = document.getElementById('tapHistory');
+      if (totalTaps === 1) history.innerHTML = ''; // ล้างคำว่ากำลังโหลดตัวอย่าง
+      
+      const item = document.createElement('div');
+      item.className = `history-item ${colorClass}`;
+      const diffMs = Math.round(minDiff * 1000);
+      item.innerHTML = `<span>#${totalTaps} ${rating}</span> <span>${diffMs}ms</span>`;
+      history.insertBefore(item, history.firstChild);
+      
+      // จำกัดประวัติการแสดงไม่ให้ยาวเกินไป
+      if (history.children.length > 8) {
+        history.removeChild(history.lastChild);
+      }
+    }
+
+    function createTapRipple() {
+      const pad = document.getElementById('tapPad');
+      const ripple = document.createElement('div');
+      ripple.className = 'tap-effect';
+      
+      // วางตำแหน่งสุ่มหรือกึ่งกลาง
+      ripple.style.left = '50%';
+      ripple.style.top = '50%';
+      ripple.style.transform = 'translate(-50%, -50%)';
+      
+      pad.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 400);
+    }
+
+    function resetStats() {
+      totalTaps = 0;
+      totalScore = 0;
+      accuracyRates = [];
+      
+      document.getElementById('accuracyText').textContent = 'สถิติถูกรีเซ็ตเรียบร้อย เริ่มฝึกใหม่ได้เลย!';
+      document.getElementById('accuracyText').style.color = 'var(--text-white)';
+      document.getElementById('scoreHits').textContent = '0';
+      document.getElementById('accuracyPercent').textContent = '0%';
+      document.getElementById('tapHistory').innerHTML = '<div style="text-align: center; color: var(--text-gray);">พร้อมสำหรับการบันทึกเคาะรอบใหม่...</div>';
+    }
+
+    // ดักจับปุ่ม Spacebar สำหรับเคาะจังหวะ
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        // หากอยู่ในหน้าแท็บ Tap Game
+        const isGameActive = document.getElementById('tab-tap-game').classList.contains('active');
+        if (isGameActive) {
+          e.preventDefault(); // ไม่ให้เลื่อนหน้าจอลงล่าง
+          triggerPlayerTap();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

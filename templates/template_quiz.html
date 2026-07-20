@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แบบทดสอบประจำบทเรียน (Interactive Quiz Template)</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --text-color: #f8fafc;
+      --primary-color: #6366f1;
+      --primary-glow: rgba(99, 102, 241, 0.15);
+      --accent-color: #38bdf8;
+      --card-bg: #1e293b;
+      --border-color: #334155;
+      
+      --correct-color: #10b981;
+      --correct-bg: rgba(16, 185, 129, 0.1);
+      --wrong-color: #ef4444;
+      --wrong-bg: rgba(239, 68, 68, 0.1);
+
+      --font-title: 'Outfit', 'Sarabun', sans-serif;
+      --font-body: 'Sarabun', sans-serif;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    [data-theme="light"] {
+      --bg-color: #f8fafc;
+      --text-color: #0f172a;
+      --primary-color: #4f46e5;
+      --primary-glow: rgba(79, 70, 229, 0.1);
+      --accent-color: #0284c7;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --correct-bg: rgba(16, 185, 129, 0.08);
+      --wrong-bg: rgba(239, 68, 68, 0.08);
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* Quiz Card Container */
+    .quiz-container {
+      width: 100%;
+      max-width: 700px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 2.5rem;
+      box-shadow: var(--shadow);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Header styling */
+    .quiz-header {
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .quiz-title {
+      font-family: var(--font-title);
+      font-size: 2rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .quiz-subtitle {
+      font-size: 1.1rem;
+      opacity: 0.7;
+    }
+
+    /* Screen management */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Intro Screen */
+    .quiz-type-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .selector-card {
+      background: var(--primary-glow);
+      border: 2px solid var(--border-color);
+      padding: 2rem;
+      border-radius: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .selector-card:hover {
+      border-color: var(--primary-color);
+      transform: translateY(-4px);
+    }
+
+    .selector-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: var(--primary-color);
+    }
+
+    .selector-card p {
+      font-size: 0.95rem;
+      opacity: 0.8;
+    }
+
+    /* Question Screen */
+    .progress-bar-outer {
+      width: 100%;
+      height: 6px;
+      background-color: var(--border-color);
+      border-radius: 3px;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-bar-inner {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary-color);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .question-number {
+      font-family: var(--font-title);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent-color);
+      margin-bottom: 0.5rem;
+    }
+
+    .question-text {
+      font-size: 1.35rem;
+      line-height: 1.6;
+      margin-bottom: 1.8rem;
+      font-weight: 600;
+    }
+
+    /* Options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .option-btn {
+      background: transparent;
+      border: 1.5px solid var(--border-color);
+      color: var(--text-color);
+      padding: 1.1rem 1.5rem;
+      border-radius: 12px;
+      text-align: left;
+      font-size: 1.1rem;
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .option-btn:hover {
+      background: var(--primary-glow);
+      border-color: var(--primary-color);
+    }
+
+    .option-btn.selected {
+      background: var(--primary-glow);
+      border-color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    /* Feedback Box */
+    .feedback-box {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      border-radius: 12px;
+      display: none;
+      animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feedback-box.correct {
+      display: block;
+      background-color: var(--correct-bg);
+      border-left: 4px solid var(--correct-color);
+    }
+
+    .feedback-box.wrong {
+      display: block;
+      background-color: var(--wrong-bg);
+      border-left: 4px solid var(--wrong-color);
+    }
+
+    .feedback-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .feedback-box.correct .feedback-title { color: var(--correct-color); }
+    .feedback-box.wrong .feedback-title { color: var(--wrong-color); }
+
+    .feedback-explanation {
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    /* Navigation Action Buttons */
+    .action-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 1.5rem;
+    }
+
+    .primary-btn {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 0.9rem 1.8rem;
+      border-radius: 50px;
+      font-family: var(--font-title);
+      font-weight: 600;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Result Screen */
+    .result-score-circle {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 8px solid var(--primary-color);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 2rem auto;
+      font-family: var(--font-title);
+    }
+
+    .score-num {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .score-total {
+      font-size: 1.1rem;
+      opacity: 0.7;
+    }
+
+    .result-comment {
+      text-align: center;
+      font-size: 1.25rem;
+      margin-bottom: 2rem;
+      font-weight: 600;
+    }
+
+    .rag-recommendation {
+      background: var(--primary-glow);
+      border: 1px dashed var(--primary-color);
+      padding: 1.5rem;
+      border-radius: 16px;
+      margin-top: 2rem;
+      text-align: center;
+    }
+
+    /* Theme Toggle */
+    .theme-btn-container {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+    }
+
+    .theme-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-color);
+      font-size: 1.2rem;
+      cursor: pointer;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+    }
+
+    .theme-btn:hover { opacity: 1; }
+
+    @media (max-width: 600px) {
+      .quiz-container { padding: 1.5rem 1rem; }
+      .quiz-type-selector { grid-template-columns: 1fr; gap: 1rem; }
+      .quiz-title { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-container">
+    
+    <!-- ปุ่มเปลี่ยนธีม -->
+    <div class="theme-btn-container">
+      <button class="theme-btn" id="themeToggleBtn">☀️</button>
+    </div>
+
+    <!-- ส่วนหัวบทเรียน -->
+    <div class="quiz-header">
+      <div class="quiz-title" id="lessonTitle">[หัวข้อวิชา หรือ บทเรียน]</div>
+      <div class="quiz-subtitle">แบบทดสอบวัดผลการเรียนรู้แบบโต้ตอบ</div>
+    </div>
+
+    <!-- 1. หน้าหลัก (Intro Screen) -->
+    <div class="screen active" id="screenIntro">
+      <p style="text-align: center; font-size: 1.15rem; margin-bottom: 2rem;">
+        ยินดีต้อนรับสู่ระบบแบบทดสอบ โปรดเลือกประเภทการทำแบบทดสอบที่คุณต้องการด้านล่างนี้:
+      </p>
+      
+      <div class="quiz-type-selector">
+        <div class="selector-card" onclick="startQuiz('pre')">
+          <h3>📝 แบบทดสอบก่อนเรียน</h3>
+          <p>(Pre-Test) วัดความรู้พื้นฐานก่อนเริ่มศึกษาบทเรียน</p>
+        </div>
+        <div class="selector-card" onclick="startQuiz('post')">
+          <h3>🏆 แบบทดสอบหลังเรียน</h3>
+          <p>(Post-Test) ประเมินผลความเข้าใจหลังจบบทเรียน</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. หน้าแสดงคำถาม (Question Screen) -->
+    <div class="screen" id="screenQuestion">
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="quizProgress"></div>
+      </div>
+      
+      <div class="question-number" id="questionNum">ข้อที่ 1 จาก 5</div>
+      <div class="question-text" id="questionText">กำลังโหลดคำถาม...</div>
+
+      <div class="options-list" id="optionsContainer">
+        <!-- ตัวอย่างตัวเลือก (จะถูกเรนเดอร์ผ่าน JavaScript) -->
+      </div>
+
+      <!-- กล่องฟีดแบ็กอธิบายคำเฉลย -->
+      <div class="feedback-box" id="feedbackBox">
+        <div class="feedback-title" id="feedbackTitle">คำตอบถูกต้อง!</div>
+        <div class="feedback-explanation" id="feedbackExplanation">
+          คำอธิบายเชิงวิชาการเพื่อทำให้นักเรียนเข้าใจเหตุผลว่าทำไมข้อนี้ถึงถูกหรือผิด
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="primary-btn" id="actionBtn" onclick="handleAction()" disabled>ตรวจคำตอบ</button>
+      </div>
+    </div>
+
+    <!-- 3. หน้าสรุปผลลัพธ์ (Result Screen) -->
+    <div class="screen" id="screenResult">
+      <h2 style="text-align: center; font-family: var(--font-title);">สรุปคะแนนสอบของคุณ</h2>
+      <div class="result-score-circle">
+        <span class="score-num" id="scoreValue">0</span>
+        <span class="score-total" id="scoreTotal">จาก 5 คะแนน</span>
+      </div>
+      
+      <div class="result-comment" id="resultComment">
+        ทำได้ดีมาก! คุณมีความเข้าใจบทเรียนนี้อย่างยอดเยี่ยม
+      </div>
+
+      <!-- คำแนะนำในการเรียนรู้ต่อ (รองรับ RAG) -->
+      <div class="rag-recommendation">
+        <h4>🔍 อยากค้นคว้าและทำความเข้าใจเรื่องนี้ต่อหรือไม่?</h4>
+        <p style="font-size: 0.95rem; margin-top: 0.5rem; opacity: 0.9;">
+          หากมีจุดที่ยังไม่เข้าใจ คุณสามารถดาวน์โหลดหรือเปิดข้อมูลสรุป 
+          <strong>RAG Source</strong> เพื่อนำไปพูดคุย สอบถามข้อมูลเพิ่มเติม หรือทำความเข้าใจเชิงลึกร่วมกับ 
+          <a href="https://notebooklm.google/" target="_blank" style="color: var(--accent-color); font-weight: 600; text-decoration: underline;">Google NotebookLM</a> 
+          หรือ Google Gemini ได้ด้วยตัวเอง!
+        </p>
+      </div>
+
+      <div class="action-row" style="justify-content: center; margin-top: 2rem;">
+        <button class="primary-btn" onclick="resetQuiz()">ทำข้อสอบอีกครั้ง</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // โครงสร้างคำถามตัวอย่าง (ตรงนี้จะถูกเขียนแทนที่ด้วยคำถามจริงจากคอมไพเลอร์)
+    const quizData = {
+      title: "กระบวนการสังเคราะห์ด้วยแสง (Example)",
+      questions: [
+        {
+          question: "สารสีคลอโรฟิลล์ (Chlorophyll) มักพบอยู่หนาแน่นที่สุดในออร์แกเนลล์ใดของเซลล์พืช?",
+          options: [
+            "ไมโทคอนเดรีย (Mitochondria)",
+            "คลอโรพลาสต์ (Chloroplast)",
+            "ไรโบโซม (Ribosome)",
+            "กอลจิ บอดี (Golgi Body)"
+          ],
+          correct: 1, // index ของข้อที่ถูก
+          explanation: "คลอโรฟิลล์บรรจุอยู่ในเยื่อหุ้มไทลาคอยด์ (Thylakoid membrane) ซึ่งตั้งอยู่ภายในคลอโรพลาสต์ (Chloroplast) ทำหน้าที่ดูดกลืนพลังงานแสงเพื่อใช้ในปฏิกิริยาแสง"
+        },
+        {
+          question: "วัตถุดิบ (Raw materials) สำคัญที่ใช้เป็นสารตั้งต้นในปฏิกิริยาการสังเคราะห์ด้วยแสงของพืชคือข้อใด?",
+          options: [
+            "แก๊สออกซิเจนและน้ำ",
+            "แก๊สคาร์บอนไดออกไซด์และน้ำ",
+            "น้ำตาลกลูโคสและแสง",
+            "แก๊สคาร์บอนไดออกไซด์และแก๊สออกซิเจน"
+          ],
+          correct: 1,
+          explanation: "ปฏิกิริยาเคมีโดยสรุปของการสังเคราะห์ด้วยแสง คือ ใช้แก๊สคาร์บอนไดออกไซด์ (CO₂) และ น้ำ (H₂O) โดยมีแสงและคลอโรฟิลล์เป็นปัจจัยกระตุ้น เพื่อให้ได้ น้ำตาลกลูโคส แก๊สออกซิเจน และน้ำ"
+        }
+      ]
+    };
+
+    let quizType = 'pre'; // 'pre' หรือ 'post'
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedOptionIndex = null;
+    let isChecked = false; // ตรวจสอบว่าเช็กคำตอบหรือยัง
+
+    // ตั้งค่าหัวข้อบทเรียน
+    document.getElementById('lessonTitle').textContent = quizData.title;
+
+    function startQuiz(type) {
+      quizType = type;
+      currentQuestionIndex = 0;
+      score = 0;
+      isChecked = false;
+      selectedOptionIndex = null;
+      
+      document.querySelector('.quiz-subtitle').textContent = 
+        quizType === 'pre' ? 'แบบทดสอบก่อนเรียน (Pre-Test)' : 'แบบทดสอบหลังเรียน (Post-Test)';
+
+      switchScreen('screenQuestion');
+      renderQuestion();
+    }
+
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function renderQuestion() {
+      isChecked = false;
+      selectedOptionIndex = null;
+      document.getElementById('feedbackBox').className = 'feedback-box'; // ซ่อนฟีดแบ็ก
+      
+      const q = quizData.questions[currentQuestionIndex];
+      
+      // อัปเดต Progress
+      const progressPercent = ((currentQuestionIndex) / quizData.questions.length) * 100;
+      document.getElementById('quizProgress').style.width = `${progressPercent}%`;
+      
+      document.getElementById('questionNum').textContent = `ข้อที่ ${currentQuestionIndex + 1} จาก ${quizData.questions.length}`;
+      document.getElementById('questionText').textContent = q.question;
+      
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+      
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span>${opt}</span> <span class="badge"></span>`;
+        btn.onclick = () => selectOption(idx);
+        optionsContainer.appendChild(btn);
+      });
+      
+      const actionBtn = document.getElementById('actionBtn');
+      actionBtn.textContent = 'ตรวจคำตอบ';
+      actionBtn.disabled = true;
+    }
+
+    function selectOption(index) {
+      if (isChecked) return; // หากเช็กแล้วห้ามกดเลือกใหม่
+      
+      selectedOptionIndex = index;
+      const buttons = document.querySelectorAll('.option-btn');
+      
+      buttons.forEach((btn, idx) => {
+        if (idx === index) {
+          btn.classList.add('selected');
+        } else {
+          btn.classList.remove('selected');
+        }
+      });
+      
+      document.getElementById('actionBtn').disabled = false;
+    }
+
+    function handleAction() {
+      const actionBtn = document.getElementById('actionBtn');
+      const q = quizData.questions[currentQuestionIndex];
+      const buttons = document.querySelectorAll('.option-btn');
+      
+      if (!isChecked) {
+        // ขั้นตอนที่ 1: ตรวจสอบและแสดงผลเฉลย
+        isChecked = true;
+        
+        if (selectedOptionIndex === q.correct) {
+          score++;
+          showFeedback(true, q.explanation);
+          buttons[selectedOptionIndex].style.borderColor = 'var(--correct-color)';
+          buttons[selectedOptionIndex].style.backgroundColor = 'var(--correct-bg)';
+          buttons[selectedOptionIndex].querySelector('.badge').textContent = '✅';
+        } else {
+          showFeedback(false, q.explanation);
+          buttons[selectedOptionIndex].style.borderColor = 'var(--wrong-color)';
+          buttons[selectedOptionIndex].style.backgroundColor = 'var(--wrong-bg)';
+          buttons[selectedOptionIndex].querySelector('.badge').textContent = '❌';
+          
+          // ไฮไลต์ข้อที่ถูกคู่กันด้วย
+          buttons[q.correct].style.borderColor = 'var(--correct-color)';
+          buttons[q.correct].style.backgroundColor = 'var(--correct-bg)';
+          buttons[q.correct].querySelector('.badge').textContent = '✅';
+        }
+        
+        // ล็อกไม่ให้คลิกตัวเลือกอื่น
+        buttons.forEach(btn => btn.style.cursor = 'default');
+        
+        if (currentQuestionIndex === quizData.questions.length - 1) {
+          actionBtn.textContent = 'ดูผลลัพธ์การทดสอบ';
+        } else {
+          actionBtn.textContent = 'ข้อถัดไป';
+        }
+      } else {
+        // ขั้นตอนที่ 2: ไปข้อถัดไปหรือแสดงหน้าสรุปผล
+        if (currentQuestionIndex < quizData.questions.length - 1) {
+          currentQuestionIndex++;
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      }
+    }
+
+    function showFeedback(isCorrect, explanation) {
+      const box = document.getElementById('feedbackBox');
+      const title = document.getElementById('feedbackTitle');
+      const exp = document.getElementById('feedbackExplanation');
+      
+      box.className = 'feedback-box ' + (isCorrect ? 'correct' : 'wrong');
+      title.textContent = isCorrect ? 'ถูกต้อง! 🎉' : 'ยังไม่ถูกน้า 🧐';
+      exp.innerHTML = explanation;
+    }
+
+    function showResults() {
+      // อัปเดตแถบความคืบหน้าให้เต็ม 100%
+      document.getElementById('quizProgress').style.width = '100%';
+      
+      switchScreen('screenResult');
+      document.getElementById('scoreValue').textContent = score;
+      document.getElementById('scoreTotal').textContent = `จาก ${quizData.questions.length} คะแนน`;
+      
+      const ratio = score / quizData.questions.length;
+      let comment = '';
+      if (ratio === 1) {
+        comment = '🏆 ยอดเยี่ยมที่สุด! คุณผ่านแบบทดสอบนี้ด้วยคะแนนเต็มเปี่ยม';
+      } else if (ratio >= 0.7) {
+        comment = '👍 เก่งมาก! คุณมีความเข้าใจเนื้อหานี้เป็นอย่างดี';
+      } else if (ratio >= 0.5) {
+        comment = '😊 ผ่านครึ่งพอดี! มีความเข้าใจพื้นฐานแต่ยังสามารถพัฒนาได้อีกครับ';
+      } else {
+        comment = '📚 สู้ ๆ นะครับ! แนะนำให้อ่านทบทวนเพิ่มเติม หรือใช้เครื่องมือ RAG ในด้านล่างเพื่อช่วยเรียนรู้เพิ่มเติม';
+      }
+      document.getElementById('resultComment').textContent = comment;
+    }
+
+    function resetQuiz() {
+      switchScreen('screenIntro');
+      document.querySelector('.quiz-subtitle').textContent = 'แบบทดสอบวัดผลการเรียนรู้แบบโต้ตอบ';
+    }
+
+    // จัดการธีมเบื้องต้น
+    const themeBtn = document.getElementById('themeToggleBtn');
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      if (isLight) {
+        document.documentElement.removeAttribute('data-theme');
+        themeBtn.textContent = '☀️';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        themeBtn.textContent = '🌙';
+      }
+    });
+  </script>
+</body>
+</html>

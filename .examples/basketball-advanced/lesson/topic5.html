@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>บทที่ 5: ทักษะและกลไกการเคลื่อนไหวขั้นสูง</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <!-- Mermaid.js -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --text-color: #f8fafc;
+      --primary-color: #f97316;
+      --primary-glow: rgba(249, 115, 22, 0.15);
+      --accent-color: #38bdf8;
+      --card-bg: #1e293b;
+      --sidebar-bg: #0f172a;
+      --border-color: #334155;
+      --font-title: 'Outfit', 'Sarabun', sans-serif;
+      --font-body: 'Sarabun', sans-serif;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    [data-theme="light"] {
+      --bg-color: #f8fafc;
+      --text-color: #0f172a;
+      --primary-color: #ea580c;
+      --primary-glow: rgba(234, 88, 12, 0.1);
+      --accent-color: #0284c7;
+      --card-bg: #ffffff;
+      --sidebar-bg: #f1f5f9;
+      --border-color: #e2e8f0;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .app-layout {
+      display: flex;
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 290px;
+      background-color: var(--sidebar-bg);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 50;
+      transition: transform 0.3s ease;
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      font-family: var(--font-title);
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--primary-color);
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .nav-item a {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      color: var(--text-color);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      opacity: 0.85;
+    }
+
+    .nav-item a:hover, .nav-item.active a {
+      background-color: var(--primary-glow);
+      color: var(--primary-color);
+      opacity: 1;
+      font-weight: 600;
+    }
+
+    .main-content {
+      flex: 1;
+      margin-left: 290px;
+      padding: 3rem 4rem;
+      max-width: 1050px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .breadcrumb {
+      font-family: var(--font-title);
+      font-size: 0.95rem;
+      opacity: 0.7;
+    }
+
+    .theme-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      padding: 0.6rem 1.2rem;
+      border-radius: 50px;
+      cursor: pointer;
+      font-family: var(--font-title);
+      font-weight: 600;
+    }
+
+    h1 {
+      font-family: var(--font-title);
+      font-size: 2.3rem;
+      color: var(--primary-color);
+      margin-bottom: 1.5rem;
+      line-height: 1.3;
+    }
+
+    h2 {
+      font-family: var(--font-title);
+      font-size: 1.7rem;
+      margin: 2rem 0 1rem 0;
+      color: var(--accent-color);
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+
+    h3 {
+      font-family: var(--font-title);
+      font-size: 1.3rem;
+      margin: 1.5rem 0 0.75rem 0;
+      color: var(--primary-color);
+    }
+
+    p, li {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      margin-bottom: 1.2rem;
+      opacity: 0.9;
+    }
+
+    ul, ol {
+      margin-left: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .info-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      box-shadow: var(--shadow);
+    }
+
+    .interactive-simulation-box {
+      background-color: var(--card-bg);
+      border: 2px solid var(--primary-color);
+      border-radius: 20px;
+      padding: 2rem;
+      margin: 2.5rem 0;
+      box-shadow: var(--shadow);
+    }
+
+    .mermaid-container {
+      background-color: rgba(0,0,0,0.2);
+      padding: 1.5rem;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      margin: 1.5rem 0;
+      overflow-x: auto;
+    }
+
+    .drill-selector {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .drill-btn {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      padding: 0.75rem 1.2rem;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: var(--font-title);
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .drill-btn.active, .drill-btn:hover {
+      background: var(--primary-color);
+      color: white;
+      border-color: var(--primary-color);
+    }
+
+    .page-navigation {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .nav-btn {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      padding: 0.9rem 1.6rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-family: var(--font-title);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--primary-color);
+      color: white;
+      border-color: var(--primary-color);
+    }
+
+    .menu-toggle {
+      display: none;
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 100;
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; padding: 2rem 1.5rem; }
+      .menu-toggle { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">🏀 <span>บาสเกตบอลขั้นสูง</span></div>
+      <ul class="nav-list">
+        <li class="nav-item"><a href="index.html">🏠 หน้าแรกสารบัญ</a></li>
+        <li class="nav-item"><a href="topic1.html">1. ประวัติและกติกาสากล</a></li>
+        <li class="nav-item"><a href="topic2.html">2. รองเท้าและวิศวกรรมอุปกรณ์</a></li>
+        <li class="nav-item"><a href="topic3.html">3. Street vs Tournament</a></li>
+        <li class="nav-item"><a href="topic4.html">4. วัฒนธรรมและลีลาสตรีทบอล</a></li>
+        <li class="nav-item active"><a href="topic5.html">5. ทักษะและฟุตเวิร์กขั้นสูง</a></li>
+        <li class="nav-item"><a href="topic6.html">6. แทกติกโปรและการวิเคราะห์</a></li>
+        <li class="nav-item" style="margin-top: 1.5rem;"><a href="../quiz.html" style="background: var(--primary-glow); color: var(--primary-color); font-weight: 700;">📝 แบบทดสอบ Interactive</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      
+      <div class="top-bar">
+        <div class="breadcrumb">บทเรียน > บทที่ 5: ทักษะและกลไกการเคลื่อนไหวขั้นสูง</div>
+        <button class="theme-btn" id="themeToggle">☀️ เปลี่ยนธีม</button>
+      </div>
+
+      <h1>บทที่ 5: ทักษะและกลไกการเคลื่อนไหวขั้นสูง (Advanced Footwork & Finishing Mechanics)</h1>
+
+      <p>ในระดับสูง การแยกแยะผู้เล่นทั่วไปกับผู้เล่นระดับโปรขึ้นอยู่กับความแม่นยำของ <strong>Footwork (ฟุตเวิร์ก)</strong> และการชะลอความเร็ว (Deceleration) ร่วมกับเทคนิคการจบสกอร์รอบห่วง</p>
+
+      <h2>5.1 Advanced Footwork (เทคนิคฟุตเวิร์กขั้นสูง)</h2>
+
+      <div class="info-card">
+        <h3>1. Step-back Jumper</h3>
+        <p>การเลี้ยงบอลกระแทกเข้าหาตัวป้องกัน แล้วใช้เท้าหน้าดันถอยก้าวกระโดดทิ้งระยะห่างกลับหลัง (Step back) เพื่อสร้างพื้นที่ (Space) ในการยิงประตูที่ตัวป้องกันบล็อกไม่ได้</p>
+      </div>
+
+      <div class="info-card">
+        <h3>2. Euro Step</h3>
+        <p>การก้าวฟุตเวิร์กสลับทิศทาง 2 ก้าวด้วยจังหวะช้า-เร็ว (เช่น ก้าวซ้ายทแยงหลบแล้วโยกขวาฉีกออก) เพื่อให้ตัวบล็อกวงในหลงทางขณะเข้าทำ Layup</p>
+      </div>
+
+      <div class="info-card">
+        <h3>3. Side-step Jumper</h3>
+        <p>การก้าวหลบออกด้านข้าง 1 ก้าวอย่างเฉียบขาดเพื่อฉีกตัวออกจากเอื้อมมือของฝ่ายรับ ก่อนตั้งหลักยิงประตู</p>
+      </div>
+
+      <div class="info-card">
+        <h3>4. Jab Series (Read & React)</h3>
+        <p>การใช้เท้าหลัก (Pivot Foot) ตั้งมั่น แล้วใช้เท้าอีกข้างก้าวเช็ด (Jab step) หลอกล่อฝ่ายรับ เพื่ออ่านปฏิกิริยา:</p>
+        <ul>
+          <li><strong>ฝ่ายรับถอยหลัง:</strong> ยิงประตูทันที (Jab & Shoot)</li>
+          <li><strong>ฝ่ายรับเปิดมุม:</strong> กระชากเข้าหาห่วง (Jab & Drive)</li>
+          <li><strong>ฝ่ายรับเอียงตาม:</strong> โยกสลับมือไปทิศตรงข้าม (Jab & Crossover)</li>
+        </ul>
+      </div>
+
+      <h2>5.2 Advanced Finishing (เทคนิคการจบสกอร์ขั้นสูง)</h2>
+      <ul>
+        <li><strong>High-floater (Teardrop):** การปล่อยลูกบอลลอยโด่งข้ามมือตัวบล็อกร่างยักษ์ก่อนบอลถึงจุดสูงสุด เหมาะสำหรับผู้เล่นตัวเล็กจบสกอร์ใส่เซนเตอร์วงใน</li>
+        <li><strong>Reverse Layup:** การไดรฟ์เข้าหาห่วงจากฝั่งหนึ่ง แล้วอ้อมไปวางบอลที่ห่วงอีกฝั่งหนึ่ง โดยใช้แป้นบาสเกตบอลเป็นเกราะป้องกันการบล็อก</li>
+        <li><strong>Contact Finishing:** การเกร็งลำตัวและเข้าปะทะกับตัวรับกลางอากาศเพื่อซับแรงปะทะและทำประตูพร้อมยิงลูกโทษแถม (And-1)</li>
+      </ul>
+
+      <!-- Mermaid Diagram -->
+      <h2>📌 แผนภาพตัดสินใจ Read & React ใน Jab Series</h2>
+      <div class="mermaid-container">
+        <pre class="mermaid">
+          graph TD
+            A[ตั้งเท้าหลัก Pivot Foot + Jab Step] --> B{อ่านปฏิกิริยาตัวป้องกัน}
+            B -- ตัวป้องกันถอยหลังเปิดพื้นที่ --> C[Jab & Shoot ยิงประตูทันที]
+            B -- ตัวป้องกันตั้งหลักแน่นแต่เปิดมุม --> D[Jab & Drive ไดรฟ์ทะลวงตรง]
+            B -- ตัวป้องกันเทน้ำหนักมาปิดทาง --> E[Jab & Crossover เปลี่ยนทิศทาง]
+        </pre>
+      </div>
+
+      <!-- Interactive Widget -->
+      <div class="interactive-simulation-box">
+        <h2>💡 Footwork & Finishing Drill Visualizer</h2>
+        <p>คลิกเลือกรูปแบบท่าฝึกฟุตเวิร์กเพื่อดูภาพจำลองขั้นตอนการก้าวเท้าและชีวกลศาสตร์</p>
+
+        <div class="drill-selector">
+          <button class="drill-btn active" onclick="loadDrill('euro')">👣 Euro Step Drill</button>
+          <button class="drill-btn" onclick="loadDrill('stepback')">🔙 Step-back Jumper</button>
+          <button class="drill-btn" onclick="loadDrill('floater')">🎈 High-floater Mechanics</button>
+          <button class="drill-btn" onclick="loadDrill('jab')">⚡ Jab Series Read & React</button>
+        </div>
+
+        <div id="drillDetailCard" class="info-card">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Page Navigation Footer -->
+      <div class="page-navigation">
+        <a href="topic4.html" class="nav-btn">⬅️ ย้อนกลับ: 4. วัฒนธรรมและลีลาสตรีทบอล</a>
+        <a href="topic6.html" class="nav-btn">บทถัดไป: 6. แทกติกโปรและการวิเคราะห์ ➡️</a>
+      </div>
+
+    </main>
+
+  </div>
+
+  <button class="menu-toggle" id="menuToggle">☰</button>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+
+    function loadDrill(drillKey) {
+      const btns = document.querySelectorAll('.drill-btn');
+      btns.forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+
+      const card = document.getElementById('drillDetailCard');
+
+      if (drillKey === 'euro') {
+        card.innerHTML = `
+          <h3 style="color: var(--primary-color); margin-top:0;">👣 Euro Step Mechanics & Drill</h3>
+          <p><strong>ก้าวที่ 1 (Gather Step & Fake):</strong> เลี้ยงบอลหลบเข้าหาห่วง ก้าวเท้าซ้ายไปทางซ้ายเฉียงๆ ถ่ายน้ำหนักเหมือนจะหลบไปทางซ้าย ล่อให้ตัวบล็อกวงในเทน้ำหนักตาม</p>
+          <p><strong>ก้าวที่ 2 (Direction Change & Finish):</strong> ถ่ายน้ำหนักถีบตัวก้าวเท้าขวาตัดเฉียงไปทางขวาตรงข้าม แล้วลอยตัวขึ้นจบสกอร์ Layup ด้วยมือขวา</p>
+          <p style="color: var(--accent-color);"><strong>💡 ชีวกลศาสตร์สำคัญ:</strong> ต้องเกร็ง Core Muscle เพื่อควบคุมการทรงตัวขณะเปลี่ยนทิศทางในก้าวที่สอง</p>
+        `;
+      } else if (drillKey === 'stepback') {
+        card.innerHTML = `
+          <h3 style="color: var(--primary-color); margin-top:0;">🔙 Step-back Jumper Mechanics</h3>
+          <p><strong>ขั้นตอนที่ 1:</strong> เลี้ยงบอลกระแทกตัวเข้าหาฝ่ายรับเพื่อสร้างจังหวะปะทะ</p>
+          <p><strong>ขั้นตอนที่ 2:</strong> ถีบเท้าหน้าลอยตัวถอยหลัง (Deceleration & Push off) ให้ลำตัวทิ้งระยะห่าง 1-2 เมตร</p>
+          <p><strong>ขั้นตอนที่ 3:</strong> ล็อกสายตามองห่วง ตั้งจังหวะกระโดดยิงประตู (Set Shot) ขณะลอยตัวสูงสุด</p>
+          <p style="color: var(--accent-color);"><strong>💡 ชีวกลศาสตร์สำคัญ:</strong> ต้องหยุดความเร็วขนานพื้นเพื่อเปลี่ยนแรงเป็นแรงส่งถอยหลังให้สมดุล</p>
+        `;
+      } else if (drillKey === 'floater') {
+        card.innerHTML = `
+          <h3 style="color: var(--primary-color); margin-top:0;">🎈 High-floater (Teardrop) Mechanics</h3>
+          <p><strong>ระยะการยิง:</strong> 8 - 12 ฟุตจากห่วง (ก่อนถึงตัวบล็อก)</p>
+          <p><strong>การเทคออฟ:</strong> โดดขึ้นด้วยเท้าเดียวหรือสองเท้า ปล่อยลูกบอลด้วยสะบัดข้อมือเบาๆ ให้บอลลอยวิถีโค้งสูงข้ามมือตัวบล็อก</p>
+          <p style="color: var(--accent-color);"><strong>💡 ข้อควรระวัง:</strong> ห้ามยัดบอลแรงเกินไป ให้เน้นการใช้ปลายนิ้วสะบัดย้อนหลัง (Backspin)</p>
+        `;
+      } else if (drillKey === 'jab') {
+        card.innerHTML = `
+          <h3 style="color: var(--primary-color); margin-top:0;">⚡ Jab Series Drill</h3>
+          <p><strong>ขั้นตอนการฝึก:</strong> จับบอล Triple Threat -> ก้าว Jab Step ทแยงเข้าหาตัวรับ 45 องศา -> สังเกตการตอบสนอง</p>
+          <p>ฝึกปฏิกิริยาส่งบอล/ยิงประตูตามภาพแผนผัง Read & React ทำซ้ำข้างละ 50 ครั้งต่อวัน</p>
+        `;
+      }
+    }
+
+    loadDrill('euro');
+
+    // Theme & Menu
+    const themeBtn = document.getElementById('themeToggle');
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      if (isLight) {
+        document.documentElement.removeAttribute('data-theme');
+        themeBtn.textContent = '☀️ เปลี่ยนธีม';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        themeBtn.textContent = '🌙 เปลี่ยนธีม';
+      }
+    });
+
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+    });
+  </script>
+</body>
+</html>

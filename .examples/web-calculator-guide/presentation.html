@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สไลด์นำเสนอ: สร้างเครื่องคิดเลขบนเว็บ</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --text-color: #f8fafc;
+      --primary-color: #6366f1;
+      --primary-glow: rgba(99, 102, 241, 0.15);
+      --accent-color: #38bdf8;
+      --card-bg: #1e293b;
+      --border-color: #334155;
+      --progress-bg: #334155;
+      --progress-fill: #6366f1;
+      --font-title: 'Outfit', 'Sarabun', sans-serif;
+      --font-body: 'Sarabun', sans-serif;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    [data-theme="light"] {
+      --bg-color: #f8fafc;
+      --text-color: #0f172a;
+      --primary-color: #4f46e5;
+      --primary-glow: rgba(79, 70, 229, 0.1);
+      --accent-color: #0284c7;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --progress-bg: #e2e8f0;
+      --progress-fill: #4f46e5;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* Presentation Container */
+    .presentation-container {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 1200px;
+    }
+
+    /* Slides */
+    .slide {
+      position: absolute;
+      width: 90%;
+      max-width: 1100px;
+      height: 80vh;
+      max-height: 700px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.9) translateZ(-100px);
+      transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1) translateZ(0);
+      z-index: 10;
+    }
+
+    .slide.prev {
+      opacity: 0;
+      transform: translateX(-100%) rotateY(-20deg) scale(0.9);
+      z-index: 5;
+    }
+
+    .slide.next {
+      opacity: 0;
+      transform: translateX(100%) rotateY(20deg) scale(0.9);
+      z-index: 5;
+    }
+
+    /* Typography inside Slides */
+    h1, h2, h3 {
+      font-family: var(--font-title);
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .slide h1 {
+      font-size: 3.5rem;
+      color: var(--primary-color);
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-align: center;
+    }
+
+    .slide h2 {
+      font-size: 2.2rem;
+      margin-bottom: 1.5rem;
+      color: var(--primary-color);
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.5rem;
+      display: inline-block;
+    }
+
+    .slide p {
+      font-size: 1.25rem;
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+      opacity: 0.9;
+    }
+
+    /* Layout styles */
+    .layout-title {
+      text-align: center;
+      align-items: center;
+    }
+    
+    .layout-title p {
+      font-size: 1.5rem;
+      font-weight: 300;
+    }
+
+    .layout-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      align-items: center;
+      text-align: left;
+    }
+
+    /* Elements */
+    ul {
+      list-style-position: inside;
+      margin-bottom: 1.5rem;
+    }
+
+    li {
+      font-size: 1.2rem;
+      line-height: 1.8;
+      margin-bottom: 0.5rem;
+      position: relative;
+      padding-left: 1.5rem;
+      list-style-type: none;
+    }
+
+    li::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      color: var(--accent-color);
+    }
+
+    .highlight-box {
+      background-color: var(--primary-glow);
+      border-left: 4px solid var(--primary-color);
+      padding: 1.5rem;
+      border-radius: 0 12px 12px 0;
+      margin-bottom: 1.5rem;
+    }
+
+    .highlight-box p {
+      margin-bottom: 0;
+      font-weight: 600;
+    }
+
+    /* Progress and Controls */
+    .progress-bar-container {
+      width: 100%;
+      height: 6px;
+      background-color: var(--progress-bg);
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background-color: var(--progress-fill);
+      transition: width 0.3s ease;
+    }
+
+    .controls-overlay {
+      position: fixed;
+      bottom: 2rem;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 3rem;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .control-btn, .theme-toggle {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      padding: 0.8rem 1.2rem;
+      border-radius: 50px;
+      cursor: pointer;
+      font-family: var(--font-title);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: var(--shadow);
+      transition: all 0.2s ease;
+      pointer-events: auto;
+    }
+
+    .control-btn:hover, .theme-toggle:hover {
+      background: var(--primary-color);
+      color: white;
+      transform: translateY(-2px);
+      border-color: var(--primary-color);
+    }
+
+    .control-btn:active, .theme-toggle:active {
+      transform: translateY(0);
+    }
+
+    .slide-counter {
+      font-family: var(--font-title);
+      font-size: 1.1rem;
+      font-weight: 600;
+      opacity: 0.7;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      padding: 0.8rem 1.5rem;
+      border-radius: 50px;
+    }
+
+    .shortcuts-hint {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.85rem;
+      opacity: 0.4;
+      pointer-events: none;
+      font-family: var(--font-title);
+    }
+
+    .mt-4 { margin-top: 1rem; }
+    
+    @media (max-width: 768px) {
+      .slide { padding: 1.5rem; height: 85vh; }
+      .slide h1 { font-size: 2.2rem; }
+      .slide h2 { font-size: 1.6rem; }
+      .slide p, li { font-size: 1rem; }
+      .layout-split { grid-template-columns: 1fr; gap: 1rem; }
+      .controls-overlay { padding: 0 1rem; bottom: 1rem; }
+      .shortcuts-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="progress-bar-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div style="position: fixed; top: 1.5rem; right: 1.5rem; z-index: 100;">
+    <button class="theme-toggle" id="themeToggle">
+      <span id="themeIcon">☀️</span> ธีม
+    </button>
+  </div>
+  
+  <div style="position: fixed; top: 1.5rem; left: 1.5rem; z-index: 100;">
+      <a href="lesson/index.html" class="theme-toggle" style="text-decoration: none;">🏠 กลับหน้าแรก</a>
+  </div>
+
+  <div class="presentation-container" id="presentationContainer">
+    
+    <!-- Slide 1 -->
+    <div class="slide active layout-title">
+      <h1>สร้างเครื่องคิดเลขสุดเจ๋งบนเว็บ</h1>
+      <p>เรียนรู้วิธีผสาน HTML, CSS และ JavaScript เพื่อสร้าง Web Application เบื้องต้น</p>
+      <div class="highlight-box mt-4" style="border-left: none; border-bottom: 4px solid var(--primary-color); border-radius: 12px; display: inline-block;">
+        <p>สำหรับ: นักเรียน ม.ปลาย / ปวช.</p>
+      </div>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="slide">
+      <h2>🎯 3 เสาหลักของการพัฒนาเว็บ</h2>
+      <p>เครื่องคิดเลขของเราจะถูกสร้างจากองค์ประกอบ 3 ส่วนที่ทำงานร่วมกัน:</p>
+      <ul>
+        <li><strong>HTML (โครงสร้าง):</strong> การสร้างหน้าจอแสดงผล และกำหนดปุ่มกดต่างๆ</li>
+        <li><strong>CSS (ความสวยงาม):</strong> การจัดวางตำแหน่งด้วย Grid/Flexbox และสีสัน</li>
+        <li><strong>JavaScript (ตรรกะ):</strong> การประมวลผลการคำนวณและตอบสนองการคลิกปุ่ม</li>
+      </ul>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="slide">
+      <h2>💡 การจัดวาง (Layout) ด้วย CSS</h2>
+      <div class="layout-split">
+        <div>
+          <h3>CSS Grid: เหมาะสำหรับแผงปุ่ม</h3>
+          <p>แบ่งพื้นที่ออกเป็นคอลัมน์และแถวเหมือนตาราง ช่วยให้เรียงปุ่มตัวเลขและเครื่องหมายได้อย่างเป็นระเบียบ เช่น <code>grid-template-columns: repeat(4, 1fr);</code></p>
+          <div class="highlight-box">
+            <p>💡 Grid ช่วยรวมปุ่มกว้างได้ เช่น ปุ่ม 'AC' ให้กว้าง 2 ช่อง (span 2)</p>
+          </div>
+        </div>
+        <div>
+          <h3>Flexbox: เหมาะสำหรับจัดกึ่งกลาง</h3>
+          <p>ใช้ <code>display: flex</code> ควบคู่กับ <code>justify-content: center</code> เพื่อจัดเครื่องคิดเลขทั้งก้อนให้อยู่ตรงกลางหน้าจอเสมอ</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4 -->
+    <div class="slide">
+      <h2>🔒 ความปลอดภัยใน JavaScript</h2>
+      <p>ในการคำนวณผลลัพธ์ของสตริงตัวเลข นักพัฒนาหลายคนอาจเผลอใช้ <code>eval()</code> ซึ่งเป็นวิธีที่อันตราย</p>
+      <div class="layout-split">
+        <div>
+          <h3>❌ ไม่ควรใช้: eval()</h3>
+          <p>มันสามารถรันโค้ดอันตราย (Malicious Code) ได้ หากแฮ็กเกอร์สามารถส่งข้อมูลแปลกปลอมเข้ามาในฟังก์ชัน</p>
+        </div>
+        <div>
+          <h3>✅ ควรใช้: Switch / Case</h3>
+          <p>ประมวลผลเครื่องหมาย <code>+ - * /</code> ทีละตัวและจับคู่กับตัวเลขเพื่อบวกลบโดยตรง ปลอดภัย และฝึกตรรกะให้เป็นระบบ</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Slide 5 -->
+    <div class="slide">
+      <h2>🛠️ จัดการข้อผิดพลาด (Edge Cases)</h2>
+      <p>โปรแกรมที่ดีต้องครอบคลุมกรณีที่ผู้ใช้งานพิมพ์ผิดหรือลองของ (Edge cases)</p>
+      <ul>
+        <li><strong>การหารด้วย 0:</strong> ปกติจะได้ Infinity เราควรเขียนเช็ค <code>if(divisor === 0)</code> ให้ตอบกลับว่า Error</li>
+        <li><strong>จุดทศนิยมซ้ำ:</strong> ดักจับ <code>if(currentVal.includes('.'))</code> เพิกเฉยการกดปุ่ม</li>
+        <li><strong>การเปลี่ยนเครื่องหมาย:</strong> กดเครื่องหมายซ้ำ ควรอัปเดตเครื่องหมายล่าสุด แทนที่จะปล่อยให้โค้ดพัง</li>
+      </ul>
+    </div>
+
+    <!-- Slide 6 -->
+    <div class="slide layout-title">
+      <h2>📌 พร้อมลงมือสร้างแล้วหรือยัง?</h2>
+      <p style="font-size: 1.4rem; max-width: 800px; margin: 0 auto 2rem auto;">
+        "การสร้างเครื่องคิดเลขคือจุดเริ่มต้นที่ดีที่สุดสำหรับการเข้าใจว่าหน้าตาเว็บไซต์ (UI) คุยกับสมองของเว็บไซต์ (Logic) อย่างไร"
+      </p>
+      <div class="mt-4">
+        <p>ไปที่หน้า <strong>Live Code Playground</strong> ในบทที่ 4 เพื่อทดลองเขียนโค้ดได้เลย!</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="controls-overlay">
+    <button class="control-btn" id="prevBtn">⬅️ ย้อนกลับ</button>
+    <div class="slide-counter" id="slideCounter">1 / 6</div>
+    <button class="control-btn" id="nextBtn">ถัดไป ➡️</button>
+  </div>
+
+  <div class="shortcuts-hint">
+    กดลูกศร ⬅️ ➡️ หรือ Spacebar บนคีย์บอร์ดเพื่อเปลี่ยนหน้า
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const slideCounter = document.getElementById('slideCounter');
+    const progressBar = document.getElementById('progressBar');
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    
+    let currentSlideIndex = 0;
+
+    function updatePresentation() {
+      slides.forEach((slide, index) => {
+        slide.classList.remove('active', 'prev', 'next');
+        if (index === currentSlideIndex) {
+          slide.classList.add('active');
+        } else if (index < currentSlideIndex) {
+          slide.classList.add('prev');
+        } else {
+          slide.classList.add('next');
+        }
+      });
+
+      slideCounter.textContent = `${currentSlideIndex + 1} / ${slides.length}`;
+      const progress = ((currentSlideIndex + 1) / slides.length) * 100;
+      progressBar.style.width = `${progress}%`;
+      prevBtn.style.visibility = currentSlideIndex === 0 ? 'hidden' : 'visible';
+      nextBtn.style.visibility = currentSlideIndex === slides.length - 1 ? 'hidden' : 'visible';
+    }
+
+    function navigate(direction) {
+      if (direction === 'next' && currentSlideIndex < slides.length - 1) {
+        currentSlideIndex++;
+      } else if (direction === 'prev' && currentSlideIndex > 0) {
+        currentSlideIndex--;
+      }
+      updatePresentation();
+    }
+
+    prevBtn.addEventListener('click', () => navigate('prev'));
+    nextBtn.addEventListener('click', () => navigate('next'));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        navigate('next');
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        navigate('prev');
+      }
+    });
+
+    let touchStartX = 0;
+    let touchEndX = 0;
+    
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, false);
+
+    document.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      if (touchEndX < touchStartX - 50) navigate('next');
+      if (touchEndX > touchStartX + 50) navigate('prev');
+    }, false);
+
+    if (localStorage.getItem('theme') === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+        themeIcon.textContent = '🌙';
+    }
+
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      if (currentTheme === 'light') {
+        document.documentElement.removeAttribute('data-theme');
+        themeIcon.textContent = '☀️';
+        localStorage.setItem('theme', 'dark');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        themeIcon.textContent = '🌙';
+        localStorage.setItem('theme', 'light');
+      }
+    });
+
+    updatePresentation();
+  </script>
+</body>
+</html>

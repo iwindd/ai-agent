@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>บทที่ 2: การเลือกรองเท้าและวิศวกรรมอุปกรณ์บาสเกตบอล</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <!-- Mermaid.js -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --text-color: #f8fafc;
+      --primary-color: #f97316;
+      --primary-glow: rgba(249, 115, 22, 0.15);
+      --accent-color: #38bdf8;
+      --card-bg: #1e293b;
+      --sidebar-bg: #0f172a;
+      --border-color: #334155;
+      --font-title: 'Outfit', 'Sarabun', sans-serif;
+      --font-body: 'Sarabun', sans-serif;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    [data-theme="light"] {
+      --bg-color: #f8fafc;
+      --text-color: #0f172a;
+      --primary-color: #ea580c;
+      --primary-glow: rgba(234, 88, 12, 0.1);
+      --accent-color: #0284c7;
+      --card-bg: #ffffff;
+      --sidebar-bg: #f1f5f9;
+      --border-color: #e2e8f0;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .app-layout {
+      display: flex;
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 290px;
+      background-color: var(--sidebar-bg);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 50;
+      transition: transform 0.3s ease;
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      font-family: var(--font-title);
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--primary-color);
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .nav-item a {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      color: var(--text-color);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      opacity: 0.85;
+    }
+
+    .nav-item a:hover, .nav-item.active a {
+      background-color: var(--primary-glow);
+      color: var(--primary-color);
+      opacity: 1;
+      font-weight: 600;
+    }
+
+    .main-content {
+      flex: 1;
+      margin-left: 290px;
+      padding: 3rem 4rem;
+      max-width: 1050px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .breadcrumb {
+      font-family: var(--font-title);
+      font-size: 0.95rem;
+      opacity: 0.7;
+    }
+
+    .theme-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      padding: 0.6rem 1.2rem;
+      border-radius: 50px;
+      cursor: pointer;
+      font-family: var(--font-title);
+      font-weight: 600;
+    }
+
+    h1 {
+      font-family: var(--font-title);
+      font-size: 2.3rem;
+      color: var(--primary-color);
+      margin-bottom: 1.5rem;
+      line-height: 1.3;
+    }
+
+    h2 {
+      font-family: var(--font-title);
+      font-size: 1.7rem;
+      margin: 2rem 0 1rem 0;
+      color: var(--accent-color);
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+
+    h3 {
+      font-family: var(--font-title);
+      font-size: 1.3rem;
+      margin: 1.5rem 0 0.75rem 0;
+      color: var(--primary-color);
+    }
+
+    p, li {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      margin-bottom: 1.2rem;
+      opacity: 0.9;
+    }
+
+    ul, ol {
+      margin-left: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .info-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      box-shadow: var(--shadow);
+    }
+
+    .interactive-simulation-box {
+      background-color: var(--card-bg);
+      border: 2px solid var(--primary-color);
+      border-radius: 20px;
+      padding: 2rem;
+      margin: 2.5rem 0;
+      box-shadow: var(--shadow);
+    }
+
+    .mermaid-container {
+      background-color: rgba(0,0,0,0.2);
+      padding: 1.5rem;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      margin: 1.5rem 0;
+      overflow-x: auto;
+    }
+
+    /* Shoe Finder Controls */
+    .finder-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-group label {
+      font-family: var(--font-title);
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--accent-color);
+    }
+
+    .form-group select {
+      background: var(--bg-color);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      padding: 0.75rem;
+      border-radius: 10px;
+      font-family: var(--font-body);
+      font-size: 1rem;
+    }
+
+    .result-panel {
+      background: rgba(0,0,0,0.3);
+      border-left: 4px solid var(--primary-color);
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin-top: 1.5rem;
+    }
+
+    .page-navigation {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .nav-btn {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      padding: 0.9rem 1.6rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-family: var(--font-title);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--primary-color);
+      color: white;
+      border-color: var(--primary-color);
+    }
+
+    .menu-toggle {
+      display: none;
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 100;
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; padding: 2rem 1.5rem; }
+      .menu-toggle { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">🏀 <span>บาสเกตบอลขั้นสูง</span></div>
+      <ul class="nav-list">
+        <li class="nav-item"><a href="index.html">🏠 หน้าแรกสารบัญ</a></li>
+        <li class="nav-item"><a href="topic1.html">1. ประวัติและกติกาสากล</a></li>
+        <li class="nav-item active"><a href="topic2.html">2. รองเท้าและวิศวกรรมอุปกรณ์</a></li>
+        <li class="nav-item"><a href="topic3.html">3. Street vs Tournament</a></li>
+        <li class="nav-item"><a href="topic4.html">4. วัฒนธรรมและลีลาสตรีทบอล</a></li>
+        <li class="nav-item"><a href="topic5.html">5. ทักษะและฟุตเวิร์กขั้นสูง</a></li>
+        <li class="nav-item"><a href="topic6.html">6. แทกติกโปรและการวิเคราะห์</a></li>
+        <li class="nav-item" style="margin-top: 1.5rem;"><a href="../quiz.html" style="background: var(--primary-glow); color: var(--primary-color); font-weight: 700;">📝 แบบทดสอบ Interactive</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      
+      <div class="top-bar">
+        <div class="breadcrumb">บทเรียน > บทที่ 2: การเลือกรองเท้าและวิศวกรรมอุปกรณ์บาสเกตบอล</div>
+        <button class="theme-btn" id="themeToggle">☀️ เปลี่ยนธีม</button>
+      </div>
+
+      <h1>บทที่ 2: การเลือกรองเท้าและวิศวกรรมอุปกรณ์บาสเกตบอล (Basketball Footwear Engineering & Selection Guide)</h1>
+
+      <p>วิศวกรรมรองเท้าบาสเกตบอลยุคใหม่เป็นการผสมผสานระหว่างวิทยาศาสตร์ชีวกลศาสตร์ (Biomechanics) และวัสดุศาสตร์ เพื่อรองรับการกระโดดซ้ำๆ การสไลด์รับอย่างรุนแรง และการเปลี่ยนทิศทางแบบกะทันหัน [1][2]</p>
+
+      <h2>2.1 โครงสร้างและเทคโนโลยี 4 ส่วนสำคัญของรองเท้าบาสเกตบอล</h2>
+
+      <div class="info-card">
+        <h3>1. Upper (ส่วนบนของรองเท้า & ระบบกระชับ)</h3>
+        <p>ผลิตจากผ้าตาข่าย (Mesh), Woven หรือหนังสังเคราะห์ ออกแบบเพื่อระบายอากาศและล็อกส้นเท้า (<strong>Heel Lockdown</strong>) ป้องกันไม่ให้ส้นเท้าลอยหรือไถลภายในรองเท้าขณะคัตติ้ง [23]</p>
+      </div>
+
+      <div class="info-card">
+        <h3>2. Midsole Cushioning (ระบบซับแรงกระแทกและส่งถ่ายพลังงาน)</h3>
+        <ul>
+          <li><strong>Nike Zoom Air:</strong> ถุงลมไนโตรเจนความดันสูงบรรจุเส้นใยสังเคราะห์รับแรง เมื่อโดนกดจะสปริงตัวกลับอย่างรวดเร็ว (Snap back) ให้ความรู้สึกเรียบชิดติดพื้น (Low-profile) และตอบสนองไว เหมาะกับผู้เล่นที่ต้องการความเร็ว [5][6]</li>
+          <li><strong>Adidas Boost:</strong> โฟม eTPU (Expanded Thermoplastic Polyurethane) นุ่ม อัดแน่น ให้แรงตอบสนองกลับสูง (Energy Return) ซับแรงกระแทกจากสะโพกและเข่าได้ดีเยี่ยม [3]</li>
+          <li><strong>Puma Nitro:</strong> โฟมฉีดก๊าซไนโตรเจน (Nitrogen-infused foam) น้ำหนักเบาเป็นพิเศษ ดีดเด้ง และไม่ยุบตัวง่ายแม้ใช้งานหนัก [7]</li>
+        </ul>
+      </div>
+
+      <div class="info-card">
+        <h3>3. Outsole Traction (พื้นรองเท้าและการยึดเกาะ)</h3>
+        <ul>
+          <li><strong>Herringbone Pattern (ลายก้างปลา):</strong> ลายก้างปลาเป็นมาตรฐานทองคำ (Gold Standard) ช่วยยึดเกาะ หยุด และสไลด์เปลี่ยนทิศทางได้เฉียบขาดทุกองศา [8][9]</li>
+          <li><strong>XDR Rubber (Extra Durable Rubber):</strong> เนื้อยางแข็งพิเศษ ร่องลึก เพื่อทนทานต่อการสึกหรอบนพื้นปูนหยาบและแอสฟัลต์ของสนาม Outdoor [9]</li>
+        </ul>
+      </div>
+
+      <div class="info-card">
+        <h3>4. Midfoot Shank Plate (แผ่นรองรับกลางเท้าคาร์บอนไฟเบอร์)</h3>
+        <p>แผ่นคาร์บอนไฟเบอร์ (Carbon Fiber) หรือ TPU ที่ฝังอยู่กลางพื้นรองเท้า ทำหน้าที่สร้าง <strong>Torsional Rigidity (ความแข็งเกร็งกันการบิดตัว)</strong> ป้องกันไม่ให้รองเท้าบิดเบี้ยวเมื่อสไลด์อย่างรุนแรง ช่วยลดแรงเค้นที่เอ็นฝ่าเท้า (Plantar Fascia) และสปริงตัวช่วยกระโดด [10][11]</p>
+      </div>
+
+      <h2>2.2 ไกด์การเลือกรองเท้าตามปัจจัยต่างๆ</h2>
+      <ul>
+        <li><strong>ตามสนามแข่งขัน:</strong> Indoor (เน้นยางหนึบ Sticky Rubber) vs Outdoor (ต้องเลือกลายลึก และยางทนปูน <strong>XDR</strong>) [9]</li>
+        <li><strong>ตามรูปเท้า:</strong> เท้าแบน (Flat Feet - ต้องการ Midfoot support สูง และฐานกว้างป้องกัน Overpronation) / เท้ากว้าง (Wide Feet - ควรเลือกทรง EP/4E หรือแบรนด์จีน เช่น Anta, Li-Ning)</li>
+        <li><strong>ตามสไตล์การเล่น:</strong> Guard (การ์ด - เน้นพื้นบาง น้ำหนักเบา คล่องตัว) / Center & Big Man (วงใน - เน้นซับแรงกระแทกสูงสุด Max Cushioning และฐานข้างกว้าง Outrigger)</li>
+      </ul>
+
+      <h2>2.3 ไขข้อข้องใจทางชีวกลศาสตร์: Ankle Support vs Ankle Mobility</h2>
+      <div class="info-card" style="border-left: 4px solid var(--accent-color);">
+        <h3>💡 ความเชื่อเรื่องรองเท้าห้มข้อสูง (High-top) ช่วยป้องกันข้อเท้าแพลงจริงหรือ?</h3>
+        <p>งานวิจัยทางการแพทย์การกีฬาและชีวกลศาสตร์สรุปว่า <strong>รองเท้าหุ้มข้อสูง (High-top) ไม่ได้ลดอัตราการเกิดข้อเท้าแพลงอย่างมีนัยสำคัญ เมื่อเทียบกับรองเท้าข้อต่ำ (Low-top)</strong> [23]</p>
+        <p>เนื่องจากแรงบิดขณะข้อเท้าพับในเกมจริงมีมากกว่าความแข็งแรงของผ้าหุ้มข้อ สิ่งสำคัญที่สุดในการป้องกันบาดเจ็บ คือ <strong>Heel Lockdown (ล็อกส้นเท้า), ความกว้างของฐานข้าง (Outrigger), แผ่น Carbon Shank กันบิด</strong> และการฝึกกล้ามเนื้อข้อเท้าให้แข็งแรง [23]</p>
+      </div>
+
+      <!-- Mermaid Diagram -->
+      <h2>📌 แผนผังวิศวกรรมชั้นรองเท้าบาสเกตบอล (Shoe Layer Anatomy)</h2>
+      <div class="mermaid-container">
+        <pre class="mermaid">
+          graph TD
+            Upper[1. Upper: Mesh / Knit + Heel Counter] --> Midsole[2. Midsole: Zoom Air / Boost / Nitro]
+            Midsole --> Shank[3. Midfoot Shank: Carbon Fiber Plate - Torsional Stiffness]
+            Shank --> Outsole[4. Outsole: Herringbone Pattern / XDR Rubber]
+        </pre>
+      </div>
+
+      <!-- Interactive Simulation Widget -->
+      <div class="interactive-simulation-box">
+        <h2>💡 เครื่องมือค้นหาเทคโนโลยีรองเท้าที่เหมาะสม (Basketball Shoe Tech Selector)</h2>
+        <p>เลือกระบุคุณลักษณะของคุณเพื่อคำนวณสเปกเทคโนโลยีรองเท้าบาสเกตบอลที่ตอบโจทย์ชีวกลศาสตร์ของคุณมากที่สุด</p>
+
+        <div class="finder-form">
+          <div class="form-group">
+            <label>ตำแหน่งการเล่น:</label>
+            <select id="posSelect" onchange="calculateShoeTech()">
+              <option value="guard">Guard (Point Guard / Shooting Guard)</option>
+              <option value="forward">Forward (Small Forward / Power Forward)</option>
+              <option value="center">Center / Big Man</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>ประเภทสนามที่เล่นประจำ:</label>
+            <select id="courtSelect" onchange="calculateShoeTech()">
+              <option value="indoor">Indoor (ปาร์เกต์ / พื้นยาง)</option>
+              <option value="outdoor">Outdoor (พื้นปูน / แอสฟัลต์)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>ลักษณะรูปเท้า:</label>
+            <select id="footSelect" onchange="calculateShoeTech()">
+              <option value="normal">เท้าปกติ (Normal Arch)</option>
+              <option value="flat">เท้าแบน (Flat Feet)</option>
+              <option value="wide">เท้ากว้าง (Wide Feet)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="result-panel" id="shoeResult">
+          <!-- JS Result -->
+        </div>
+      </div>
+
+      <!-- Page Navigation Footer -->
+      <div class="page-navigation">
+        <a href="topic1.html" class="nav-btn">⬅️ ย้อนกลับ: 1. ประวัติและกติกาสากล</a>
+        <a href="topic3.html" class="nav-btn">บทถัดไป: 3. Street vs Tournament ➡️</a>
+      </div>
+
+    </main>
+
+  </div>
+
+  <button class="menu-toggle" id="menuToggle">☰</button>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+
+    function calculateShoeTech() {
+      const pos = document.getElementById('posSelect').value;
+      const court = document.getElementById('courtSelect').value;
+      const foot = document.getElementById('footSelect').value;
+
+      let techTitle = "";
+      let cushionTech = "";
+      let outsoleTech = "";
+      let fitRecommendation = "";
+
+      if (pos === 'guard') {
+        cushionTech = "Nike Zoom Air (Forefoot) หรือ Puma Nitro - เน้นเรียบชิดติดพื้น (Low-profile) ตอบสนองไว ออกตัวเร็ว";
+      } else if (pos === 'forward') {
+        cushionTech = "Full-length Zoom Air / Nike Strobel หรือ Boost - สมดุลระหว่างความคล่องตัวและการรับแรงกระแทก";
+      } else {
+        cushionTech = "Max Cushioning (Adidas Boost / Dual Zoom Air) - เน้นซับแรงกระแทกสูงสุด ลดแรงกดข้อเข่า";
+      }
+
+      if (court === 'outdoor') {
+        outsoleTech = "XDR Rubber (Extra Durable Rubber) ร่องหนาลึก ทนทานต่อพื้นปูนหยาบ";
+      } else {
+        outsoleTech = "Sticky Gum Rubber + ลาย Herringbone (ก้างปลา) หนึบพิเศษสำหรับสนาม Indoor";
+      }
+
+      if (foot === 'flat') {
+        fitRecommendation = "เลือกที่มี Midfoot Support แข็งแรง + แผ่น Carbon Shank และฐานพื้นกว้าง (Outrigger) กันเท้าล้ม";
+      } else if (foot === 'wide') {
+        fitRecommendation = "เลือกทรง EP (Engineered Performance) / Wide 4E หรือแบรนด์จีน (Anta, Li-Ning) อัปเปอร์ผ้าถักยืดหยุ่น";
+      } else {
+        fitRecommendation = "ทรง Standard Fit กระชับส้นเท้า (Heel Lockdown)";
+      }
+
+      const html = `
+        <h3 style="color: var(--primary-color); margin-top:0;">👟 สเปกเทคโนโลยีรองเท้าที่แนะนำสำหรับคุณ:</h3>
+        <p><strong>ระบบซับแรงกระแทก (Cushioning):</strong> ${cushionTech}</p>
+        <p><strong>พื้นรองเท้าและการยึดเกาะ (Outsole):</strong> ${outsoleTech}</p>
+        <p><strong>โครงสร้างและการทรงตัว (Structure & Fit):</strong> ${fitRecommendation} + แผ่น Carbon Fiber Shank Plate กันบิดกลางเท้า</p>
+      `;
+
+      document.getElementById('shoeResult').innerHTML = html;
+    }
+
+    // Run once on load
+    calculateShoeTech();
+
+    // Theme & Menu
+    const themeBtn = document.getElementById('themeToggle');
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      if (isLight) {
+        document.documentElement.removeAttribute('data-theme');
+        themeBtn.textContent = '☀️ เปลี่ยนธีม';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        themeBtn.textContent = '🌙 เปลี่ยนธีม';
+      }
+    });
+
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+    });
+  </script>
+</body>
+</html>

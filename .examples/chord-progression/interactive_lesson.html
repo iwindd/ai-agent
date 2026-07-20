@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>บทเรียนทางเดินคอร์ดและจังหวะ (Chord Progression & Rhythm Interactive Lesson)</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #070a13;
+      --panel-bg: #0f1424;
+      --panel-border: #1e294b;
+      
+      --neon-violet: #a855f7;
+      --neon-violet-glow: rgba(168, 85, 247, 0.25);
+      --neon-cyan: #06b6d4;
+      --neon-cyan-glow: rgba(6, 182, 212, 0.25);
+      --neon-gold: #fbbf24;
+      --neon-gold-glow: rgba(251, 191, 36, 0.25);
+      --accent-red: #ef4444;
+      --accent-green: #10b981;
+      
+      --text-white: #f1f5f9;
+      --text-gray: #94a3b8;
+      
+      --font-title: 'Outfit', 'Sarabun', sans-serif;
+      --font-body: 'Sarabun', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-dark);
+      color: var(--text-white);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .lesson-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #1e1b4b, #0f1424);
+      border: 1px solid var(--neon-violet);
+      color: var(--neon-violet);
+      padding: 0.4rem 1.2rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 1rem;
+      box-shadow: 0 0 15px var(--neon-violet-glow);
+    }
+
+    h1 {
+      font-family: var(--font-title);
+      font-size: 2.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 40%, var(--neon-violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--text-gray);
+      font-size: 1.15rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Tab Controls */
+    .tabs-container {
+      display: flex;
+      justify-content: center;
+      gap: 0.8rem;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      color: var(--text-gray);
+      padding: 0.8rem 1.6rem;
+      border-radius: 12px;
+      font-family: var(--font-title);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--neon-violet);
+      color: var(--text-white);
+      transform: translateY(-2px);
+    }
+
+    .tab-btn.active {
+      background-color: var(--neon-violet);
+      border-color: var(--neon-violet);
+      color: var(--bg-dark);
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+    }
+
+    /* Panel layout */
+    .panel {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      font-family: var(--font-title);
+      font-size: 1.8rem;
+      color: var(--neon-violet);
+      margin-bottom: 1.5rem;
+      border-left: 4px solid var(--neon-violet);
+      padding-left: 0.8rem;
+    }
+
+    p {
+      color: var(--text-gray);
+      margin-bottom: 1.2rem;
+      font-size: 1.05rem;
+    }
+
+    .bold-white {
+      color: var(--text-white);
+      font-weight: 600;
+    }
+
+    /* Sequencer Grid Layout */
+    .sequencer-container {
+      background: linear-gradient(145deg, #0d1222, #070914);
+      border: 1px solid var(--panel-border);
+      border-radius: 20px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
+    }
+
+    .slot-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.2rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .slot-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sequencer Slot Card */
+    .sequencer-slot {
+      background-color: #12182c;
+      border: 2px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 1.8rem;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.3s ease;
+      overflow: hidden;
+    }
+
+    .sequencer-slot:hover {
+      border-color: var(--neon-cyan);
+      transform: translateY(-4px);
+    }
+
+    .sequencer-slot.active-playing {
+      border-color: var(--neon-violet);
+      background-color: #1b1a37;
+      box-shadow: 0 0 15px var(--neon-violet-glow);
+    }
+
+    .slot-num {
+      position: absolute;
+      top: 0.5rem;
+      left: 0.8rem;
+      font-family: var(--font-title);
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: var(--text-gray);
+    }
+
+    .slot-chord-display {
+      font-family: var(--font-title);
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--text-white);
+      margin: 0.8rem 0;
+      text-shadow: 0 0 10px rgba(255,255,255,0.05);
+    }
+
+    .slot-chord-display.empty {
+      color: #334155;
+      font-style: italic;
+      font-size: 1.8rem;
+    }
+
+    .slot-label {
+      font-size: 0.85rem;
+      color: var(--text-gray);
+    }
+
+    /* Preset Panel */
+    .presets-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-bottom: 2rem;
+      justify-content: center;
+    }
+
+    .preset-btn {
+      background-color: #12182c;
+      border: 1px solid var(--panel-border);
+      color: var(--text-gray);
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--neon-gold);
+      color: var(--text-white);
+    }
+
+    /* Chord Picker Overlay Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0,0,0,0.7);
+      backdrop-filter: blur(5px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .modal-content {
+      background-color: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      border-radius: 20px;
+      padding: 2rem;
+      max-width: 500px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+    }
+
+    .modal-title {
+      font-family: var(--font-title);
+      font-size: 1.5rem;
+      color: var(--neon-cyan);
+      margin-bottom: 1.5rem;
+    }
+
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .picker-chord-btn {
+      background-color: #12182c;
+      border: 1.5px solid var(--panel-border);
+      color: var(--text-white);
+      padding: 1.2rem 0.5rem;
+      border-radius: 10px;
+      font-family: var(--font-title);
+      font-weight: bold;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .picker-chord-btn:hover {
+      border-color: var(--neon-cyan);
+      background-color: #1c2747;
+      transform: scale(1.05);
+    }
+
+    .picker-chord-btn.mute {
+      color: var(--accent-red);
+      border-color: rgba(239, 68, 68, 0.3);
+      font-size: 1rem;
+    }
+
+    .picker-chord-btn.mute:hover {
+      background-color: rgba(239, 68, 68, 0.1);
+      border-color: var(--accent-red);
+    }
+
+    .modal-close-btn {
+      background-color: #1e294b;
+      color: var(--text-white);
+      border: none;
+      padding: 0.6rem 1.8rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .modal-close-btn:hover {
+      background-color: #273766;
+    }
+
+    /* Controls row underneath slots */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .control-box {
+      background-color: #12182c;
+      border: 1px solid var(--panel-border);
+      padding: 1.5rem;
+      border-radius: 14px;
+    }
+
+    .control-title {
+      font-family: var(--font-title);
+      font-size: 1rem;
+      color: var(--neon-gold);
+      margin-bottom: 1rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .rhythm-patterns-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .rhythm-btn {
+      background-color: #0f1424;
+      border: 1.5px solid var(--panel-border);
+      color: var(--text-gray);
+      padding: 0.8rem 1.2rem;
+      border-radius: 10px;
+      text-align: left;
+      font-family: var(--font-title);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rhythm-btn:hover {
+      border-color: var(--neon-gold);
+      color: var(--text-white);
+    }
+
+    .rhythm-btn.active {
+      background-color: var(--neon-gold);
+      border-color: var(--neon-gold);
+      color: var(--bg-dark);
+      box-shadow: 0 0 15px rgba(251, 191, 36, 0.35);
+    }
+
+    .strum-visualizer {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      height: 35px;
+      align-items: center;
+    }
+
+    .strum-arrow {
+      font-size: 1.5rem;
+      opacity: 0.2;
+      transition: all 0.1s ease;
+    }
+
+    .strum-arrow.active-strum {
+      opacity: 1;
+      transform: scale(1.3);
+      text-shadow: 0 0 10px var(--neon-gold);
+    }
+
+    .tempo-slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      align-items: center;
+    }
+
+    .arranger-play-btn {
+      background-color: var(--neon-violet);
+      color: var(--text-white);
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 50px;
+      font-family: var(--font-title);
+      font-weight: 800;
+      font-size: 1.2rem;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 0 15px var(--neon-violet-glow);
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    .arranger-play-btn:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 25px rgba(168, 85, 247, 0.5);
+    }
+
+    .arranger-play-btn.playing {
+      background-color: var(--neon-cyan);
+      box-shadow: 0 0 25px rgba(6, 182, 212, 0.5);
+    }
+
+    /* Sound confirmation banner */
+    .sound-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0,0,0,0.85);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .sound-modal {
+      background-color: var(--panel-bg);
+      border: 2px solid var(--neon-violet);
+      padding: 2.5rem;
+      border-radius: 24px;
+      max-width: 500px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+      margin: 1rem;
+    }
+
+    .sound-modal h3 {
+      font-family: var(--font-title);
+      font-size: 1.8rem;
+      color: var(--neon-violet);
+      margin-bottom: 1rem;
+    }
+
+    .sound-modal p {
+      margin-bottom: 2rem;
+    }
+
+    .sound-modal button {
+      background-color: var(--neon-violet);
+      color: var(--text-white);
+      border: none;
+      padding: 1rem 2.5rem;
+      border-radius: 50px;
+      font-family: var(--font-title);
+      font-weight: 800;
+      font-size: 1.15rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 0 15px var(--neon-violet-glow);
+    }
+
+    .sound-modal button:hover {
+      background-color: #c084fc;
+      transform: scale(1.05);
+    }
+
+    /* Theory section cards */
+    .progression-theory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .theory-card {
+      background-color: #12182c;
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: border-color 0.3s;
+    }
+
+    .theory-card:hover {
+      border-color: var(--neon-cyan);
+    }
+
+    .theory-card h3 {
+      font-family: var(--font-title);
+      color: var(--neon-cyan);
+      font-size: 1.2rem;
+      margin-bottom: 0.8rem;
+    }
+
+    /* Footer Nav */
+    .footer-nav {
+      margin-top: 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--panel-border);
+      padding-top: 2rem;
+    }
+
+    .quiz-link-btn {
+      background: linear-gradient(135deg, var(--neon-violet), #7e22ce);
+      color: white;
+      border: none;
+      padding: 0.9rem 1.8rem;
+      border-radius: 50px;
+      font-family: var(--font-title);
+      font-weight: bold;
+      font-size: 1.1rem;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 0 15px var(--neon-violet-glow);
+      transition: all 0.2s ease;
+    }
+
+    .quiz-link-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 25px rgba(168, 85, 247, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- โมดอลเปิดเสียง Web Audio API -->
+  <div class="sound-overlay" id="soundOverlay">
+    <div class="sound-modal">
+      <h3>🎼 จัดเรียงทางเดินคอร์ดและจังหวะ</h3>
+      <p>ยินดีต้อนรับเข้าสู่เครื่องมือ Sequencer จำลองการเรียบเรียงเสียงกีต้าร์จริงผ่าน Web Audio API กรุณากดเปิดสิทธิ์การทำเสียงเพื่อเข้าเรียนรู้การจัดเรียงคอร์ด</p>
+      <button onclick="enableAudio()">เปิดเสียงและทดลองจัดเรียง</button>
+    </div>
+  </div>
+
+  <!-- โมดอลเลือกคอร์ด (Chord Picker Modal) -->
+  <div class="modal-overlay" id="chordModal">
+    <div class="modal-content">
+      <div class="modal-title" id="modalTitle">เลือกคอร์ดสำหรับห้องเพลง</div>
+      <div class="picker-grid">
+        <button class="picker-chord-btn" onclick="assignChord('C')">C</button>
+        <button class="picker-chord-btn" onclick="assignChord('Dm')">Dm</button>
+        <button class="picker-chord-btn" onclick="assignChord('Em')">Em</button>
+        <button class="picker-chord-btn" onclick="assignChord('F')">F</button>
+        <button class="picker-chord-btn" onclick="assignChord('G')">G</button>
+        <button class="picker-chord-btn" onclick="assignChord('Am')">Am</button>
+        <button class="picker-chord-btn" onclick="assignChord('D')">D</button>
+        <button class="picker-chord-btn mute" onclick="assignChord('Mute')">Mute<span style="font-size:0.75rem; display:block;">(เงียบ)</span></button>
+      </div>
+      <button class="modal-close-btn" onclick="closeChordModal()">ยกเลิก</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="lesson-badge">การสร้างสรรค์เพลง • Lesson 3</div>
+      <h1>ทางเดินคอร์ดและจังหวะเคาะ</h1>
+      <p class="subtitle">เรียนรู้ทฤษฎีทางเดินคอร์ด (Chord Progression) และลงมือจัดเรียงรวมถึงเลือกจังหวะด้วยตัวคุณเอง</p>
+    </header>
+
+    <!-- แท็บเนื้อหา -->
+    <div class="tabs-container">
+      <button class="tab-btn active" onclick="switchTab('arranger')">🎛️ เครื่องเรียบเรียงเพลง (Sequencer)</button>
+      <button class="tab-btn" onclick="switchTab('theory')">📖 ทฤษฎีทางเดินคอร์ด</button>
+    </div>
+
+    <!-- แท็บที่ 1: เครื่องเรียบเรียงคอร์ดและจังหวะ -->
+    <div class="panel active" id="tab-arranger">
+      <h2>เครื่องเรียบเรียงทางเดินคอร์ด (Chord & Rhythm Sequencer)</h2>
+      <p>ลองออกแบบเสียงเพลงด้วยตนเอง! <span class="bold-white">คลิกเลือกห้องเพลง (Bar 1 - 4)</span> ด้านล่างนี้เพื่อสลับคอร์ดที่ต้องการ หรือทดลองกดเลือกสูตรทางเดินคอร์ดสำเร็จรูป (Presets) และเลือกความเร็วเพลงรวมถึงจังหวะดีด เพื่อฟังการเล่นประสานเสียงได้ทันที</p>
+      
+      <!-- เลือก Presets สำเร็จรูป -->
+      <div class="presets-container">
+        <span style="font-size: 0.9rem; align-self: center; font-weight: bold; color: var(--neon-gold);">ทางเลือกสูตรคอร์ดสำเร็จรูป:</span>
+        <button class="preset-btn" onclick="loadPreset(['C', 'G', 'Am', 'F'])">🌟 Pop Magic (C - G - Am - F)</button>
+        <button class="preset-btn" onclick="loadPreset(['Am', 'F', 'C', 'G'])">💔 Emotional (Am - F - C - G)</button>
+        <button class="preset-btn" onclick="loadPreset(['C', 'Am', 'F', 'G'])">🎶 Classic 50s (C - Am - F - G)</button>
+        <button class="preset-btn" onclick="loadPreset(['Dm', 'G', 'C', 'C'])">🎷 Jazz Cadence (Dm - G - C - C)</button>
+      </div>
+
+      <!-- สล็อตจัดเรียงห้องเพลง 4 ห้อง -->
+      <div class="sequencer-container">
+        <div class="slot-row">
+          <div class="sequencer-slot" id="slot-0" onclick="openChordModal(0)">
+            <span class="slot-num">BAR 1</span>
+            <div class="slot-chord-display" id="chord-display-0">C</div>
+            <span class="slot-label" id="chord-label-0">คอร์ดหลักตัวที่ I</span>
+          </div>
+          <div class="sequencer-slot" id="slot-1" onclick="openChordModal(1)">
+            <span class="slot-num">BAR 2</span>
+            <div class="slot-chord-display" id="chord-display-1">G</div>
+            <span class="slot-label" id="chord-label-1">คอร์ดหลักตัวที่ V</span>
+          </div>
+          <div class="sequencer-slot" id="slot-2" onclick="openChordModal(2)">
+            <span class="slot-num">BAR 3</span>
+            <div class="slot-chord-display" id="chord-display-2">Am</div>
+            <span class="slot-label" id="chord-label-2">คอร์ดรองตัวที่ vi</span>
+          </div>
+          <div class="sequencer-slot" id="slot-3" onclick="openChordModal(3)">
+            <span class="slot-num">BAR 4</span>
+            <div class="slot-chord-display" id="chord-display-3">F</div>
+            <span class="slot-label" id="chord-label-3">คอร์ดหลักตัวที่ IV</span>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <!-- การเลือกจังหวะดีด -->
+          <div class="control-box">
+            <div class="control-title">เลือกจังหวะการดีด (Strum Rhythm)</div>
+            <div class="rhythm-patterns-list">
+              <button class="rhythm-btn active" onclick="selectRhythmPattern('pop')" id="rhythm-pop">
+                <span>🎸 Pop Strum (D - D - U - U - D)</span>
+                <span style="font-size: 0.8rem; opacity: 0.7;">4/4 ป๊อปยอดนิยม</span>
+              </button>
+              <button class="rhythm-btn" onclick="selectRhythmPattern('steady')" id="rhythm-steady">
+                <span>🥁 Steady Beats (D - D - D - D)</span>
+                <span style="font-size: 0.8rem; opacity: 0.7;">4/4 เคาะทุกจังหวะตัวดำ</span>
+              </button>
+              <button class="rhythm-btn" onclick="selectRhythmPattern('waltz')" id="rhythm-waltz">
+                <span>💃 Waltz Rhythm (D - D - D)</span>
+                <span style="font-size: 0.8rem; opacity: 0.7;">3/4 จังหวะเต้นรำสามช่า</span>
+              </button>
+            </div>
+            
+            <div class="strum-visualizer" id="strumVisualizerContainer">
+              <!-- Indicators rendering by JS -->
+            </div>
+          </div>
+
+          <!-- ความเร็วและการเล่นเพลง -->
+          <div class="control-box" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div class="tempo-slider-group">
+              <div class="control-title" style="margin-bottom:0.2rem;">ความเร็วเพลง (Tempo)</div>
+              <div style="font-family: var(--font-title); font-size: 2.2rem; font-weight: bold; color: var(--neon-cyan);" id="bpmDisplayVal">100 BPM</div>
+              <input type="range" min="60" max="150" value="100" class="tempo-slider" id="sequencerBpmSlider" oninput="updateSequencerBPM(this.value)">
+            </div>
+
+            <button class="arranger-play-btn" onclick="toggleSequencer()" id="seqPlayBtn">
+              ▶️ เล่นเสียงเพลงเรียบเรียง (Play Arrangement)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- แท็บที่ 2: ทฤษฎีทางเดินคอร์ด -->
+    <div class="panel" id="tab-theory">
+      <h2>ทฤษฎีทางเดินคอร์ดและระดับเลขโรมัน</h2>
+      <p>ทำไมคอร์ดบางคอร์ดดีดต่อกันแล้วเพราะ? ทำไมบางคอร์ดส่งความตึงเครียดและคลายตัวได้อย่างสมบูรณ์? นี่คือชุดข้อมูลทฤษฎีทางดนตรีที่จะช่วยยกระดับความเข้าใจของคุณในการจับคู่คอร์ดและจังหวะ</p>
+      
+      <div class="progression-theory-grid">
+        <div class="theory-card">
+          <h3>1. คอร์ดหลักและคอร์ดรอง (I - IV - V - vi)</h3>
+          <p>ในคีย์ C Major คอร์ด C (I), F (IV) และ G (V) เป็นคอร์ดชนิดเมเจอร์หลักที่ให้โครงสร้างสว่าง คอร์ด Am (vi) เป็นคอร์ดรองที่สะท้อนอารมณ์เศร้า ทำให้การเล่นคอร์ด I ส่งต่อไปยัง V, vi, IV เกิดความลงตัวของเฉดสีอารมณ์สูงสุด</p>
+        </div>
+        <div class="theory-card">
+          <h3>2. บทบาทของการเปลี่ยนคอร์ดตามห้องเพลง</h3>
+          <p>เมื่อดีดกีต้าร์ จังหวะสำคัญที่สุดในการสลับคอร์ดมือซ้ายคือการสลับตรงจังหวะที่ 1 (Beat 1) ของแต่ละห้องเพลงเสมอ เพื่อไม่ให้ทำนองขัดขัดสะดุด โดยเครื่อง Sequencer ในบทเรียนนี้จะจำลองการสลับคอร์ดทุกๆ 4 จังหวะเคาะ (ในห้อง 4/4) หรือทุกๆ 3 จังหวะเคาะ (ในจังหวะ Waltz 3/4)</p>
+        </div>
+        <div class="theory-card">
+          <h3>3. อิทธิพลของความช้า-เร็ว (BPM) ต่อสไตล์ดนตรี</h3>
+          <p>ความเร็ว BPM เปลี่ยนแปลง อารมณ์เพลงก็เปลี่ยนไป:
+            <br>• <span class="bold-white">70-80 BPM:</span> สไตล์บัลลาดอบอุ่น นุ่มนวล
+            <br>• <span class="bold-white">100-110 BPM:</span> สไตล์เพลงป๊อปคึกคักระดับกลาง
+            <br>• <span class="bold-white">120-130 BPM:</span> จังหวะสนุกแดนซ์หรือร็อคพุ่งตรง
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ส่วนท้าย -->
+    <div class="footer-nav">
+      <div>
+        <p style="margin: 0; font-size: 0.95rem; color: var(--text-gray);">ลองจัดเรียงคอร์ดและฟังเสียงจังหวะจนเข้าใจหลักทฤษฎีดีแล้ว</p>
+        <p style="margin: 0; font-size: 0.95rem; font-weight: bold; color: var(--text-white);">ทดสอบความรู้ด้วยแบบทดสอบประเมินทางเดินคอร์ดกันครับ!</p>
+      </div>
+      <a href="quiz.html" class="quiz-link-btn">
+        📝 ไปที่แบบทดสอบทางเดินคอร์ด ➔
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // --- ระบบจำลองเสียง (Web Audio API Chord Pluck & Strum Synth) ---
+    let audioCtx = null;
+    
+    function enableAudio() {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      } catch (e) {
+        console.warn("Web Audio API is not supported or blocked in this browser:", e);
+      }
+      document.getElementById('soundOverlay').style.display = 'none';
+      setupStrumVisualizerArrows();
+    }
+
+    // โครงสร้างความถี่โน้ตคอร์ด (สำหรับเล่นประสานเสียง 6 สาย)
+    // สาย 6 (เบสต่ำสุด) ไปสาย 1 (แหลมสุด)
+    // 0 = สายเปล่า, -1 = ห้ามดีด (Mute)
+    const chordFretmaps = {
+      'C':  [ -1,  3,  2,  0,  1,  0 ], // C Major
+      'Dm': [ -1, -1,  0,  2,  3,  1 ], // D Minor
+      'Em': [  0,  2,  2,  0,  0,  0 ], // E Minor
+      'F':  [  1,  3,  3,  2,  1,  1 ], // F Major (ทาบหรือย่อ)
+      'G':  [  3,  2,  0,  0,  0,  3 ], // G Major
+      'Am': [ -1,  0,  2,  2,  1,  0 ], // A Minor
+      'D':  [ -1, -1,  0,  2,  3,  2 ], // D Major
+      'Mute': [ -1, -1, -1, -1, -1, -1 ] // เงียบ
+    };
+
+    const baseStringFrequencies = {
+      6: 82.41,  // E2
+      5: 110.00, // A2
+      4: 146.83, // D3
+      3: 196.00, // G3
+      2: 246.94, // B3
+      1: 329.63  // E4
+    };
+
+    function pluckString(stringNum, fretNum, time, volume = 0.3) {
+      if (!audioCtx || fretNum === -1) return;
+      
+      const baseFreq = baseStringFrequencies[stringNum];
+      const frequency = baseFreq * Math.pow(2, fretNum / 12);
+      
+      const osc = audioCtx.createOscillator();
+      const noise = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      osc.type = 'triangle';
+      noise.type = 'sawtooth';
+      
+      osc.frequency.setValueAtTime(frequency, time);
+      noise.frequency.setValueAtTime(frequency * 2.02, time);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1000, time);
+      filter.frequency.exponentialRampToValueAtTime(100, time + 1.2);
+
+      gainNode.gain.setValueAtTime(0, time);
+      gainNode.gain.linearRampToValueAtTime(volume, time + 0.008);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, time + 1.8);
+
+      osc.connect(filter);
+      
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.setValueAtTime(volume * 0.2, time);
+      noiseGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.12);
+      noise.connect(noiseGain);
+      noiseGain.connect(filter);
+
+      filter.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      osc.start(time);
+      noise.start(time);
+      osc.stop(time + 2.0);
+      noise.stop(time + 2.0);
+    }
+
+    // ฟังก์ชันดีดคอร์ด (Strum Chord) แบบจำลอง Down/Up
+    function playArrangedChord(chordName, type, time) {
+      const frets = chordFretmaps[chordName];
+      if (!frets || chordName === 'Mute') return;
+
+      if (type === 'down') {
+        // ดีดจากสาย 6 ลงมาสาย 1 (สั่นสะเทือนช้าๆ หน่วง 0.015 วินาทีต่อสาย)
+        let delayCount = 0;
+        for (let s = 6; s >= 1; s--) {
+          const fret = frets[6 - s];
+          if (fret !== -1) {
+            pluckString(s, fret, time + delayCount * 0.015, 0.35);
+            delayCount++;
+          }
+        }
+      } else {
+        // ดีดจากสาย 1 ย้อนขึ้นสาย 6 (สั่นสะเทือนเร็วกว่า)
+        let delayCount = 0;
+        for (let s = 1; s <= 6; s++) {
+          const fret = frets[6 - s];
+          if (fret !== -1) {
+            pluckString(s, fret, time + delayCount * 0.012, 0.25);
+            delayCount++;
+          }
+        }
+      }
+    }
+
+    // --- ระบบจัดห้องเพลงของ Sequencer ---
+    let currentArrangement = ['C', 'G', 'Am', 'F'];
+    let selectedSlotIndex = 0;
+    
+    let isPlaying = false;
+    let bpm = 100;
+    let selectedRhythm = 'pop'; // 'pop', 'steady', 'waltz'
+    let sequencerTimerID = null;
+    let nextStepTime = 0.0;
+    
+    let currentBarIndex = 0; // 0 to 3
+    let currentSubBeatIndex = 0; // สับย่อย 8 สเต็ปต่อห้องเพลง
+
+    // โครงสร้างจังหวะดีด (1 ห้องแบ่งเป็น 8 Step ย่อยของตัวเขบ็ต 1 ชั้น)
+    // Pop Strum (D - D - U - U - D)
+    const popPattern = [
+      { type: 'down', sound: true, labelId: 1 }, // Beat 1
+      { type: null, sound: false, labelId: null },
+      { type: 'down', sound: true, labelId: 2 }, // Beat 2
+      { type: 'up', sound: true, labelId: 3 },   // Beat 2&
+      { type: null, sound: false, labelId: null },
+      { type: 'up', sound: true, labelId: 4 },   // Beat 3&
+      { type: 'down', sound: true, labelId: 5 }, // Beat 4
+      { type: null, sound: false, labelId: null }
+    ];
+
+    // Steady Beats (D - D - D - D)
+    const steadyPattern = [
+      { type: 'down', sound: true, labelId: 1 }, // Beat 1
+      { type: null, sound: false, labelId: null },
+      { type: 'down', sound: true, labelId: 2 }, // Beat 2
+      { type: null, sound: false, labelId: null },
+      { type: 'down', sound: true, labelId: 3 }, // Beat 3
+      { type: null, sound: false, labelId: null },
+      { type: 'down', sound: true, labelId: 4 }, // Beat 4
+      { type: null, sound: false, labelId: null }
+    ];
+
+    // Waltz (D - D - D) ในจังหวะ 3/4 (แบ่ง 6 Step ย่อยของเขบ็ต 1 ชั้น)
+    const waltzPattern = [
+      { type: 'down', sound: true, labelId: 1 }, // Beat 1
+      { type: null, sound: false, labelId: null },
+      { type: 'down', sound: true, labelId: 2 }, // Beat 2
+      { type: null, sound: false, labelId: null },
+      { type: 'down', sound: true, labelId: 3 }, // Beat 3
+      { type: null, sound: false, labelId: null }
+    ];
+
+    function updateSequencerBPM(val) {
+      bpm = parseInt(val);
+      document.getElementById('bpmDisplayVal').textContent = `${bpm} BPM`;
+    }
+
+    function selectRhythmPattern(pattern) {
+      selectedRhythm = pattern;
+      document.querySelectorAll('.rhythm-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`rhythm-${pattern}`).classList.add('active');
+      setupStrumVisualizerArrows();
+    }
+
+    function setupStrumVisualizerArrows() {
+      const container = document.getElementById('strumVisualizerContainer');
+      container.innerHTML = '';
+      
+      const beats = (selectedRhythm === 'waltz') ? 3 : 4;
+      const totalArrows = (selectedRhythm === 'waltz') ? 6 : 8;
+      const pattern = getActivePattern();
+      
+      for (let i = 0; i < totalArrows; i++) {
+        const item = pattern[i];
+        if (item.sound) {
+          const arrow = document.createElement('span');
+          arrow.className = 'strum-arrow';
+          arrow.id = `strum-arrow-${item.labelId}`;
+          arrow.textContent = (item.type === 'down') ? '⬇️' : '⬆️';
+          container.appendChild(arrow);
+        }
+      }
+    }
+
+    function getActivePattern() {
+      if (selectedRhythm === 'pop') return popPattern;
+      if (selectedRhythm === 'steady') return steadyPattern;
+      return waltzPattern;
+    }
+
+    function openChordModal(slotIdx) {
+      selectedSlotIndex = slotIdx;
+      document.getElementById('modalTitle').textContent = `เลือกคอร์ดสำหรับห้องที่ ${slotIdx + 1}`;
+      document.getElementById('chordModal').style.display = 'flex';
+    }
+
+    function closeChordModal() {
+      document.getElementById('chordModal').style.display = 'none';
+    }
+
+    function assignChord(chordName) {
+      currentArrangement[selectedSlotIndex] = chordName;
+      
+      // อัปเดตการแสดงผลหน้า Sequencer
+      const display = document.getElementById(`chord-display-${selectedSlotIndex}`);
+      display.textContent = (chordName === 'Mute') ? 'Mute' : chordName;
+      if (chordName === 'Mute') {
+        display.classList.add('empty');
+      } else {
+        display.classList.remove('empty');
+      }
+
+      // แสดงสัญลักษณ์เลขโรมัน (วิเคราะห์ความสัมพันธ์เบื้องต้นคีย์ C)
+      const labels = {
+        'C': 'คอร์ดหลักตัวที่ I',
+        'Dm': 'คอร์ดรองตัวที่ ii',
+        'Em': 'คอร์ดรองตัวที่ iii',
+        'F': 'คอร์ดหลักตัวที่ IV',
+        'G': 'คอร์ดหลักตัวที่ V',
+        'Am': 'คอร์ดรองตัวที่ vi',
+        'D': 'คอร์ดพิเศษคีย์นอก',
+        'Mute': 'ห้องปิดเสียง'
+      };
+      document.getElementById(`chord-label-${selectedSlotIndex}`).textContent = labels[chordName];
+      
+      closeChordModal();
+    }
+
+    function loadPreset(chordsList) {
+      currentArrangement = [...chordsList];
+      for (let i = 0; i < 4; i++) {
+        const display = document.getElementById(`chord-display-${i}`);
+        display.textContent = currentArrangement[i];
+        display.classList.remove('empty');
+        
+        const labels = {
+          'C': 'คอร์ดหลักตัวที่ I',
+          'Dm': 'คอร์ดรองตัวที่ ii',
+          'Em': 'คอร์ดรองตัวที่ iii',
+          'F': 'คอร์ดหลักตัวที่ IV',
+          'G': 'คอร์ดหลักตัวที่ V',
+          'Am': 'คอร์ดรองตัวที่ vi',
+          'D': 'คอร์ดพิเศษคีย์นอก'
+        };
+        document.getElementById(`chord-label-${i}`).textContent = labels[currentArrangement[i]];
+      }
+    }
+
+    // --- Sequencer Core Loop ---
+    function sequencerScheduler() {
+      while (nextStepTime < audioCtx.currentTime + 0.1) {
+        scheduleSequencerStep(currentBarIndex, currentSubBeatIndex, nextStepTime);
+        advanceSequencerStep();
+      }
+      sequencerTimerID = setTimeout(sequencerScheduler, 25.0);
+    }
+
+    function scheduleSequencerStep(barIdx, subBeatIdx, time) {
+      const pattern = getActivePattern();
+      const step = pattern[subBeatIdx];
+      const chordName = currentArrangement[barIdx];
+
+      if (step.sound && chordName !== 'Mute') {
+        // เล่นเสียงคอร์ดดีดจริง
+        playArrangedChord(chordName, step.type, time);
+      }
+
+      // จัดการ GUI Highlights
+      const delayMs = (time - audioCtx.currentTime) * 1000;
+      setTimeout(() => {
+        if (!isPlaying) return;
+        
+        // ไฮไลต์การ์ดห้องเพลงที่กำลังเล่นอยู่
+        document.querySelectorAll('.sequencer-slot').forEach(slot => slot.classList.remove('active-playing'));
+        const activeSlot = document.getElementById(`slot-${barIdx}`);
+        if (activeSlot) activeSlot.classList.add('active-playing');
+
+        // แสดงผลการกะพริบของสัญลักษณ์ทิศทางการดีด (⬇️ / ⬆️)
+        document.querySelectorAll('.strum-arrow').forEach(a => a.classList.remove('active-strum'));
+        if (step.sound) {
+          const activeArrow = document.getElementById(`strum-arrow-${step.labelId}`);
+          if (activeArrow) {
+            activeArrow.classList.add('active-strum');
+            setTimeout(() => activeArrow.classList.remove('active-strum'), 150);
+          }
+        }
+      }, Math.max(0, delayMs));
+    }
+
+    function advanceSequencerStep() {
+      // 1 Beat = 60 / BPM วินาที
+      // เนื่องจากเราแบ่งครึ่ง Beat เป็นโน้ตเขบ็ต 1 ชั้น (Step ย่อย) ความยาวเวลาต่อ 1 Step = 30 / BPM วินาที
+      const secondsPerStep = 30.0 / bpm;
+      nextStepTime += secondsPerStep;
+      
+      const pattern = getActivePattern();
+      currentSubBeatIndex++;
+      
+      if (currentSubBeatIndex >= pattern.length) {
+        currentSubBeatIndex = 0;
+        // วนลูปบาร์ 1 -> 2 -> 3 -> 4
+        currentBarIndex = (currentBarIndex + 1) % 4;
+      }
+    }
+
+    function toggleSequencer() {
+      if (!audioCtx) return;
+      
+      const btn = document.getElementById('seqPlayBtn');
+      if (isPlaying) {
+        isPlaying = false;
+        clearTimeout(sequencerTimerID);
+        btn.textContent = '▶️ เล่นเสียงเพลงเรียบเรียง (Play Arrangement)';
+        btn.classList.remove('playing');
+        
+        // รีเซ็ตล้างสีตกแต่ง
+        document.querySelectorAll('.sequencer-slot').forEach(slot => slot.classList.remove('active-playing'));
+        document.querySelectorAll('.strum-arrow').forEach(a => a.classList.remove('active-strum'));
+      } else {
+        isPlaying = true;
+        currentBarIndex = 0;
+        currentSubBeatIndex = 0;
+        nextStepTime = audioCtx.currentTime + 0.05;
+        btn.textContent = '⏹️ หยุดเล่นเสียงเพลง (Stop)';
+        btn.classList.add('playing');
+        sequencerScheduler();
+      }
+    }
+
+    // --- แท็บควบคุมหน้าจอ ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
+      
+      const clickedBtn = Array.from(document.querySelectorAll('.tab-btn')).find(btn => btn.getAttribute('onclick').includes(tabId));
+      if (clickedBtn) clickedBtn.classList.add('active');
+      
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+    }
+  </script>
+</body>
+</html>

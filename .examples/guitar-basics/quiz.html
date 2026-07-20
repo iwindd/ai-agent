@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แบบทดสอบ: การเล่นกีต้าร์เบื้องต้น</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --text-color: #f8fafc;
+      --primary-color: #6366f1;
+      --primary-glow: rgba(99, 102, 241, 0.15);
+      --accent-color: #38bdf8;
+      --card-bg: #1e293b;
+      --border-color: #334155;
+      
+      --correct-color: #10b981;
+      --correct-bg: rgba(16, 185, 129, 0.1);
+      --wrong-color: #ef4444;
+      --wrong-bg: rgba(239, 68, 68, 0.1);
+
+      --font-title: 'Outfit', 'Sarabun', sans-serif;
+      --font-body: 'Sarabun', sans-serif;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    [data-theme="light"] {
+      --bg-color: #f8fafc;
+      --text-color: #0f172a;
+      --primary-color: #4f46e5;
+      --primary-glow: rgba(79, 70, 229, 0.1);
+      --accent-color: #0284c7;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --correct-bg: rgba(16, 185, 129, 0.08);
+      --wrong-bg: rgba(239, 68, 68, 0.08);
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* Quiz Card Container */
+    .quiz-container {
+      width: 100%;
+      max-width: 700px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 2.5rem;
+      box-shadow: var(--shadow);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Header styling */
+    .quiz-header {
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .quiz-title {
+      font-family: var(--font-title);
+      font-size: 2rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .quiz-subtitle {
+      font-size: 1.1rem;
+      opacity: 0.7;
+    }
+
+    /* Screen management */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Intro Screen */
+    .quiz-type-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .selector-card {
+      background: var(--primary-glow);
+      border: 2px solid var(--border-color);
+      padding: 2rem;
+      border-radius: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .selector-card:hover {
+      border-color: var(--primary-color);
+      transform: translateY(-4px);
+    }
+
+    .selector-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: var(--primary-color);
+    }
+
+    .selector-card p {
+      font-size: 0.95rem;
+      opacity: 0.8;
+    }
+
+    /* Question Screen */
+    .progress-bar-outer {
+      width: 100%;
+      height: 6px;
+      background-color: var(--border-color);
+      border-radius: 3px;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-bar-inner {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary-color);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .question-number {
+      font-family: var(--font-title);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent-color);
+      margin-bottom: 0.5rem;
+    }
+
+    .question-text {
+      font-size: 1.35rem;
+      line-height: 1.6;
+      margin-bottom: 1.8rem;
+      font-weight: 600;
+    }
+
+    /* Options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .option-btn {
+      background: transparent;
+      border: 1.5px solid var(--border-color);
+      color: var(--text-color);
+      padding: 1.1rem 1.5rem;
+      border-radius: 12px;
+      text-align: left;
+      font-size: 1.1rem;
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .option-btn:hover {
+      background: var(--primary-glow);
+      border-color: var(--primary-color);
+    }
+
+    .option-btn.selected {
+      background: var(--primary-glow);
+      border-color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    /* Feedback Box */
+    .feedback-box {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      border-radius: 12px;
+      display: none;
+      animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feedback-box.correct {
+      display: block;
+      background-color: var(--correct-bg);
+      border-left: 4px solid var(--correct-color);
+    }
+
+    .feedback-box.wrong {
+      display: block;
+      background-color: var(--wrong-bg);
+      border-left: 4px solid var(--wrong-color);
+    }
+
+    .feedback-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .feedback-box.correct .feedback-title { color: var(--correct-color); }
+    .feedback-box.wrong .feedback-title { color: var(--wrong-color); }
+
+    .feedback-explanation {
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    /* Navigation Action Buttons */
+    .action-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 1.5rem;
+    }
+
+    .primary-btn {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 0.9rem 1.8rem;
+      border-radius: 50px;
+      font-family: var(--font-title);
+      font-weight: 600;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Result Screen */
+    .result-score-circle {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 8px solid var(--primary-color);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 2rem auto;
+      font-family: var(--font-title);
+    }
+
+    .score-num {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .score-total {
+      font-size: 1.1rem;
+      opacity: 0.7;
+    }
+
+    .result-comment {
+      text-align: center;
+      font-size: 1.25rem;
+      margin-bottom: 2rem;
+      font-weight: 600;
+    }
+
+    /* Return to Lesson Link styling */
+    .return-lesson-banner {
+      background: var(--primary-glow);
+      border: 1px dashed var(--primary-color);
+      padding: 1.5rem;
+      border-radius: 16px;
+      margin-top: 2rem;
+      text-align: center;
+    }
+
+    /* Theme Toggle */
+    .theme-btn-container {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+    }
+
+    .theme-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-color);
+      font-size: 1.2rem;
+      cursor: pointer;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+    }
+
+    .theme-btn:hover { opacity: 1; }
+
+    @media (max-width: 600px) {
+      .quiz-container { padding: 1.5rem 1rem; }
+      .quiz-type-selector { grid-template-columns: 1fr; gap: 1rem; }
+      .quiz-title { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-container">
+    
+    <!-- ปุ่มเปลี่ยนธีม -->
+    <div class="theme-btn-container">
+      <button class="theme-btn" id="themeToggleBtn">☀️</button>
+    </div>
+
+    <!-- ส่วนหัวบทเรียน -->
+    <div class="quiz-header">
+      <div class="quiz-title" id="lessonTitle">การเล่นกีต้าร์เบื้องต้น</div>
+      <div class="quiz-subtitle">แบบทดสอบวัดผลการเรียนรู้แบบโต้ตอบ</div>
+    </div>
+
+    <!-- 1. หน้าหลัก (Intro Screen) -->
+    <div class="screen active" id="screenIntro">
+      <p style="text-align: center; font-size: 1.15rem; margin-bottom: 2rem;">
+        ยินดีต้อนรับสู่ระบบแบบทดสอบประเมินความรู้การเล่นกีต้าร์ขั้นพื้นฐาน โปรดเลือกประเภทการทำแบบทดสอบที่คุณต้องการด้านล่างนี้:
+      </p>
+      
+      <div class="quiz-type-selector">
+        <div class="selector-card" onclick="startQuiz('pre')">
+          <h3>📝 แบบทดสอบก่อนเรียน</h3>
+          <p>(Pre-Test) วัดความรู้พื้นฐานก่อนเริ่มศึกษาบทเรียน</p>
+        </div>
+        <div class="selector-card" onclick="startQuiz('post')">
+          <h3>🏆 แบบทดสอบหลังเรียน</h3>
+          <p>(Post-Test) ประเมินผลความเข้าใจหลังจบบทเรียน</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. หน้าแสดงคำถาม (Question Screen) -->
+    <div class="screen" id="screenQuestion">
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="quizProgress"></div>
+      </div>
+      
+      <div class="question-number" id="questionNum">ข้อที่ 1 จาก 5</div>
+      <div class="question-text" id="questionText">กำลังโหลดคำถาม...</div>
+
+      <div class="options-list" id="optionsContainer">
+        <!-- ตัวอย่างตัวเลือก (จะถูกเรนเดอร์ผ่าน JavaScript) -->
+      </div>
+
+      <!-- กล่องฟีดแบ็กอธิบายคำเฉลย -->
+      <div class="feedback-box" id="feedbackBox">
+        <div class="feedback-title" id="feedbackTitle">คำตอบถูกต้อง!</div>
+        <div class="feedback-explanation" id="feedbackExplanation">
+          คำอธิบายเชิงวิชาการเพื่อทำให้นักเรียนเข้าใจเหตุผลว่าทำไมข้อนี้ถึงถูกหรือผิด
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="primary-btn" id="actionBtn" onclick="handleAction()" disabled>ตรวจคำตอบ</button>
+      </div>
+    </div>
+
+    <!-- 3. หน้าสรุปผลลัพธ์ (Result Screen) -->
+    <div class="screen" id="screenResult">
+      <h2 style="text-align: center; font-family: var(--font-title);">สรุปคะแนนสอบของคุณ</h2>
+      <div class="result-score-circle">
+        <span class="score-num" id="scoreValue">0</span>
+        <span class="score-total" id="scoreTotal">จาก 5 คะแนน</span>
+      </div>
+      
+      <div class="result-comment" id="resultComment">
+        ทำได้ดีมาก! คุณมีความเข้าใจบทเรียนนี้อย่างยอดเยี่ยม
+      </div>
+
+      <!-- ลิงก์กลับไปยังบทเรียน -->
+      <div class="return-lesson-banner">
+        <h4>📖 กลับไปทบทวนหรือฝึกซ้อมต่อ</h4>
+        <p style="font-size: 0.95rem; margin-top: 0.5rem; opacity: 0.9;">
+          หากมีจุดที่ยังสับสนหรือต้องการทดลองดีดสายกีต้าร์จำลองและดูแผนผังนิ้วมือในการจับคอร์ด คุณสามารถกลับไปยังบทเรียนเพื่อฝึกฝนเพิ่มได้ตลอดเวลา
+        </p>
+        <a href="interactive_lesson.html" style="display: inline-block; margin-top: 0.8rem; color: var(--accent-color); font-weight: 600; text-decoration: underline;">กลับไปหน้าหลักของบทเรียน ➔</a>
+      </div>
+
+      <div class="action-row" style="justify-content: center; margin-top: 2rem; gap: 1rem;">
+        <button class="primary-btn" onclick="resetQuiz()">ทำข้อสอบอีกครั้ง</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ข้อมูลคำถามจริงที่ตรงกับเนื้อหาใน interactive_lesson.html 100%
+    const quizData = {
+      title: "การเล่นกีต้าร์เบื้องต้น (Guitar Basics)",
+      questions: [
+        {
+          question: "ในการระบุชื่อสายของกีต้าร์ 6 สายมาตรฐาน ข้อใดอธิบายเกี่ยวกับการนับสายได้ถูกต้อง?",
+          options: [
+            "สายที่ 1 คือสายที่อยู่บนสุด มีขนาดใหญ่ที่สุด และมีเสียงต่ำที่สุด",
+            "สายที่ 1 คือสายที่อยู่ล่างสุด มีขนาดเล็กที่สุด และมีเสียงสูงที่สุด",
+            "สายที่ 6 คือสายที่อยู่ล่างสุด มีขนาดเล็กที่สุด และมีเสียงสูงที่สุด",
+            "สายทุกสายมีขนาดเท่ากัน และนับจากบนลงล่างเป็นสายที่ 1 ถึง 6"
+          ],
+          correct: 1,
+          explanation: "สายกีต้าร์จะนับสายล่างสุด (ซึ่งเป็นสายที่บางที่สุดและให้เสียงสูงที่สุด) เป็นสายที่ 1 และนับไล่ขึ้นมาด้านบนจนถึงสายบนสุดที่มีขนาดหนาที่สุดเป็นสายที่ 6"
+        },
+        {
+          question: "การตั้งสายมาตรฐาน (Standard Tuning) ของกีต้าร์ ไล่เรียงจากสายที่ 6 (สายบนสุด) ลงมาจนถึงสายที่ 1 (สายล่างสุด) คือข้อใด?",
+          options: [
+            "E - A - D - G - B - E",
+            "E - B - G - D - A - E",
+            "C - G - D - A - E - B",
+            "D - G - C - F - A - D"
+          ],
+          correct: 0,
+          explanation: "การจูนสายมาตรฐานของกีต้าร์ (Standard Tuning) ไล่ระดับเสียงจากสายใหญ่ไปหาสายเล็ก (สาย 6 ไป 1) คือ E - A - D - G - B - E โดยมีสาย 6 เป็นเสียง E ต่ำ และสาย 1 เป็นเสียง E สูง"
+        },
+        {
+          question: "เมื่ออ่านแผนภาพตารางคอร์ด (Chord Diagram) ตัวเลข 1, 2, 3, 4 ที่ระบุในจุดกดนิ้ว แทนนิ้วมือของมือซ้ายตามข้อใด?",
+          options: [
+            "1 = นิ้วโป้ง, 2 = นิ้วชี้, 3 = นิ้วกลาง, 4 = นิ้วนาง",
+            "1 = นิ้วชี้, 2 = นิ้วกลาง, 3 = นิ้วนาง, 4 = นิ้วโป้ง",
+            "1 = นิ้วชี้, 2 = นิ้วกลาง, 3 = นิ้วนาง, 4 = นิ้วก้อย",
+            "1 = นิ้วโป้ง, 2 = นิ้วชี้, 3 = นิ้วนาง, 4 = นิ้วก้อย"
+          ],
+          correct: 2,
+          explanation: "ในตารางคอร์ด ตัวเลขบนจุดกดจะแทนตำแหน่งนิ้วมือซ้าย ได้แก่ เลข 1 คือนิ้วชี้, เลข 2 คือนิ้วกลาง, เลข 3 คือนิ้วนาง และเลข 4 คือนิ้วก้อย"
+        },
+        {
+          question: "กฎเหล็กข้อใดสำคัญที่สุดในการวางนิ้วจับคอร์ดเพื่อป้องกันเสียงคอร์ดที่ออกมา 'เสียงบอด'?",
+          options: [
+            "กดสายให้ห่างจากเฟรตเหล็ก (Fret Wire) ไปทางซ้ายให้มากที่สุด",
+            "ใช้นิ้ววางราบแบนขนานกับฟิงเกอร์บอร์ดเพื่อให้ปิดสายง่ายขึ้น",
+            "ใช้นิ้วตั้งฉาก 90 องศากับฟิงเกอร์บอร์ด และกดนิ้วให้ใกล้แถบเฟรตเหล็กด้านขวาแต่อย่าทับแถบ",
+            "ใช้เล็บมือซ้ายที่ยาวช่วยจิกกดลงไปบนสายกีต้าร์เพื่อให้ลึกขึ้น"
+          ],
+          correct: 2,
+          explanation: "การวางนิ้วตั้งฉาก 90 องศาช่วยป้องกันเนื้อนิ้วไปเบียดสายข้างๆ และการกดนิ้วให้ชิดเฟรตเหล็กด้านขวาจะช่วยให้ระดับเสียงแน่นใสเคลียร์ที่สุดโดยไม่ต้องออกแรงกดมากเกินไป"
+        },
+        {
+          question: "การจับคอร์ด C Major (คอร์ด C) ที่ถูกต้องตามบทเรียน จะต้องใช้นิ้วมือซ้ายกดที่ตำแหน่งใดบ้าง?",
+          options: [
+            "สาย 3 เฟรต 2 (นิ้วชี้), สาย 1 เฟรต 2 (นิ้วกลาง), สาย 2 เฟรต 3 (นิ้วนาง)",
+            "สาย 5 เฟรต 3 (นิ้วนาง), สาย 4 เฟรต 2 (นิ้วกลาง), สาย 2 เฟรต 1 (นิ้วชี้)",
+            "สาย 6 เฟรต 3 (นิ้วกลาง), สาย 5 เฟรต 2 (นิ้วชี้), สาย 1 เฟรต 3 (นิ้วนาง)",
+            "สาย 5 เฟรต 2 (นิ้วชี้), สาย 4 เฟรต 2 (นิ้วกลาง)"
+          ],
+          correct: 1,
+          explanation: "คอร์ด C Major จับโดยใช้นิ้วนางกดสาย 5 เฟรต 3, นิ้วกลางกดสาย 4 เฟรต 2, และนิ้วชี้กดสาย 2 เฟรต 1 ส่วนสาย 6 จะเป็นสายเงียบที่ไม่ดีดเสียง (X)"
+        }
+      ]
+    };
+
+    let quizType = 'pre'; // 'pre' หรือ 'post'
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedOptionIndex = null;
+    let isChecked = false;
+
+    // ตั้งค่าหัวข้อบทเรียน
+    document.getElementById('lessonTitle').textContent = quizData.title;
+
+    function startQuiz(type) {
+      quizType = type;
+      currentQuestionIndex = 0;
+      score = 0;
+      isChecked = false;
+      selectedOptionIndex = null;
+      
+      document.querySelector('.quiz-subtitle').textContent = 
+        quizType === 'pre' ? 'แบบทดสอบก่อนเรียน (Pre-Test)' : 'แบบทดสอบหลังเรียน (Post-Test)';
+
+      switchScreen('screenQuestion');
+      renderQuestion();
+    }
+
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function renderQuestion() {
+      isChecked = false;
+      selectedOptionIndex = null;
+      document.getElementById('feedbackBox').className = 'feedback-box'; // ซ่อนฟีดแบ็ก
+      
+      const q = quizData.questions[currentQuestionIndex];
+      
+      // อัปเดต Progress
+      const progressPercent = ((currentQuestionIndex) / quizData.questions.length) * 100;
+      document.getElementById('quizProgress').style.width = `${progressPercent}%`;
+      
+      document.getElementById('questionNum').textContent = `ข้อที่ ${currentQuestionIndex + 1} จาก ${quizData.questions.length}`;
+      document.getElementById('questionText').textContent = q.question;
+      
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+      
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span>${opt}</span> <span class="badge"></span>`;
+        btn.onclick = () => selectOption(idx);
+        optionsContainer.appendChild(btn);
+      });
+      
+      const actionBtn = document.getElementById('actionBtn');
+      actionBtn.textContent = 'ตรวจคำตอบ';
+      actionBtn.disabled = true;
+    }
+
+    function selectOption(index) {
+      if (isChecked) return;
+      
+      selectedOptionIndex = index;
+      const buttons = document.querySelectorAll('.option-btn');
+      
+      buttons.forEach((btn, idx) => {
+        if (idx === index) {
+          btn.classList.add('selected');
+        } else {
+          btn.classList.remove('selected');
+        }
+      });
+      
+      document.getElementById('actionBtn').disabled = false;
+    }
+
+    function handleAction() {
+      const actionBtn = document.getElementById('actionBtn');
+      const q = quizData.questions[currentQuestionIndex];
+      const buttons = document.querySelectorAll('.option-btn');
+      
+      if (!isChecked) {
+        isChecked = true;
+        
+        if (selectedOptionIndex === q.correct) {
+          score++;
+          showFeedback(true, q.explanation);
+          buttons[selectedOptionIndex].style.borderColor = 'var(--correct-color)';
+          buttons[selectedOptionIndex].style.backgroundColor = 'var(--correct-bg)';
+          buttons[selectedOptionIndex].querySelector('.badge').textContent = '✅';
+        } else {
+          showFeedback(false, q.explanation);
+          buttons[selectedOptionIndex].style.borderColor = 'var(--wrong-color)';
+          buttons[selectedOptionIndex].style.backgroundColor = 'var(--wrong-bg)';
+          buttons[selectedOptionIndex].querySelector('.badge').textContent = '❌';
+          
+          // ไฮไลต์ข้อที่ถูกคู่กันด้วย
+          buttons[q.correct].style.borderColor = 'var(--correct-color)';
+          buttons[q.correct].style.backgroundColor = 'var(--correct-bg)';
+          buttons[q.correct].querySelector('.badge').textContent = '✅';
+        }
+        
+        buttons.forEach(btn => btn.style.cursor = 'default');
+        
+        if (currentQuestionIndex === quizData.questions.length - 1) {
+          actionBtn.textContent = 'ดูผลลัพธ์การทดสอบ';
+        } else {
+          actionBtn.textContent = 'ข้อถัดไป';
+        }
+      } else {
+        if (currentQuestionIndex < quizData.questions.length - 1) {
+          currentQuestionIndex++;
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      }
+    }
+
+    function showFeedback(isCorrect, explanation) {
+      const box = document.getElementById('feedbackBox');
+      const title = document.getElementById('feedbackTitle');
+      const exp = document.getElementById('feedbackExplanation');
+      
+      box.className = 'feedback-box ' + (isCorrect ? 'correct' : 'wrong');
+      title.textContent = isCorrect ? 'ถูกต้อง! 🎉' : 'คำตอบยังไม่ถูกต้องน้า 🧐';
+      exp.innerHTML = explanation;
+    }
+
+    function showResults() {
+      document.getElementById('quizProgress').style.width = '100%';
+      
+      switchScreen('screenResult');
+      document.getElementById('scoreValue').textContent = score;
+      document.getElementById('scoreTotal').textContent = `จาก ${quizData.questions.length} คะแนน`;
+      
+      const ratio = score / quizData.questions.length;
+      let comment = '';
+      if (ratio === 1) {
+        comment = '🏆 สุดยอดไปเลย! คุณตอบคำถามได้ถูกต้องครบถ้วนสมบูรณ์ มีความพร้อมที่จะเริ่มฝึกฝนกีต้าร์ในขั้นต่อไปแล้วครับ';
+      } else if (ratio >= 0.7) {
+        comment = '👍 เก่งมากครับ! คุณมีความเข้าใจส่วนใหญ่ของบทเรียนนี้แล้ว แนะนำทบทวนเรื่องที่คุณตอบผิดเล็กน้อย';
+      } else if (ratio >= 0.5) {
+        comment = '😊 ผ่านครึ่งพอดี! ความรู้พื้นฐานยังต้องการฝึกทบทวนเพิ่มเติมอีกนิดหน่อย ลองเข้าไปที่หน้าระบบจำลองเพื่อช่วยจดจำสัญลักษณ์กันนะ';
+      } else {
+        comment = '📚 พยายามต่อไปนะครับ! แนะนำให้กลับไปอ่านส่วนของข้อมูลอ้างอิง และใช้เครื่องตั้งสาย/คอกีต้าร์จำลองในบทเรียนเพื่อความคุ้นเคย';
+      }
+      document.getElementById('resultComment').textContent = comment;
+    }
+
+    function resetQuiz() {
+      switchScreen('screenIntro');
+      document.querySelector('.quiz-subtitle').textContent = 'แบบทดสอบวัดผลการเรียนรู้แบบโต้ตอบ';
+    }
+
+    // จัดการธีมเบื้องต้น
+    const themeBtn = document.getElementById('themeToggleBtn');
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      if (isLight) {
+        document.documentElement.removeAttribute('data-theme');
+        themeBtn.textContent = '☀️';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        themeBtn.textContent = '🌙';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แบบทดสอบประจำบทเรียน - Claude Code</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ... (CSS rules identical to the template for quiz) */
+    :root { --bg-color: #0f172a; --text-color: #f8fafc; --primary-color: #a855f7; --primary-glow: rgba(168, 85, 247, 0.15); --accent-color: #3b82f6; --card-bg: #1e293b; --border-color: #334155; --correct-color: #10b981; --correct-bg: rgba(16, 185, 129, 0.1); --wrong-color: #ef4444; --wrong-bg: rgba(239, 68, 68, 0.1); --font-title: 'Outfit', 'Sarabun', sans-serif; --font-body: 'Sarabun', sans-serif; --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5); }
+    [data-theme="light"] { --bg-color: #f8fafc; --text-color: #0f172a; --primary-color: #9333ea; --primary-glow: rgba(147, 51, 234, 0.1); --accent-color: #2563eb; --card-bg: #ffffff; --border-color: #e2e8f0; --correct-bg: rgba(16, 185, 129, 0.08); --wrong-bg: rgba(239, 68, 68, 0.08); --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-body); background-color: var(--bg-color); color: var(--text-color); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1rem; transition: background-color 0.3s, color 0.3s; }
+    .quiz-container { width: 100%; max-width: 700px; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 24px; padding: 2.5rem; box-shadow: var(--shadow); transition: all 0.3s ease; position: relative; overflow: hidden; }
+    .quiz-header { border-bottom: 1px solid var(--border-color); padding-bottom: 1.5rem; margin-bottom: 2rem; text-align: center; }
+    .quiz-title { font-family: var(--font-title); font-size: 2rem; font-weight: 600; background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem; }
+    .quiz-subtitle { font-size: 1.1rem; opacity: 0.7; }
+    .screen { display: none; } .screen.active { display: block; animation: fadeIn 0.4s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .quiz-type-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 2rem 0; }
+    .selector-card { background: var(--primary-glow); border: 2px solid var(--border-color); padding: 2rem; border-radius: 16px; text-align: center; cursor: pointer; transition: all 0.2s ease; }
+    .selector-card:hover { border-color: var(--primary-color); transform: translateY(-4px); }
+    .selector-card h3 { font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--primary-color); }
+    .selector-card p { font-size: 0.95rem; opacity: 0.8; }
+    .progress-bar-outer { width: 100%; height: 6px; background-color: var(--border-color); border-radius: 3px; margin-bottom: 1.5rem; }
+    .progress-bar-inner { height: 100%; width: 0%; background-color: var(--primary-color); border-radius: 3px; transition: width 0.3s ease; }
+    .question-number { font-family: var(--font-title); font-size: 1rem; font-weight: 600; color: var(--accent-color); margin-bottom: 0.5rem; }
+    .question-text { font-size: 1.35rem; line-height: 1.6; margin-bottom: 1.8rem; font-weight: 600; }
+    .options-list { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2rem; }
+    .option-btn { background: transparent; border: 1.5px solid var(--border-color); color: var(--text-color); padding: 1.1rem 1.5rem; border-radius: 12px; text-align: left; font-size: 1.1rem; font-family: var(--font-body); cursor: pointer; transition: all 0.2s ease; display: flex; justify-content: space-between; align-items: center; }
+    .option-btn:hover { background: var(--primary-glow); border-color: var(--primary-color); }
+    .option-btn.selected { background: var(--primary-glow); border-color: var(--primary-color); font-weight: 600; }
+    .feedback-box { margin-top: 1.5rem; padding: 1.5rem; border-radius: 12px; display: none; animation: slideDown 0.3s ease; }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    .feedback-box.correct { display: block; background-color: var(--correct-bg); border-left: 4px solid var(--correct-color); }
+    .feedback-box.wrong { display: block; background-color: var(--wrong-bg); border-left: 4px solid var(--wrong-color); }
+    .feedback-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .feedback-box.correct .feedback-title { color: var(--correct-color); } .feedback-box.wrong .feedback-title { color: var(--wrong-color); }
+    .feedback-explanation { font-size: 1rem; line-height: 1.6; }
+    .action-row { display: flex; justify-content: flex-end; margin-top: 1.5rem; }
+    .primary-btn { background-color: var(--primary-color); color: white; border: none; padding: 0.9rem 1.8rem; border-radius: 50px; font-family: var(--font-title); font-weight: 600; font-size: 1.1rem; cursor: pointer; transition: all 0.2s ease; }
+    .primary-btn:hover { opacity: 0.9; transform: translateY(-2px); } .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .result-score-circle { width: 150px; height: 150px; border-radius: 50%; border: 8px solid var(--primary-color); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 2rem auto; font-family: var(--font-title); }
+    .score-num { font-size: 3rem; font-weight: 800; line-height: 1; }
+    .score-total { font-size: 1.1rem; opacity: 0.7; }
+    .result-comment { text-align: center; font-size: 1.25rem; margin-bottom: 2rem; font-weight: 600; }
+    .rag-recommendation { background: var(--primary-glow); border: 1px dashed var(--primary-color); padding: 1.5rem; border-radius: 16px; margin-top: 2rem; text-align: center; }
+    .theme-btn-container { position: absolute; top: 1.5rem; right: 1.5rem; }
+    .theme-btn { background: transparent; border: none; color: var(--text-color); font-size: 1.2rem; cursor: pointer; opacity: 0.6; transition: opacity 0.2s; }
+    .theme-btn:hover { opacity: 1; }
+    @media (max-width: 600px) { .quiz-container { padding: 1.5rem 1rem; } .quiz-type-selector { grid-template-columns: 1fr; gap: 1rem; } .quiz-title { font-size: 1.6rem; } }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <div class="theme-btn-container"><button class="theme-btn" id="themeToggleBtn">☀️</button></div>
+    <div class="quiz-header">
+      <div class="quiz-title" id="lessonTitle">Claude Code - Interactive Quiz</div>
+      <div class="quiz-subtitle">แบบทดสอบวัดผลการเรียนรู้แบบโต้ตอบ</div>
+    </div>
+    
+    <div class="screen active" id="screenIntro">
+      <p style="text-align: center; font-size: 1.15rem; margin-bottom: 2rem;">ยินดีต้อนรับสู่ระบบแบบทดสอบ โปรดเลือกประเภทการทำแบบทดสอบที่คุณต้องการด้านล่างนี้:</p>
+      <div class="quiz-type-selector">
+        <div class="selector-card" onclick="startQuiz('pre')">
+          <h3>📝 แบบทดสอบก่อนเรียน</h3>
+          <p>(Pre-Test) วัดความรู้พื้นฐานก่อนเริ่มศึกษาบทเรียน</p>
+        </div>
+        <div class="selector-card" onclick="startQuiz('post')">
+          <h3>🏆 แบบทดสอบหลังเรียน</h3>
+          <p>(Post-Test) ประเมินผลความเข้าใจหลังจบบทเรียน</p>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: center; margin-top: 1.5rem;">
+        <a href="lesson/index.html" class="primary-btn" style="text-decoration: none; background-color: var(--card-bg); border: 1.5px solid var(--border-color); color: var(--text-color); display: inline-flex; align-items: center; justify-content: center;">กลับสู่หน้าแรกบทเรียน</a>
+      </div>
+    </div>
+
+    <div class="screen" id="screenQuestion">
+      <div class="progress-bar-outer"><div class="progress-bar-inner" id="quizProgress"></div></div>
+      <div class="question-number" id="questionNum">ข้อที่ 1 จาก 10</div>
+      <div class="question-text" id="questionText">กำลังโหลดคำถาม...</div>
+      <div class="options-list" id="optionsContainer"></div>
+      <div class="feedback-box" id="feedbackBox">
+        <div class="feedback-title" id="feedbackTitle"></div>
+        <div class="feedback-explanation" id="feedbackExplanation"></div>
+      </div>
+      <div class="action-row"><button class="primary-btn" id="actionBtn" onclick="handleAction()" disabled>ตรวจคำตอบ</button></div>
+    </div>
+
+    <div class="screen" id="screenResult">
+      <h2 style="text-align: center; font-family: var(--font-title);">สรุปคะแนนสอบของคุณ</h2>
+      <div class="result-score-circle">
+        <span class="score-num" id="scoreValue">0</span>
+        <span class="score-total" id="scoreTotal">จาก 10 คะแนน</span>
+      </div>
+      <div class="result-comment" id="resultComment"></div>
+      <div class="rag-recommendation">
+        <h4>🔍 อยากค้นคว้าและทำความเข้าใจเรื่องนี้ต่อหรือไม่?</h4>
+        <p style="font-size: 0.95rem; margin-top: 0.5rem; opacity: 0.9;">
+          หากมีจุดที่ยังไม่เข้าใจ คุณสามารถดาวน์โหลดหรือเปิดข้อมูลสรุป <strong>RAG Source</strong> เพื่อนำไปพูดคุย สอบถามข้อมูลเพิ่มเติม หรือทำความเข้าใจเชิงลึกร่วมกับ <a href="https://notebooklm.google/" target="_blank" style="color: var(--accent-color); font-weight: 600; text-decoration: underline;">Google NotebookLM</a> หรือ Google Gemini ได้ด้วยตัวเอง!
+        </p>
+      </div>
+      <div class="action-row" style="justify-content: center; margin-top: 2rem; gap: 1rem;">
+        <button class="primary-btn" onclick="resetQuiz()">ทำข้อสอบอีกครั้ง</button>
+        <a href="lesson/index.html" class="primary-btn" style="text-decoration: none; background-color: var(--card-bg); border: 1.5px solid var(--border-color); color: var(--text-color); display: flex; align-items: center; justify-content: center; height: 100%;">กลับสู่หน้าแรกบทเรียน</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const quizData = {
+      title: "Claude Code",
+      questions: [
+        {
+          question: "อะไรคือความแตกต่างหลักระหว่าง Claude Code และ Claude.ai?",
+          options: [
+            "Claude Code ไม่ใช้โมเดล AI ของ Anthropic",
+            "Claude Code เป็นเว็บแอปพลิเคชันที่มีหน้าต่างสนทนาเท่านั้น",
+            "Claude Code ทำงานบน Terminal และสามารถเข้าถึงแฟ้มข้อมูล รันคำสั่ง และจัดการเวอร์ชันผ่านคำสั่งภาษาธรรมชาติ",
+            "Claude Code ไม่มีระบบจัดการคำถาม-ตอบใด ๆ"
+          ],
+          correct: 2,
+          explanation: "Claude Code เป็นเครื่องมือที่ทำงานแบบ Agentic AI ผ่าน CLI ซึ่งสามารถอ่าน โค้ด สั่งรันชุดทดสอบ และเชื่อมต่อ Git ได้ ในขณะที่ Claude.ai ทำงานแบบ Web-based Chat Interface"
+        },
+        {
+          question: "หากต้องการติดตั้ง @anthropic-ai/claude-code สามารถใช้คำสั่งใด?",
+          options: [
+            "pip install claude-code",
+            "npm i -g @anthropic-ai/claude-code",
+            "apt-get install claude",
+            "brew install claude-code"
+          ],
+          correct: 1,
+          explanation: "Claude Code ถูกแจกจ่ายผ่าน Node Package Manager (npm) โดยรันคำสั่ง npm i -g @anthropic-ai/claude-code เพื่อติดตั้งให้เรียกใช้ได้ทั่วทั้งระบบคอมพิวเตอร์"
+        },
+        {
+          question: "เครื่องของผู้ใช้จำเป็นต้องมีสภาพแวดล้อมการทำงานของโปรแกรมใดเพื่อรองรับการติดตั้ง Claude Code?",
+          options: [
+            "Python 3.0",
+            "Node.js",
+            "Ruby on Rails",
+            "Docker"
+          ],
+          correct: 1,
+          explanation: "ผู้ใช้จำเป็นต้องติดตั้ง Node.js Environment ไว้ล่วงหน้าก่อน เพื่อให้สามารถใช้คำสั่ง npm เพื่อดาวน์โหลดแพ็กเกจได้"
+        },
+        {
+          question: "คำสั่งใดที่ผู้ใช้สามารถพิมพ์ในโหมดโต้ตอบ เพื่อสรุปประวัติการสนทนาและประหยัด Context Space?",
+          options: [
+            "/help",
+            "/clear",
+            "/compact",
+            "/view"
+          ],
+          correct: 2,
+          explanation: "คำสั่ง /compact จะสั่งให้บอทสรุปบทสนทนา (Conversation History) เพื่อล้างพื้นที่ Context ทำให้บอทสามารถรับรู้บริบทใหม่และช่วยประหยัด Token ได้"
+        },
+        {
+          question: "โหมดการทำงานแบบครั้งเดียว (One-off Command Mode) ใน Claude Code ใช้งานผ่านอาร์กิวเมนต์ใด?",
+          options: [
+            "claude --single",
+            "claude -p",
+            "claude run",
+            "claude --test"
+          ],
+          correct: 1,
+          explanation: "คุณสามารถใช้งาน Print Mode โดยใส่แฟล็ก -p (เช่น claude -p 'Explain this code') ซึ่งจะไม่บันทึกสถานะการสนทนาลงในประวัติ (History)"
+        },
+        {
+          question: "ผู้พัฒนาสามารถตรวจสอบปริมาณการใช้ Token ป้องกันค่าใช้จ่ายบานปลายด้วยคำสั่งใด?",
+          options: [
+            "/cost",
+            "/token",
+            "/context",
+            "/view-cost"
+          ],
+          correct: 2,
+          explanation: "คำสั่ง /context หรือ /view ในบางบริบท จะแสดงสถานะของการโหลดไฟล์เข้าหน่วยความจำ และสรุป Token Usage เพื่อให้ผู้พัฒนาสามารถควบคุมค่าใช้จ่ายได้อย่างมีประสิทธิภาพ"
+        },
+        {
+          question: "ฟังก์ชันใดของ Claude Code ที่สนับสนุนเรื่องความปลอดภัยในการใช้งาน (Security Bounds)?",
+          options: [
+            "รันโค้ดทุกอย่างโดยไม่ต้องร้องขอ เพื่อความเร็วสูงสุด",
+            "ระบบ Permission Approval เพื่อขออนุมัติผู้ใช้ก่อนกระทำการแก้ไขหรือรันคำสั่ง",
+            "ส่งไฟล์ทั้งหมดในระบบปฏิบัติการขึ้นคลาวด์อัตโนมัติ",
+            "ปิดการทำงานตัวเองทุกครั้งเมื่อมี Error"
+          ],
+          correct: 1,
+          explanation: "Claude Code มีกลไก Permission Approval ซึ่งผู้ใช้สามารถตรวจสอบก่อนที่บอทจะเขียนไฟล์ทับ หรือสั่งรันคำสั่งใด ๆ"
+        },
+        {
+          question: "เมื่อ Claude Code พบว่ามีบั๊กหลังการรันคำสั่ง /test มันจะมีกระบวนการรับมืออย่างไร?",
+          options: [
+            "แจ้งเตือนผู้ใช้แล้วหยุดทำงาน",
+            "ลบไฟล์ที่พังทิ้งเพื่อความปลอดภัย",
+            "วิเคราะห์ Error นำเสนอทางแก้ และทดลองตรวจสอบซ้ำ (Auto-healing Loop)",
+            "ค้นหาข้อมูลใหม่บน Google อัตโนมัติและส่งให้ผู้ใช้อ่าน"
+          ],
+          correct: 2,
+          explanation: "ระบบมีการใช้วงจรดีบักอัตโนมัติ คือเมื่อรันเทสต์พัง บอทจะวิเคราะห์ Error แล้วเสนอโค้ดทับใหม่ และจะวนรันเทสต์ซ้ำจนกว่าจะผ่านทั้งหมด"
+        },
+        {
+          question: "ระบบ Single Sign-On (SSO) ใน Claude Code ถูกออกแบบมาเพื่อตอบโจทย์กลุ่มผู้ใช้งานประเภทใดเป็นหลัก?",
+          options: [
+            "นักศึกษา",
+            "ผู้ใช้งานแบบส่วนบุคคล (Personal Use)",
+            "ผู้ดูแลระบบและกลุ่มองค์กร (Enterprise / Team)",
+            "นักพัฒนาโอเพนซอร์ส (Open Source)"
+          ],
+          correct: 2,
+          explanation: "ระบบ SSO พร้อมด้วย Role-based Permissions ถูกติดตั้งมาเพื่อรองรับองค์กร Enterprise ช่วยให้การบริหารสิทธิ์ผู้ใช้เป็นไปอย่างปลอดภัยและศูนย์กลาง"
+        },
+        {
+          question: "Claude Code สามารถสนับสนุนการทำงานกับ Git ได้หลายแง่มุม ยกเว้นข้อใด?",
+          options: [
+            "อ่านการเปลี่ยนแปลงไฟล์ (Git Diff)",
+            "สร้างข้อความ Commit Message อัตโนมัติ",
+            "จำกัดสิทธิ์การเข้าถึงให้ทำคำสั่งได้เฉพาะบน Branch ปัจจุบันเพื่อป้องกันสาขาหลัก (Protected Branch)",
+            "ลบและสร้าง Repository ใหม่อัตโนมัติบน GitHub ทันทีเมื่อผู้ใช้เกิด Merge Conflict"
+          ],
+          correct: 3,
+          explanation: "แม้ Claude Code จะผสานการทำงานกับ Git แต่ก็ไม่ได้ลบและสร้าง Repository ทิ้งอัตโนมัติเมื่อเกิดข้อผิดพลาด การจัดการ Repository จะมีกระบวนการป้องกันไม่ให้ลบโค้ดโดยพลการ"
+        }
+      ]
+    };
+
+    let quizType = 'pre'; let currentQuestionIndex = 0; let score = 0; let selectedOptionIndex = null; let isChecked = false;
+
+    function startQuiz(type) {
+      quizType = type; currentQuestionIndex = 0; score = 0; isChecked = false; selectedOptionIndex = null;
+      document.querySelector('.quiz-subtitle').textContent = quizType === 'pre' ? 'แบบทดสอบก่อนเรียน (Pre-Test)' : 'แบบทดสอบหลังเรียน (Post-Test)';
+      switchScreen('screenQuestion');
+      renderQuestion();
+    }
+
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function renderQuestion() {
+      isChecked = false; selectedOptionIndex = null;
+      document.getElementById('feedbackBox').className = 'feedback-box';
+      const q = quizData.questions[currentQuestionIndex];
+      const progressPercent = ((currentQuestionIndex) / quizData.questions.length) * 100;
+      document.getElementById('quizProgress').style.width = `${progressPercent}%`;
+      document.getElementById('questionNum').textContent = `ข้อที่ ${currentQuestionIndex + 1} จาก ${quizData.questions.length}`;
+      document.getElementById('questionText').textContent = q.question;
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span>${opt}</span> <span class="badge"></span>`;
+        btn.onclick = () => selectOption(idx);
+        optionsContainer.appendChild(btn);
+      });
+      const actionBtn = document.getElementById('actionBtn');
+      actionBtn.textContent = 'ตรวจคำตอบ';
+      actionBtn.disabled = true;
+    }
+
+    function selectOption(index) {
+      if (isChecked) return;
+      selectedOptionIndex = index;
+      const buttons = document.querySelectorAll('.option-btn');
+      buttons.forEach((btn, idx) => {
+        if (idx === index) btn.classList.add('selected');
+        else btn.classList.remove('selected');
+      });
+      document.getElementById('actionBtn').disabled = false;
+    }
+
+    function handleAction() {
+      const actionBtn = document.getElementById('actionBtn');
+      const q = quizData.questions[currentQuestionIndex];
+      const buttons = document.querySelectorAll('.option-btn');
+      if (!isChecked) {
+        isChecked = true;
+        if (selectedOptionIndex === q.correct) {
+          score++;
+          showFeedback(true, q.explanation);
+          buttons[selectedOptionIndex].style.borderColor = 'var(--correct-color)';
+          buttons[selectedOptionIndex].style.backgroundColor = 'var(--correct-bg)';
+          buttons[selectedOptionIndex].querySelector('.badge').textContent = '✅';
+        } else {
+          showFeedback(false, q.explanation);
+          buttons[selectedOptionIndex].style.borderColor = 'var(--wrong-color)';
+          buttons[selectedOptionIndex].style.backgroundColor = 'var(--wrong-bg)';
+          buttons[selectedOptionIndex].querySelector('.badge').textContent = '❌';
+          buttons[q.correct].style.borderColor = 'var(--correct-color)';
+          buttons[q.correct].style.backgroundColor = 'var(--correct-bg)';
+          buttons[q.correct].querySelector('.badge').textContent = '✅';
+        }
+        buttons.forEach(btn => btn.style.cursor = 'default');
+        if (currentQuestionIndex === quizData.questions.length - 1) actionBtn.textContent = 'ดูผลลัพธ์การทดสอบ';
+        else actionBtn.textContent = 'ข้อถัดไป';
+      } else {
+        if (currentQuestionIndex < quizData.questions.length - 1) {
+          currentQuestionIndex++;
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      }
+    }
+
+    function showFeedback(isCorrect, explanation) {
+      const box = document.getElementById('feedbackBox');
+      const title = document.getElementById('feedbackTitle');
+      const exp = document.getElementById('feedbackExplanation');
+      box.className = 'feedback-box ' + (isCorrect ? 'correct' : 'wrong');
+      title.textContent = isCorrect ? 'ถูกต้อง! 🎉' : 'ยังไม่ถูกน้า 🧐';
+      exp.innerHTML = explanation;
+    }
+
+    function showResults() {
+      document.getElementById('quizProgress').style.width = '100%';
+      switchScreen('screenResult');
+      document.getElementById('scoreValue').textContent = score;
+      const ratio = score / quizData.questions.length;
+      let comment = '';
+      if (ratio === 1) comment = '🏆 ยอดเยี่ยมที่สุด! คุณผ่านแบบทดสอบนี้ด้วยคะแนนเต็มเปี่ยม';
+      else if (ratio >= 0.7) comment = '👍 เก่งมาก! คุณมีความเข้าใจเนื้อหานี้เป็นอย่างดี';
+      else if (ratio >= 0.5) comment = '😊 ผ่านครึ่งพอดี! มีความเข้าใจพื้นฐานแต่ยังสามารถพัฒนาได้อีกครับ';
+      else comment = '📚 สู้ ๆ นะครับ! แนะนำให้อ่านทบทวนเพิ่มเติม หรือใช้เครื่องมือ RAG ในด้านล่างเพื่อช่วยเรียนรู้เพิ่มเติม';
+      document.getElementById('resultComment').textContent = comment;
+    }
+
+    function resetQuiz() {
+      switchScreen('screenIntro');
+      document.querySelector('.quiz-subtitle').textContent = 'แบบทดสอบวัดผลการเรียนรู้แบบโต้ตอบ';
+    }
+
+    const themeBtn = document.getElementById('themeToggleBtn');
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      if (isLight) { document.documentElement.removeAttribute('data-theme'); themeBtn.textContent = '☀️'; }
+      else { document.documentElement.setAttribute('data-theme', 'light'); themeBtn.textContent = '🌙'; }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>บทเรียนคอร์ดผ่าน (Passing Chords Interactive Lesson)</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #06060c;
+      --panel-bg: #0d0d1a;
+      --panel-border: #1a1a35;
+      
+      --neon-mint: #10b981;
+      --neon-mint-glow: rgba(16, 185, 129, 0.25);
+      --neon-purple: #c084fc;
+      --neon-purple-glow: rgba(192, 132, 252, 0.25);
+      --neon-pink: #f472b6;
+      
+      --text-white: #f3f4f6;
+      --text-gray: #9ca3af;
+      
+      --font-title: 'Outfit', 'Sarabun', sans-serif;
+      --font-body: 'Sarabun', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-dark);
+      color: var(--text-white);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .lesson-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #1e1b4b, #0d0d1a);
+      border: 1px solid var(--neon-mint);
+      color: var(--neon-mint);
+      padding: 0.4rem 1.2rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 1rem;
+      box-shadow: 0 0 15px var(--neon-mint-glow);
+    }
+
+    h1 {
+      font-family: var(--font-title);
+      font-size: 2.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 40%, var(--neon-mint));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--text-gray);
+      font-size: 1.15rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Tab Controls */
+    .tabs-container {
+      display: flex;
+      justify-content: center;
+      gap: 0.8rem;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      color: var(--text-gray);
+      padding: 0.8rem 1.6rem;
+      border-radius: 12px;
+      font-family: var(--font-title);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--neon-mint);
+      color: var(--text-white);
+      transform: translateY(-2px);
+    }
+
+    .tab-btn.active {
+      background-color: var(--neon-mint);
+      border-color: var(--neon-mint);
+      color: var(--bg-dark);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Panel layout */
+    .panel {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      font-family: var(--font-title);
+      font-size: 1.8rem;
+      color: var(--neon-mint);
+      margin-bottom: 1.5rem;
+      border-left: 4px solid var(--neon-mint);
+      padding-left: 0.8rem;
+    }
+
+    p {
+      color: var(--text-gray);
+      margin-bottom: 1.2rem;
+      font-size: 1.05rem;
+    }
+
+    .bold-white {
+      color: var(--text-white);
+      font-weight: 600;
+    }
+
+    /* Comparison Simulator Layout */
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 2.5rem;
+      margin-top: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .comparison-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+    }
+
+    .selection-sidebar {
+      background-color: #111124;
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .demo-selector-card {
+      background-color: #070710;
+      border: 1.5px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 1.2rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .demo-selector-card:hover {
+      border-color: var(--neon-purple);
+      transform: translateY(-2px);
+    }
+
+    .demo-selector-card.active {
+      border-color: var(--neon-mint);
+      box-shadow: 0 0 12px var(--neon-mint-glow);
+    }
+
+    .demo-title {
+      font-family: var(--font-title);
+      font-weight: bold;
+      font-size: 1.15rem;
+      color: var(--text-white);
+      margin-bottom: 0.3rem;
+    }
+
+    .demo-desc {
+      font-size: 0.85rem;
+      color: var(--text-gray);
+    }
+
+    /* Visualizer Player Console */
+    .visualizer-console {
+      background: linear-gradient(145deg, #111124, #080812);
+      border: 1px solid var(--panel-border);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .console-header {
+      border-bottom: 1px solid var(--panel-border);
+      padding-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .console-title-text {
+      font-family: var(--font-title);
+      font-size: 1.35rem;
+      font-weight: bold;
+      color: var(--neon-mint);
+    }
+
+    .play-controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+    }
+
+    @media (max-width: 600px) {
+      .play-controls-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .control-play-card {
+      background-color: #070710;
+      border: 1.5px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 1.2rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      align-items: center;
+    }
+
+    .play-card-title {
+      font-family: var(--font-title);
+      font-weight: bold;
+      font-size: 0.95rem;
+      color: var(--neon-purple);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .play-card-progression-display {
+      font-family: var(--font-title);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-white);
+      margin: 0.5rem 0;
+    }
+
+    .audio-btn {
+      background-color: #1e1e38;
+      border: 1px solid var(--panel-border);
+      color: var(--text-white);
+      padding: 0.6rem 1.5rem;
+      border-radius: 30px;
+      font-family: var(--font-title);
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 100%;
+      max-width: 180px;
+    }
+
+    .audio-btn:hover {
+      border-color: var(--neon-mint);
+      background-color: #272748;
+    }
+
+    .audio-btn.playing {
+      background-color: var(--neon-mint);
+      color: var(--bg-dark);
+      border-color: var(--neon-mint);
+      box-shadow: 0 0 12px var(--neon-mint-glow);
+    }
+
+    /* Interactive Bassline / Fretboard on Page */
+    .fretboard-display-wrapper {
+      background-color: #05050a;
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 1rem;
+      position: relative;
+    }
+
+    .bass-neck {
+      width: 100%;
+      height: 120px;
+      background: linear-gradient(to right, #24140b, #3d2314);
+      border-radius: 6px;
+      border-left: 12px solid #222; /* Nut */
+      border-right: 3px solid #333;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bass-string {
+      position: absolute;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to bottom, #ccc, #888);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .bass-fret-wire {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background-color: #777;
+      z-index: 1;
+    }
+
+    .bass-note-indicator {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: var(--neon-mint);
+      color: var(--bg-dark);
+      font-family: var(--font-title);
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px var(--neon-mint);
+      z-index: 3;
+      display: none; /* Show only when playing */
+    }
+
+    .bass-note-indicator.passing {
+      background-color: var(--neon-pink);
+      box-shadow: 0 0 10px var(--neon-pink);
+    }
+
+    /* Sound confirmation banner */
+    .sound-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0,0,0,0.85);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .sound-modal {
+      background-color: var(--panel-bg);
+      border: 2px solid var(--neon-mint);
+      padding: 2.5rem;
+      border-radius: 24px;
+      max-width: 500px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+      margin: 1rem;
+    }
+
+    .sound-modal h3 {
+      font-family: var(--font-title);
+      font-size: 1.8rem;
+      color: var(--neon-mint);
+      margin-bottom: 1rem;
+    }
+
+    .sound-modal p {
+      margin-bottom: 2rem;
+    }
+
+    .sound-modal button {
+      background-color: var(--neon-mint);
+      color: var(--bg-dark);
+      border: none;
+      padding: 1rem 2.5rem;
+      border-radius: 50px;
+      font-family: var(--font-title);
+      font-weight: 800;
+      font-size: 1.15rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 0 15px var(--neon-mint-glow);
+    }
+
+    .sound-modal button:hover {
+      background-color: #34d399;
+      transform: scale(1.05);
+    }
+
+    /* Theory section cards */
+    .theory-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      margin-top: 1.5rem;
+    }
+
+    .theory-item-box {
+      background-color: #111124;
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+
+    .theory-item-box h3 {
+      font-family: var(--font-title);
+      color: var(--neon-mint);
+      font-size: 1.25rem;
+      margin-bottom: 0.6rem;
+    }
+
+    /* Footer Nav */
+    .footer-nav {
+      margin-top: 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--panel-border);
+      padding-top: 2rem;
+    }
+
+    .quiz-link-btn {
+      background: linear-gradient(135deg, var(--neon-mint), #047857);
+      color: var(--bg-dark);
+      border: none;
+      padding: 0.9rem 1.8rem;
+      border-radius: 50px;
+      font-family: var(--font-title);
+      font-weight: bold;
+      font-size: 1.1rem;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 0 15px var(--neon-mint-glow);
+      transition: all 0.2s ease;
+    }
+
+    .quiz-link-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 25px rgba(16, 185, 129, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- โมดอลเปิดเสียง Web Audio API -->
+  <div class="sound-overlay" id="soundOverlay">
+    <div class="sound-modal">
+      <h3>🎸 เริ่มการเปรียบเทียบคอร์ดผ่าน</h3>
+      <p>บทเรียนนี้แสดงความแตกต่างระหว่างการเปลี่ยนคอร์ดทั่วไปและการเปลี่ยนคอร์ดด้วยคอร์ดผ่าน โดยใช้เสียงจริงคำนวณผ่านเบราว์เซอร์ กรุณากดเปิดสิทธิ์เสียงเพื่อรับฟัง</p>
+      <button onclick="enableAudio()">เปิดระบบเสียงและเริ่มเรียน</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="lesson-badge">การเรียบเรียงเสียงดนตรี • Lesson 4</div>
+      <h1>คอร์ดผ่าน (Passing Chords)</h1>
+      <p class="subtitle">สะพานเชื่อมทางเดินคอร์ดให้ราบรื่นผ่านบันไดเสียงและโครมาติกเบสไลน์</p>
+    </header>
+
+    <!-- แท็บเมนูเนื้อหา -->
+    <div class="tabs-container">
+      <button class="tab-btn active" onclick="switchTab('simulator')">🎛️ เครื่องจำลองเสียงคอร์ดผ่าน</button>
+      <button class="tab-btn" onclick="switchTab('theory')">📖 ทฤษฎีคอร์ดผ่านและทางเดินเบส</button>
+    </div>
+
+    <!-- แท็บที่ 1: เครื่องจำลองคอร์ดผ่าน -->
+    <div class="panel active" id="tab-simulator">
+      <h2>เครื่องเปรียบเทียบคอร์ดส่งผ่าน (Passing Chord Simulator)</h2>
+      <p>ทางเดินคอร์ดที่เรียบง่ายสามารถเพิ่มสีสันและมิติได้ทันทีด้วยการแทรก "คอร์ดผ่าน" ลองคลิกเลือกรูปแบบคอร์ดเชื่อมด้านซ้าย จากนั้นกดฟังเปรียบเทียบเสียง <span class="bold-white" style="color: var(--neon-purple);">"แบบปกติ (Normal)"</span> และ <span class="bold-white" style="color: var(--neon-mint);">"แบบใส่คอร์ดผ่าน (With Passing)"</span> เพื่อดูแนวทางการเดินเสียงบนคอกีต้าร์ด้านล่าง</p>
+      
+      <div class="comparison-grid">
+        <!-- เมนูเลือกแบบจำลอง -->
+        <div class="selection-sidebar">
+          <div class="demo-selector-card active" onclick="selectDemo('diminished')" id="demo-diminished">
+            <div class="demo-title">1. Diminished (ขาขึ้น)</div>
+            <div class="demo-desc">C -> C#dim -> Dm (ขยับโน้ตเบสไต่ครึ่งเสียงขึ้นเพื่อลดความกระโดด)</div>
+          </div>
+          <div class="demo-selector-card" onclick="selectDemo('chromatic')" id="demo-chromatic">
+            <div class="demo-title">2. Chromatic Slide (ขาลง)</div>
+            <div class="demo-desc">Em -> Ebm -> Dm (สไลด์ฟอร์มคอร์ดคู่ขนานระดับครึ่งเสียงลง)</div>
+          </div>
+          <div class="demo-selector-card" onclick="selectDemo('diatonic')" id="demo-diatonic">
+            <div class="demo-title">3. Diatonic (ในสเกล)</div>
+            <div class="demo-desc">C -> Dm -> Em (ใช้คอร์ดส่งผ่านระดับขั้นเสียงปกติภายในสเกลคีย์)</div>
+          </div>
+          
+          <div style="background-color: #070710; padding: 1rem; border-radius: 10px; border: 1px solid var(--panel-border); font-size: 0.85rem; color: var(--text-gray);">
+            💡 <span class="bold-white">โหมดฟังระดับเสียงเบส:</span>
+            <br>คุณสามารถสลับปุ่มเล่นเฉพาะเส้นเสียงเบส (Bass Highlight) เพื่อสังเกตทิศทางความเป็นขั้นบันไดของเสียงโน้ตต่ำสุดได้อย่างชัดเจน
+          </div>
+        </div>
+
+        <!-- หน้าจอบอร์ดเสียงจำลอง -->
+        <div class="visualizer-console">
+          <div class="console-header">
+            <div class="console-title-text" id="consoleTitle">ตัวอย่าง Diminished Passing Chord</div>
+            <div>
+              <input type="checkbox" id="bassOnlyCheck" style="cursor:pointer; vertical-align: middle;">
+              <label for="bassOnlyCheck" style="font-size: 0.9rem; cursor:pointer; user-select:none; margin-left: 0.3rem;">เล่นเฉพาะเสียงเบส (Bassline Only)</label>
+            </div>
+          </div>
+
+          <div class="play-controls-row">
+            <!-- คอนโซลแบบธรรมดา -->
+            <div class="control-play-card">
+              <div class="play-card-title">ทางเดินคอร์ดแบบปกติ (Normal)</div>
+              <div class="play-card-progression-display" id="normalProgLabel">C ➔ Dm</div>
+              <button class="audio-btn" onclick="playCurrentProgression(false)" id="btnNormal">▶️ เล่นเสียง</button>
+            </div>
+
+            <!-- คอนโซลแบบใส่คอร์ดผ่าน -->
+            <div class="control-play-card" style="border-color: rgba(16, 185, 129, 0.4);">
+              <div class="play-card-title" style="color: var(--neon-mint);">ทางเลือกใส่คอร์ดผ่าน (Passing)</div>
+              <div class="play-card-progression-display" id="passingProgLabel" style="color: var(--neon-mint);">C ➔ C#dim ➔ Dm</div>
+              <button class="audio-btn" onclick="playCurrentProgression(true)" id="btnPassing">▶️ เล่นเสียงส่งผ่าน</button>
+            </div>
+          </div>
+
+          <!-- คอกีต้าร์จำลองสำหรับเบสคอร์ดผ่าน -->
+          <div class="fretboard-display-wrapper">
+            <div style="font-size: 0.8rem; margin-bottom: 0.6rem; color: var(--text-gray); display: flex; justify-content: space-between;">
+              <span>จำลองสายเบสของกีต้าร์ (สาย 6, 5, 4)</span>
+              <span id="activeNoteLabel" style="font-weight:bold; color: var(--neon-mint);">-</span>
+            </div>
+            
+            <div class="bass-neck" id="bassNeck">
+              <!-- Rendered by JS -->
+              <div class="bass-note-indicator" id="bassIndicator">C</div>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-top: 0.4rem; color: var(--text-gray);">
+              <span>Nut (เฟรต 0)</span>
+              <span>เฟรต 1</span>
+              <span>เฟรต 2</span>
+              <span>เฟรต 3</span>
+              <span>เฟรต 4</span>
+              <span>เฟรต 5</span>
+              <span>เฟรต 6</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- แท็บที่ 2: ทฤษฎีคอร์ดผ่าน -->
+    <div class="panel" id="tab-theory">
+      <h2>ทฤษฎีคอร์ดผ่านและการเคลื่อนที่แบบขั้นบันได</h2>
+      <p>คอร์ดผ่านเป็นอาวุธลับของนักเรียบเรียงเสียงดนตรีที่จะเปลี่ยนทางเดินคอร์ดธรรมดาให้หรูหราลื่นไหลเหมือนสไตล์แจ๊สป๊อป นี่คือทฤษฎีสำคัญที่คุณควรรู้:</p>
+      
+      <div class="theory-list">
+        <div class="theory-item-box">
+          <h3>1. การจัดแจงสัดส่วนจังหวะเคาะ (Rhythmic Placement)</h3>
+          <p>คอร์ดผ่านต้องถูกเล่นในจังหวะสั้นๆ เสมอ เพื่อนำพาอารมณ์เพลงไปสู่คอร์ดหลักห้องถัดไป ตัวอย่างเช่น ในห้องจังหวะ 4/4 คอร์ดแรก (คอร์ดหลัก C) เล่นจังหวะเคาะที่ 1, 2 และดีดคอร์ดผ่าน (C#dim) สั้นๆ ตรงบีตที่ 3 หรือ 4 ก่อนที่จะปล่อยย้ายเข้าสู่คอร์ดหลักตัวใหม่ (Dm) ในบีตที่ 1 ของห้องถัดไปพอดี</p>
+        </div>
+        
+        <div class="theory-item-box">
+          <h3>2. โครมาติกเบสไลน์ (Chromatic Basslines)</h3>
+          <p>หัวใจที่ทำให้คอร์ดผ่านทำงานได้สำเร็จสูงสุดคือการสร้างเส้นเสียงเบสต่ำสุดแบบขยับทีละครึ่งเสียง (Half-step) ตัวอย่างจากบอร์ดจำลองในบทเรียน:
+            <br>• สายที่ 5 เฟรตที่ 3 (เสียงเบส C ของคอร์ด C)
+            <br>• สายที่ 5 เฟรตที่ 4 (เสียงเบส C# ของคอร์ด C#dim)
+            <br>• สายที่ 5 เฟรตที่ 5 (เสียงเบส D ของคอร์ด Dm)
+            <br>การสลับขึ้นขยับทีละเฟรตแบบนี้ช่วยผูกจมให้แนวเบสลื่นไหลดุจบันไดโดยผู้ฟังไม่รู้สึกถึงการกระโดดของเสียงข้ามระดับเสียงกว้าง
+          </p>
+        </div>
+
+        <div class="theory-item-box">
+          <h3>3. คอร์ดผ่านแบบขนานลง (Parallel Slideways)</h3>
+          <p>เมื่อใช้คอร์ดประเภทไมเนอร์ที่มีรูปการจับเดียวกัน เราสามารถสไลด์นิ้วมือซ้ายลดหลั่นขยับครึ่งเสียงลงขนานกันทั้งรูปฟอร์มการจับ (เช่น Em -> Ebm -> Dm) ซึ่งช่วยให้เกิดแนวเสียงหม่นตึงเครียดเสี้ยววินาที (Eb) ก่อนจะผ่อนคลายคลี่คลายเข้าสู่เสียงสมบูรณ์ในเป้าหมาย (Dm) นิยมมากในเพลงบลูส์และแจ๊สป๊อปปูล่าร์</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ส่วนท้าย -->
+    <div class="footer-nav">
+      <div>
+        <p style="margin: 0; font-size: 0.95rem; color: var(--text-gray);">เรียนรู้รูปแบบคอร์ดผ่านและการเคลื่อนที่ของแนวเบสเรียบร้อยแล้ว</p>
+        <p style="margin: 0; font-size: 0.95rem; font-weight: bold; color: var(--text-white);">ทดสอบความเข้าใจกับแบบทดสอบกันครับ!</p>
+      </div>
+      <a href="quiz.html" class="quiz-link-btn">
+        📝 ไปที่แบบทดสอบคอร์ดผ่าน ➔
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // --- ระบบจำลองเสียง (Web Audio API Chord/Bassline Synthesizer) ---
+    let audioCtx = null;
+    let activeIntervalId = null;
+
+    function enableAudio() {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      } catch (e) {
+        console.warn("Web Audio API is not supported or blocked in this browser:", e);
+      }
+      document.getElementById('soundOverlay').style.display = 'none';
+      buildBassNeck();
+    }
+
+    // แผนความถี่เสียง (โน้ตจริง)
+    const noteFrequencies = {
+      'E2': 82.41,
+      'Eb2': 77.78,
+      'D2': 73.42,
+      'G2': 98.00,
+      'G#2': 103.83,
+      'A2': 110.00,
+      'B2': 123.47,
+      'C3': 130.81,
+      'C#3': 138.59,
+      'D3': 146.83,
+      'D#3': 155.56,
+      'E3': 164.81,
+      'F3': 174.61,
+      'F#3': 185.00,
+      'G3': 196.00,
+      'A3': 220.00,
+      'B3': 246.94,
+      'C4': 261.63,
+      'C#4': 277.18,
+      'D4': 293.66,
+      'E4': 329.63,
+      'F4': 349.23
+    };
+
+    // โครงสร้างคอร์ด (โน้ต 4 โน้ตประสานเสียง)
+    const chordVoices = {
+      'C':     ['C3', 'G3', 'C4', 'E4'],
+      'C#dim': ['C#3', 'G3', 'C#4', 'E4'],
+      'Dm':    ['D3', 'A3', 'D4', 'F4'],
+      'G':     ['G2', 'D3', 'G3', 'B3'],
+      'G#dim': ['G#2', 'D3', 'F3', 'B3'],
+      'Am':    ['A2', 'E3', 'A3', 'C4'],
+      'Em':    ['E3', 'B3', 'E4', 'G3'],
+      'Ebm':   ['D#3', 'A#3', 'D#4', 'F#4'],
+      'Em-low': ['E2', 'B2', 'E3', 'G3'], // สำหรับตัวอย่างขาลงเบสต่ำ
+      'Ebm-low': ['Eb2', 'Bb2', 'Eb3', 'Gb3'],
+      'Dm-low': ['D2', 'A2', 'D3', 'F3']
+    };
+
+    function playNote(freqName, time, duration = 1.0, isBass = false) {
+      if (!audioCtx) return;
+      const freq = noteFrequencies[freqName] || 440;
+      
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      // โหมดเบสจะใช้คลื่นเสียงทุ้มลึก (Sine หรือ Triangle หนา)
+      osc.type = isBass ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq, time);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(isBass ? 300 : 900, time);
+      filter.frequency.exponentialRampToValueAtTime(isBass ? 80 : 120, time + duration - 0.1);
+
+      gainNode.gain.setValueAtTime(0, time);
+      gainNode.gain.linearRampToValueAtTime(isBass ? 0.6 : 0.28, time + 0.01);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+
+      osc.connect(filter);
+      filter.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      osc.start(time);
+      osc.stop(time + duration + 0.1);
+    }
+
+    function playArpeggioChord(chordName, time, duration = 1.0, bassOnly = false) {
+      const voices = chordVoices[chordName];
+      if (!voices) return;
+      
+      if (bassOnly) {
+        // เล่นเฉพาะเสียงเบสตัวแรกต่ำสุด
+        playNote(voices[0], time, duration, true);
+      } else {
+        // เล่นเสียงคอร์ดประสาน (Arpeggiate/Strum)
+        voices.forEach((v, idx) => {
+          const noteDelay = idx * 0.025; // ดีดรูด
+          const isBassNote = (idx === 0);
+          playNote(v, time + noteDelay, duration, isBassNote);
+        });
+      }
+    }
+
+    // --- การสร้างคอกีต้าร์เบสจำลอง ---
+    function buildBassNeck() {
+      const neck = document.getElementById('bassNeck');
+      neck.innerHTML = '';
+      
+      const strings = 4;
+      const frets = 6;
+
+      // สร้างสายเบส 4 เส้น (นับจากสาย 4 บนสุด หนาสุด ไปสาย 1 ล่างสุด)
+      for (let s = 1; s <= strings; s++) {
+        const line = document.createElement('div');
+        line.className = 'bass-string';
+        const thickness = 1.2 + (strings - s) * 1.0;
+        line.style.height = `${thickness}px`;
+        line.style.top = `${((s - 0.5) / strings) * 100}%`;
+        neck.appendChild(line);
+      }
+
+      // สร้างเฟรตเหล็ก
+      for (let f = 1; f <= frets; f++) {
+        const wire = document.createElement('div');
+        wire.className = 'bass-fret-wire';
+        const leftPercent = (f / frets) * 100;
+        wire.style.left = `${leftPercent}%`;
+        neck.appendChild(wire);
+      }
+
+      // โคลนโหนดตัวชี้เสียงเบสกลับเข้าคอบอร์ด
+      const ind = document.createElement('div');
+      ind.className = 'bass-note-indicator';
+      ind.id = 'bassIndicator';
+      neck.appendChild(ind);
+    }
+
+    // พิกัดปุ่มกดเบสจำลองตามสายและเฟรต
+    // string: 4 (หนาสุด E), 3 (A), 2 (D), 1 (G)
+    // mapping ของโน้ตเบสตัวอย่าง
+    const bassPositions = {
+      'C3':  { string: 3, fret: 3, label: 'C' },
+      'C#3': { string: 3, fret: 4, label: 'C#' },
+      'D3':  { string: 3, fret: 5, label: 'D' },
+      'G2':  { string: 4, fret: 3, label: 'G' },
+      'G#2': { string: 4, fret: 4, label: 'G#' },
+      'A2':  { string: 3, fret: 0, label: 'A' }, // Open A
+      'E2':  { string: 4, fret: 0, label: 'E' }, // Open E
+      'Eb2': { string: 4, fret: 6, label: 'Eb' }, // (สไลด์จากเฟรต 6 เข้า 5) หรือใช้สาย 4 เฟรต 11
+      'D2':  { string: 4, fret: 5, label: 'D' },
+      // เพื่ออำนวยความสะดวกการสไลด์ ให้โน้ตที่จับสเกลขยับตามช่องเฟรตง่าย:
+      'Em-bass': { string: 4, fret: 0, label: 'E' },
+      'Ebm-bass': { string: 4, fret: 6, label: 'Eb' },
+      'Dm-bass': { string: 4, fret: 5, label: 'D' }
+    };
+
+    function showBassNoteOnFretboard(noteName, isPassing = false) {
+      const ind = document.getElementById('bassIndicator');
+      const label = document.getElementById('activeNoteLabel');
+      
+      let pos = bassPositions[noteName];
+      // ตัวกรองแก้ไขสำหรับความถี่พิเศษ
+      if (noteName === 'E2') pos = { string: 4, fret: 0, label: 'E' };
+      if (noteName === 'Eb2') pos = { string: 4, fret: 6, label: 'Eb' };
+      if (noteName === 'D2') pos = { string: 4, fret: 5, label: 'D' };
+      
+      if (!pos) {
+        ind.style.display = 'none';
+        label.textContent = '-';
+        return;
+      }
+
+      // แสดงภาพ
+      ind.style.display = 'flex';
+      ind.textContent = pos.label;
+      label.textContent = `เบสโน้ต: ${pos.label} (สาย ${pos.string} Fret ${pos.fret})`;
+      
+      if (isPassing) {
+        ind.classList.add('passing');
+      } else {
+        ind.classList.remove('passing');
+      }
+
+      // คำนวณตำแหน่งพิกัดใน CSS
+      // สาย 1-4 จะสัมพันธ์กับความสูงแนวตั้ง
+      // เฟรต 0 อยู่ขอบซ้ายสุด (10%), เฟรตอื่นๆ คำนวณตามความกว้างห้อง
+      const verticalTop = ((pos.string - 0.5) / 4) * 100;
+      let horizontalLeft = 4; // default Open string
+      if (pos.fret > 0) {
+        horizontalLeft = ((pos.fret - 0.5) / 6) * 100;
+      }
+
+      ind.style.top = `${verticalTop}%`;
+      ind.style.left = `${horizontalLeft}%`;
+    }
+
+    // --- จัดการเล่นคอร์ดผ่านเปรียบเทียบ ---
+    let currentDemo = 'diminished'; // 'diminished', 'chromatic', 'diatonic'
+
+    const demoSettings = {
+      'diminished': {
+        title: 'ตัวอย่าง Diminished Passing Chord',
+        normal: {
+          label: 'C ➔ Dm',
+          steps: [
+            { chord: 'C', duration: 1.4, noteName: 'C3', passing: false, delay: 0 },
+            { chord: 'Dm', duration: 1.4, noteName: 'D3', passing: false, delay: 1.5 }
+          ]
+        },
+        passing: {
+          label: 'C ➔ C#dim ➔ Dm',
+          steps: [
+            { chord: 'C', duration: 1.0, noteName: 'C3', passing: false, delay: 0 },
+            { chord: 'C#dim', duration: 0.6, noteName: 'C#3', passing: true, delay: 1.1 },
+            { chord: 'Dm', duration: 1.4, noteName: 'D3', passing: false, delay: 1.8 }
+          ]
+        }
+      },
+      'chromatic': {
+        title: 'ตัวอย่าง Chromatic Slide Passing Chord',
+        normal: {
+          label: 'Em ➔ Dm',
+          steps: [
+            { chord: 'Em-low', duration: 1.4, noteName: 'E2', passing: false, delay: 0 },
+            { chord: 'Dm-low', duration: 1.4, noteName: 'D2', passing: false, delay: 1.5 }
+          ]
+        },
+        passing: {
+          label: 'Em ➔ Ebm ➔ Dm',
+          steps: [
+            { chord: 'Em-low', duration: 1.0, noteName: 'E2', passing: false, delay: 0 },
+            { chord: 'Ebm-low', duration: 0.6, noteName: 'Eb2', passing: true, delay: 1.1 },
+            { chord: 'Dm-low', duration: 1.4, noteName: 'D2', passing: false, delay: 1.8 }
+          ]
+        }
+      },
+      'diatonic': {
+        title: 'ตัวอย่าง Diatonic Passing Chord',
+        normal: {
+          label: 'C ➔ Em',
+          steps: [
+            { chord: 'C', duration: 1.4, noteName: 'C3', passing: false, delay: 0 },
+            { chord: 'Em', duration: 1.4, noteName: 'E3', passing: false, delay: 1.5 }
+          ]
+        },
+        passing: {
+          label: 'C ➔ Dm ➔ Em',
+          steps: [
+            { chord: 'C', duration: 1.0, noteName: 'C3', passing: false, delay: 0 },
+            { chord: 'Dm', duration: 0.6, noteName: 'D3', passing: true, delay: 1.1 },
+            { chord: 'Em', duration: 1.4, noteName: 'E3', passing: false, delay: 1.8 }
+          ]
+        }
+      }
+    };
+
+    function selectDemo(demoKey) {
+      currentDemo = demoKey;
+      
+      document.querySelectorAll('.demo-selector-card').forEach(c => c.classList.remove('active'));
+      document.getElementById(`demo-${demoKey}`).classList.add('active');
+      
+      // อัปเดตคอร์นโซลสล็อตข้อความ
+      const settings = demoSettings[demoKey];
+      document.getElementById('consoleTitle').textContent = settings.title;
+      document.getElementById('normalProgLabel').textContent = settings.normal.label;
+      document.getElementById('passingProgLabel').textContent = settings.passing.label;
+      
+      resetGUIState();
+    }
+
+    function playCurrentProgression(isPassingMode) {
+      if (!audioCtx) return;
+      
+      resetGUIState();
+      
+      const settings = demoSettings[currentDemo];
+      const seq = isPassingMode ? settings.passing : settings.normal;
+      const bassOnly = document.getElementById('bassOnlyCheck').checked;
+      
+      // อัปเดตสถานะปุ่มเล่น
+      const activeBtn = isPassingMode ? document.getElementById('btnPassing') : document.getElementById('btnNormal');
+      activeBtn.textContent = '⏹️ กำลังเล่น...';
+      activeBtn.classList.add('playing');
+
+      const now = audioCtx.currentTime;
+
+      // สเก็ตเวลาทำงานเสียงและการตอบสนองอนิเมชั่น
+      seq.steps.forEach(step => {
+        // เล่นเสียงคอร์ดหรือเบสเดี่ยว
+        playArpeggioChord(step.chord, now + step.delay, step.duration, bassOnly);
+        
+        // วางเวลาไฮไลต์โชว์ตัวโน้ตบน Fretboard
+        setTimeout(() => {
+          showBassNoteOnFretboard(step.noteName, step.passing);
+        }, step.delay * 1000);
+      });
+
+      // จัดการรีเซ็ตค่าปุ่มเมื่อเล่นครบถ้วน
+      const totalTimeMs = (seq.steps[seq.steps.length - 1].delay + seq.steps[seq.steps.length - 1].duration) * 1000;
+      activeIntervalId = setTimeout(() => {
+        resetGUIState();
+      }, totalTimeMs);
+    }
+
+    function resetGUIState() {
+      clearTimeout(activeIntervalId);
+      document.querySelectorAll('.audio-btn').forEach(btn => {
+        btn.textContent = btn.id === 'btnPassing' ? '▶️ เล่นเสียงส่งผ่าน' : '▶️ เล่นเสียง';
+        btn.classList.remove('playing');
+      });
+      document.getElementById('bassIndicator').style.display = 'none';
+      document.getElementById('activeNoteLabel').textContent = '-';
+    }
+
+    // --- จัดการแท็บเมนู ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
+      
+      const clickedBtn = Array.from(document.querySelectorAll('.tab-btn')).find(btn => btn.getAttribute('onclick').includes(tabId));
+      if (clickedBtn) clickedBtn.classList.add('active');
+      
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      resetGUIState();
+    }
+  </script>
+</body>
+</html>

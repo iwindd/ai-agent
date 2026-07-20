@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แม่แบบการนำเสนอ (Interactive Presentation Template)</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --text-color: #f8fafc;
+      --primary-color: #6366f1;
+      --primary-glow: rgba(99, 102, 241, 0.15);
+      --accent-color: #38bdf8;
+      --card-bg: #1e293b;
+      --border-color: #334155;
+      --progress-bg: #334155;
+      --progress-fill: #6366f1;
+      --font-title: 'Outfit', 'Sarabun', sans-serif;
+      --font-body: 'Sarabun', sans-serif;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    [data-theme="light"] {
+      --bg-color: #f8fafc;
+      --text-color: #0f172a;
+      --primary-color: #4f46e5;
+      --primary-glow: rgba(79, 70, 229, 0.1);
+      --accent-color: #0284c7;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --progress-bg: #e2e8f0;
+      --progress-fill: #4f46e5;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* Presentation Container */
+    .presentation-container {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 1200px;
+    }
+
+    /* Slides */
+    .slide {
+      position: absolute;
+      width: 90%;
+      max-width: 1100px;
+      height: 80vh;
+      max-height: 700px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.9) translateZ(-100px);
+      transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1) translateZ(0);
+      z-index: 10;
+    }
+
+    .slide.prev {
+      opacity: 0;
+      transform: translateX(-100%) rotateY(-20deg) scale(0.9);
+      z-index: 5;
+    }
+
+    .slide.next {
+      opacity: 0;
+      transform: translateX(100%) rotateY(20deg) scale(0.9);
+      z-index: 5;
+    }
+
+    /* Typography inside Slides */
+    h1, h2, h3 {
+      font-family: var(--font-title);
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .slide h1 {
+      font-size: 3.5rem;
+      color: var(--primary-color);
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-align: center;
+    }
+
+    .slide h2 {
+      font-size: 2.2rem;
+      margin-bottom: 1.5rem;
+      color: var(--primary-color);
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.5rem;
+      display: inline-block;
+    }
+
+    .slide p {
+      font-size: 1.25rem;
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+      opacity: 0.9;
+    }
+
+    /* Layout styles */
+    .layout-title {
+      text-align: center;
+      align-items: center;
+    }
+    
+    .layout-title p {
+      font-size: 1.5rem;
+      font-weight: 300;
+    }
+
+    .layout-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      align-items: center;
+      text-align: left;
+    }
+
+    /* Elements */
+    ul {
+      list-style-position: inside;
+      margin-bottom: 1.5rem;
+    }
+
+    li {
+      font-size: 1.2rem;
+      line-height: 1.8;
+      margin-bottom: 0.5rem;
+      position: relative;
+      padding-left: 1.5rem;
+      list-style-type: none;
+    }
+
+    li::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      color: var(--accent-color);
+    }
+
+    .highlight-box {
+      background-color: var(--primary-glow);
+      border-left: 4px solid var(--primary-color);
+      padding: 1.5rem;
+      border-radius: 0 12px 12px 0;
+      margin-bottom: 1.5rem;
+    }
+
+    .highlight-box p {
+      margin-bottom: 0;
+      font-weight: 600;
+    }
+
+    /* Progress and Controls */
+    .progress-bar-container {
+      width: 100%;
+      height: 6px;
+      background-color: var(--progress-bg);
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background-color: var(--progress-fill);
+      transition: width 0.3s ease;
+    }
+
+    .controls-overlay {
+      position: fixed;
+      bottom: 2rem;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 3rem;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .control-btn, .theme-toggle {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      padding: 0.8rem 1.2rem;
+      border-radius: 50px;
+      cursor: pointer;
+      font-family: var(--font-title);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: var(--shadow);
+      transition: all 0.2s ease;
+      pointer-events: auto;
+    }
+
+    .control-btn:hover, .theme-toggle:hover {
+      background: var(--primary-color);
+      color: white;
+      transform: translateY(-2px);
+      border-color: var(--primary-color);
+    }
+
+    .control-btn:active, .theme-toggle:active {
+      transform: translateY(0);
+    }
+
+    .navigation-group {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .slide-counter {
+      font-family: var(--font-title);
+      font-size: 1.1rem;
+      font-weight: 600;
+      opacity: 0.7;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      padding: 0.8rem 1.5rem;
+      border-radius: 50px;
+    }
+
+    /* Key visual hint */
+    .shortcuts-hint {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.85rem;
+      opacity: 0.4;
+      pointer-events: none;
+      font-family: var(--font-title);
+    }
+
+    /* Utility classes */
+    .text-center { text-align: center; }
+    .mt-4 { margin-top: 1rem; }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .slide {
+        padding: 1.5rem;
+        height: 85vh;
+      }
+      .slide h1 { font-size: 2.2rem; }
+      .slide h2 { font-size: 1.6rem; }
+      .slide p, li { font-size: 1rem; }
+      .layout-split {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      .controls-overlay {
+        padding: 0 1rem;
+        bottom: 1rem;
+      }
+      .shortcuts-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- แถบแสดงความคืบหน้า -->
+  <div class="progress-bar-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- กล่องควบคุมการเปลี่ยนธีม -->
+  <div style="position: fixed; top: 1.5rem; right: 1.5rem; z-index: 100;">
+    <button class="theme-toggle" id="themeToggle">
+      <span id="themeIcon">☀️</span> ธีม
+    </button>
+  </div>
+
+  <!-- โครงสร้างเนื้อหาของแต่ละ Slide (ตรงนี้คือจุดที่ใช้คอมไพล์เนื้อหา) -->
+  <div class="presentation-container" id="presentationContainer">
+    
+    <!-- สไลด์ที่ 1: หน้าแรก (ตัวอย่าง) -->
+    <div class="slide active layout-title">
+      <h1>[หัวข้อวิชา หรือ บทเรียน]</h1>
+      <p>[คำอธิบายสั้น ๆ เกี่ยวกับสาระสำคัญของบทเรียน]</p>
+      <div class="highlight-box mt-4" style="border-left: none; border-bottom: 4px solid var(--primary-color); border-radius: 12px;">
+        <p>ระดับชั้น: [ระดับชั้น] | จัดทำโดย: [ชื่อครูผู้สอน]</p>
+      </div>
+    </div>
+
+    <!-- สไลด์ที่ 2: วัตถุประสงค์การเรียนรู้ (ตัวอย่าง) -->
+    <div class="slide">
+      <h2>🎯 วัตถุประสงค์การเรียนรู้</h2>
+      <p>เมื่อจบบทเรียนนี้แล้ว นักเรียนจะสามารถ:</p>
+      <ul>
+        <li>[วัตถุประสงค์ข้อที่ 1 เช่น อธิบายกลไกการทำหน้าที่ของ...]</li>
+        <li>[วัตถุประสงค์ข้อที่ 2 เช่น เปรียบเทียบความแตกต่างระหว่าง...]</li>
+        <li>[วัตถุประสงค์ข้อที่ 3 เช่น สรุปความสำคัญของเนื้อหานี้ต่อชีวิตประจำวัน]</li>
+      </ul>
+    </div>
+
+    <!-- สไลด์ที่ 3: เนื้อหาแบบแบ่งสองฝั่ง (ตัวอย่าง) -->
+    <div class="slide">
+      <h2>💡 หัวข้อย่อยหลัก (เปรียบเทียบหรือวิเคราะห์)</h2>
+      <div class="layout-split">
+        <div>
+          <h3>ฝั่งที่ 1: หัวข้อ A</h3>
+          <p>เขียนอธิบายลักษณะเฉพาะ จุดเด่น หรือข้อมูลของเรื่องที่หนึ่ง เช่น การทำงานในภาวะปกติ</p>
+          <div class="highlight-box">
+            <p>💡 ประเด็นสำคัญ: รายละเอียดหลักที่ต้องจำ</p>
+          </div>
+        </div>
+        <div>
+          <h3>ฝั่งที่ 2: หัวข้อ B</h3>
+          <p>เขียนอธิบายลักษณะเฉพาะ จุดเด่น หรือข้อมูลของเรื่องที่สอง เช่น การทำงานในภาวะผิดปกติ</p>
+          <div class="highlight-box" style="--primary-color: var(--accent-color);">
+            <p>🔍 ข้อควรระวัง: สิ่งที่มักสับสนบ่อย</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- สไลด์ที่ 4: สรุปหัวใจสำคัญ (ตัวอย่าง) -->
+    <div class="slide layout-title">
+      <h2>📌 สรุปบทเรียน</h2>
+      <p style="font-size: 1.4rem; max-width: 800px; margin: 0 auto 2rem auto;">
+        "[ข้อความสรุปหลักการสำคัญแบบสั้นกระชับ เพื่อให้นักเรียนเข้าใจได้ง่ายที่สุดในประโยคเดียว]"
+      </p>
+      <div class="mt-4">
+        <p>ขั้นต่อไป: 📝 ทำแบบทดสอบหลังเรียน หรือนำข้อมูล RAG ไปค้นคว้าต่อใน NotebookLM</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ปุ่มควบคุมการนำเสนอ -->
+  <div class="controls-overlay">
+    <button class="control-btn" id="prevBtn">⬅️ ย้อนกลับ</button>
+    <div class="slide-counter" id="slideCounter">1 / 4</div>
+    <button class="control-btn" id="nextBtn">ถัดไป ➡️</button>
+  </div>
+
+  <!-- คีย์ลัดช่วยเหลือ -->
+  <div class="shortcuts-hint">
+    กดลูกศร ⬅️ ➡️ หรือ Spacebar บนคีย์บอร์ดเพื่อเปลี่ยนหน้า
+  </div>
+
+  <!-- สคริปต์ควบคุมการเปลี่ยนสไลด์และธีม -->
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const slideCounter = document.getElementById('slideCounter');
+    const progressBar = document.getElementById('progressBar');
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    
+    let currentSlideIndex = 0;
+
+    function updatePresentation() {
+      // อัปเดตคลาส active, prev, next ของสไลด์
+      slides.forEach((slide, index) => {
+        slide.classList.remove('active', 'prev', 'next');
+        if (index === currentSlideIndex) {
+          slide.classList.add('active');
+        } else if (index < currentSlideIndex) {
+          slide.classList.add('prev');
+        } else {
+          slide.classList.add('next');
+        }
+      });
+
+      // อัปเดตตัวเลขแสดงผล
+      slideCounter.textContent = `${currentSlideIndex + 1} / ${slides.length}`;
+
+      // อัปเดต Progress bar
+      const progress = ((currentSlideIndex + 1) / slides.length) * 100;
+      progressBar.style.width = `${progress}%`;
+
+      // ปิดปุ่มที่ไม่ต้องการ
+      prevBtn.style.visibility = currentSlideIndex === 0 ? 'hidden' : 'visible';
+      nextBtn.style.visibility = currentSlideIndex === slides.length - 1 ? 'hidden' : 'visible';
+    }
+
+    function navigate(direction) {
+      if (direction === 'next' && currentSlideIndex < slides.length - 1) {
+        currentSlideIndex++;
+      } else if (direction === 'prev' && currentSlideIndex > 0) {
+        currentSlideIndex--;
+      }
+      updatePresentation();
+    }
+
+    // Event Listeners สำหรับปุ่มควบคุม
+    prevBtn.addEventListener('click', () => navigate('prev'));
+    nextBtn.addEventListener('click', () => navigate('next'));
+
+    // Event Listeners สำหรับคีย์บอร์ด
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        navigate('next');
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        navigate('prev');
+      }
+    });
+
+    // รองรับการปัดหน้าจอ (Touch events)
+    let touchStartX = 0;
+    let touchEndX = 0;
+    
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, false);
+
+    document.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      handleSwipe();
+    }, false);
+
+    function handleSwipe() {
+      const threshold = 50; // ระยะการปัดขั้นต่ำ
+      if (touchEndX < touchStartX - threshold) {
+        navigate('next'); // ปัดซ้าย ไปหน้าถัดไป
+      }
+      if (touchEndX > touchStartX + threshold) {
+        navigate('prev'); // ปัดขวา ไปหน้าก่อนหน้า
+      }
+    }
+
+    // ฟังก์ชันจัดการ ธีม (Light/Dark Mode)
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      if (currentTheme === 'light') {
+        document.documentElement.removeAttribute('data-theme');
+        themeIcon.textContent = '☀️';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        themeIcon.textContent = '🌙';
+      }
+    });
+
+    // เริ่มต้นแสดงผลหน้าแรก
+    updatePresentation();
+  </script>
+</body>
+</html>

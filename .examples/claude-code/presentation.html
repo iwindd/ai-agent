@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สไลด์นำเสนอ - Claude Code</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ... Copy from template */
+    :root { --bg-color: #0f172a; --text-color: #f8fafc; --primary-color: #6366f1; --primary-glow: rgba(99, 102, 241, 0.15); --accent-color: #38bdf8; --card-bg: #1e293b; --border-color: #334155; --progress-bg: #334155; --progress-fill: #6366f1; --font-title: 'Outfit', 'Sarabun', sans-serif; --font-body: 'Sarabun', sans-serif; --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5); }
+    [data-theme="light"] { --bg-color: #f8fafc; --text-color: #0f172a; --primary-color: #4f46e5; --primary-glow: rgba(79, 70, 229, 0.1); --accent-color: #0284c7; --card-bg: #ffffff; --border-color: #e2e8f0; --progress-bg: #e2e8f0; --progress-fill: #4f46e5; --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-body); background-color: var(--bg-color); color: var(--text-color); height: 100vh; overflow: hidden; display: flex; flex-direction: column; transition: background-color 0.3s, color 0.3s; }
+    .presentation-container { flex: 1; position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; perspective: 1200px; }
+    .slide { position: absolute; width: 90%; max-width: 1100px; height: 80vh; max-height: 700px; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 24px; padding: 3rem; display: flex; flex-direction: column; justify-content: center; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transform: scale(0.9) translateZ(-100px); transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+    .slide.active { opacity: 1; pointer-events: auto; transform: scale(1) translateZ(0); z-index: 10; }
+    .slide.prev { opacity: 0; transform: translateX(-100%) rotateY(-20deg) scale(0.9); z-index: 5; }
+    .slide.next { opacity: 0; transform: translateX(100%) rotateY(20deg) scale(0.9); z-index: 5; }
+    h1, h2, h3 { font-family: var(--font-title); font-weight: 600; line-height: 1.2; }
+    .slide h1 { font-size: 3.5rem; color: var(--primary-color); margin-bottom: 1.5rem; background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-align: center; }
+    .slide h2 { font-size: 2.2rem; margin-bottom: 1.5rem; color: var(--primary-color); border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem; display: inline-block; }
+    .slide p { font-size: 1.25rem; line-height: 1.7; margin-bottom: 1.5rem; opacity: 0.9; }
+    .layout-title { text-align: center; align-items: center; } .layout-title p { font-size: 1.5rem; font-weight: 300; }
+    .layout-split { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center; text-align: left; }
+    ul { list-style-position: inside; margin-bottom: 1.5rem; } li { font-size: 1.2rem; line-height: 1.8; margin-bottom: 0.5rem; position: relative; padding-left: 1.5rem; list-style-type: none; } li::before { content: "✦"; position: absolute; left: 0; color: var(--accent-color); }
+    .highlight-box { background-color: var(--primary-glow); border-left: 4px solid var(--primary-color); padding: 1.5rem; border-radius: 0 12px 12px 0; margin-bottom: 1.5rem; } .highlight-box p { margin-bottom: 0; font-weight: 600; }
+    .progress-bar-container { width: 100%; height: 6px; background-color: var(--progress-bg); position: fixed; top: 0; left: 0; z-index: 100; } .progress-bar { height: 100%; width: 0%; background-color: var(--progress-fill); transition: width 0.3s ease; }
+    .controls-overlay { position: fixed; bottom: 2rem; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 0 3rem; z-index: 100; pointer-events: none; }
+    .control-btn, .theme-toggle { background: var(--card-bg); border: 1px solid var(--border-color); color: var(--text-color); padding: 0.8rem 1.2rem; border-radius: 50px; cursor: pointer; font-family: var(--font-title); font-weight: 600; display: flex; align-items: center; gap: 0.5rem; box-shadow: var(--shadow); transition: all 0.2s ease; pointer-events: auto; }
+    .control-btn:hover, .theme-toggle:hover { background: var(--primary-color); color: white; transform: translateY(-2px); border-color: var(--primary-color); }
+    .slide-counter { font-family: var(--font-title); font-size: 1.1rem; font-weight: 600; opacity: 0.7; background: var(--card-bg); border: 1px solid var(--border-color); padding: 0.8rem 1.5rem; border-radius: 50px; }
+    .shortcuts-hint { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); font-size: 0.85rem; opacity: 0.4; pointer-events: none; font-family: var(--font-title); }
+    .mt-4 { margin-top: 1rem; }
+    @media (max-width: 768px) { .slide { padding: 1.5rem; height: 85vh; } .slide h1 { font-size: 2.2rem; } .slide h2 { font-size: 1.6rem; } .slide p, li { font-size: 1rem; } .layout-split { grid-template-columns: 1fr; gap: 1rem; } .controls-overlay { padding: 0 1rem; bottom: 1rem; } .shortcuts-hint { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="progress-bar-container"><div class="progress-bar" id="progressBar"></div></div>
+  <div style="position: fixed; top: 1.5rem; right: 1.5rem; z-index: 100;">
+    <button class="theme-toggle" id="themeToggle"><span id="themeIcon">☀️</span> ธีม</button>
+  </div>
+
+  <div class="presentation-container" id="presentationContainer">
+    <!-- Slide 1 -->
+    <div class="slide active layout-title">
+      <h1>Claude Code: The Agentic AI CLI</h1>
+      <p>เครื่องมือปัญญาประดิษฐ์จาก Anthropic ที่เชื่อมกับ Terminal แบบแนบเนียน</p>
+      <div class="highlight-box mt-4" style="border-left: none; border-bottom: 4px solid var(--primary-color); border-radius: 12px;">
+        <p>เจาะลึกความสามารถและการนำไปใช้งานสำหรับนักพัฒนา</p>
+      </div>
+    </div>
+    
+    <!-- Slide 2 -->
+    <div class="slide">
+      <h2>🎯 วัตถุประสงค์ของการนำเสนอ</h2>
+      <p>เมื่อจบการนำเสนอนี้ คุณจะเข้าใจเรื่อง:</p>
+      <ul>
+        <li>ความแตกต่างระหว่าง Claude Code CLI และ Claude.ai (Web)</li>
+        <li>ขั้นตอนการติดตั้ง (npm) และการยืนยันตัวตน (Authentication)</li>
+        <li>โหมดการทำงานและชุดคำสั่ง (Slash Commands)</li>
+        <li>กลไกความปลอดภัยและ Git Integration</li>
+      </ul>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="slide">
+      <h2>💡 Claude Code vs. Claude.ai</h2>
+      <div class="layout-split">
+        <div>
+          <h3>Claude Code (CLI)</h3>
+          <p>เข้าถึงและอ่านไฟล์จากระบบได้โดยตรง รันคำสั่ง Terminal และมีระบบอัตโนมัติเช่น Auto-healing loop</p>
+          <div class="highlight-box">
+            <p>💡 ประเด็นสำคัญ: ออกแบบเพื่อ Workflow ของนักพัฒนา</p>
+          </div>
+        </div>
+        <div>
+          <h3>Claude.ai (Web)</h3>
+          <p>หน้าต่างแชททั่วไป ผู้ใช้ต้องอัปโหลดไฟล์ (Copy-Paste) ไม่มีสิทธิ์เข้าถึงระบบไฟล์โดยตรง</p>
+          <div class="highlight-box" style="--primary-color: var(--accent-color);">
+            <p>🔍 ข้อควรระวัง: เหมาะสำหรับการสอบถามทั่วไป ไม่เหมาะกับโปรเจกต์ขนาดใหญ่</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4 -->
+    <div class="slide">
+      <h2>⚙️ การทำงานเบื้องต้น & คำสั่งลัด</h2>
+      <p>รองรับ Interactive Session ที่บันทึกประวัติ หรือ Print mode (-p)</p>
+      <ul>
+        <li><strong>/compact:</strong> จัดการหน่วยความจำบริบท (Context Space) ให้กระชับ</li>
+        <li><strong>/view:</strong> ดูสถานะระบบและโทเค็น (Token Usage) ปัจจุบัน</li>
+        <li><strong>/test:</strong> รันชุดทดสอบพร้อมระบบ Auto-fix สำหรับโค้ดที่รันไม่ผ่าน</li>
+      </ul>
+    </div>
+
+    <!-- Slide 5 -->
+    <div class="slide">
+      <h2>🛡️ ความปลอดภัย & Git Integration</h2>
+      <ul>
+        <li><strong>Permission Approvals:</strong> ทุกการแก้ไขไฟล์หรือคำสั่งที่บอทเรียก จะมีการหยุดเพื่อขออนุมัติ (Y/N/Custom) จากผู้ใช้เสมอ</li>
+        <li><strong>Cost Safety:</strong> มีเครื่องมือคำนวณและประเมินค่าใช้จ่ายจากการรัน</li>
+        <li><strong>Native Git:</strong> สามารถตรวจสอบการเปลี่ยนแปลงโค้ด (Diffs), แก้ไขความขัดแย้ง, และป้องกันการ Push ขึ้นสายพัฒนาหลักโดยพลการ</li>
+      </ul>
+    </div>
+
+    <!-- Slide 6 -->
+    <div class="slide layout-title">
+      <h2>📌 สรุปบทเรียน</h2>
+      <p style="font-size: 1.4rem; max-width: 800px; margin: 0 auto 2rem auto;">
+        "Claude Code เป็นผู้ช่วยระดับลึกที่อยู่ใน CLI คอยวิเคราะห์ไฟล์และดีบักโปรเจกต์อัตโนมัติโดยที่ยังอยู่ในการควบคุม (Approval) ของนักพัฒนาอย่างสมบูรณ์แบบ"
+      </p>
+      <div class="mt-4">
+        <p>ขั้นต่อไป: 📝 ทดลองใช้งานด้วย npm i -g @anthropic-ai/claude-code</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-overlay">
+    <button class="control-btn" id="prevBtn">⬅️ ย้อนกลับ</button>
+    <div class="slide-counter" id="slideCounter">1 / 6</div>
+    <button class="control-btn" id="nextBtn">ถัดไป ➡️</button>
+  </div>
+  <div class="shortcuts-hint">กดลูกศร ⬅️ ➡️ หรือ Spacebar บนคีย์บอร์ดเพื่อเปลี่ยนหน้า</div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const prevBtn = document.getElementById('prevBtn'); const nextBtn = document.getElementById('nextBtn');
+    const slideCounter = document.getElementById('slideCounter'); const progressBar = document.getElementById('progressBar');
+    const themeToggle = document.getElementById('themeToggle'); const themeIcon = document.getElementById('themeIcon');
+    let currentSlideIndex = 0;
+
+    function updatePresentation() {
+      slides.forEach((slide, index) => {
+        slide.classList.remove('active', 'prev', 'next');
+        if (index === currentSlideIndex) slide.classList.add('active');
+        else if (index < currentSlideIndex) slide.classList.add('prev');
+        else slide.classList.add('next');
+      });
+      slideCounter.textContent = `${currentSlideIndex + 1} / ${slides.length}`;
+      progressBar.style.width = `${((currentSlideIndex + 1) / slides.length) * 100}%`;
+      prevBtn.style.visibility = currentSlideIndex === 0 ? 'hidden' : 'visible';
+      nextBtn.style.visibility = currentSlideIndex === slides.length - 1 ? 'hidden' : 'visible';
+    }
+
+    function navigate(direction) {
+      if (direction === 'next' && currentSlideIndex < slides.length - 1) currentSlideIndex++;
+      else if (direction === 'prev' && currentSlideIndex > 0) currentSlideIndex--;
+      updatePresentation();
+    }
+    prevBtn.addEventListener('click', () => navigate('prev'));
+    nextBtn.addEventListener('click', () => navigate('next'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); navigate('next'); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); navigate('prev'); }
+    });
+    let touchStartX = 0; let touchEndX = 0;
+    document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, false);
+    document.addEventListener('touchend', (e) => { touchEndX = e.changedTouches[0].screenX; if(touchEndX < touchStartX - 50) navigate('next'); if(touchEndX > touchStartX + 50) navigate('prev'); }, false);
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      if (currentTheme === 'light') { document.documentElement.removeAttribute('data-theme'); themeIcon.textContent = '☀️'; }
+      else { document.documentElement.setAttribute('data-theme', 'light'); themeIcon.textContent = '🌙'; }
+    });
+    updatePresentation();
+  </script>
+</body>
+</html>

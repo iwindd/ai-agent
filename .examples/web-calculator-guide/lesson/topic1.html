@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>บทที่ 1: โครงสร้างหน้าเว็บ (HTML) - Web Calculator Guide</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <!-- Mermaid.js สำหรับการวาดแผนภาพกระบวนการ -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --text-color: #f8fafc;
+      --primary-color: #6366f1;
+      --primary-glow: rgba(99, 102, 241, 0.15);
+      --accent-color: #38bdf8;
+      --card-bg: #1e293b;
+      --sidebar-bg: #0f172a;
+      --border-color: #334155;
+      --font-title: 'Outfit', 'Sarabun', sans-serif;
+      --font-body: 'Sarabun', sans-serif;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    [data-theme="light"] {
+      --bg-color: #f8fafc;
+      --text-color: #0f172a;
+      --primary-color: #4f46e5;
+      --primary-glow: rgba(79, 70, 229, 0.08);
+      --accent-color: #0284c7;
+      --card-bg: #ffffff;
+      --sidebar-bg: #f1f5f9;
+      --border-color: #e2e8f0;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .app-layout {
+      display: flex;
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: 280px;
+      background-color: var(--sidebar-bg);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 50;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      font-family: var(--font-title);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      margin-bottom: 2rem;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .nav-item a {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      color: var(--text-color);
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      opacity: 0.8;
+    }
+
+    .nav-item a:hover, .nav-item.active a {
+      background-color: var(--primary-glow);
+      color: var(--primary-color);
+      opacity: 1;
+      font-weight: 600;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      padding: 3rem 4rem;
+      max-width: 1000px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .breadcrumb {
+      font-family: var(--font-title);
+      font-size: 0.95rem;
+      opacity: 0.7;
+    }
+
+    .theme-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      padding: 0.6rem 1.2rem;
+      border-radius: 50px;
+      cursor: pointer;
+      font-family: var(--font-title);
+      font-weight: 600;
+    }
+
+    /* Content Typography & Boxes */
+    h1 {
+      font-family: var(--font-title);
+      font-size: 2.5rem;
+      color: var(--primary-color);
+      margin-bottom: 1.5rem;
+      line-height: 1.3;
+    }
+
+    h2 {
+      font-family: var(--font-title);
+      font-size: 1.8rem;
+      margin: 2rem 0 1rem 0;
+      color: var(--accent-color);
+    }
+
+    p {
+      font-size: 1.15rem;
+      line-height: 1.8;
+      margin-bottom: 1.5rem;
+      opacity: 0.9;
+    }
+
+    .interactive-simulation-box {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 2rem;
+      margin: 2rem 0;
+      box-shadow: var(--shadow);
+    }
+
+    .mermaid-container {
+      background-color: rgba(0,0,0,0.1);
+      padding: 1.5rem;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Code Block */
+    pre.code-block {
+      background-color: #1e1e1e;
+      color: #d4d4d4;
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Page Navigation Footer */
+    .page-navigation {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .nav-btn {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      padding: 0.9rem 1.6rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-family: var(--font-title);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--primary-color);
+      color: white;
+      border-color: var(--primary-color);
+    }
+
+    .menu-toggle {
+      display: none;
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 100;
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; padding: 2rem 1.5rem; }
+      .menu-toggle { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">📚 Web Calculator Guide</div>
+      <ul class="nav-list">
+        <li class="nav-item"><a href="index.html">🏠 หน้าแรกสารบัญ</a></li>
+        <li class="nav-item active"><a href="topic1.html">1. โครงสร้างหน้าเว็บ (HTML)</a></li>
+        <li class="nav-item"><a href="topic2.html">2. การตกแต่งและจัดวางเลย์เอาต์ (CSS)</a></li>
+        <li class="nav-item"><a href="topic3.html">3. การเขียนตรรกะและการทำงาน (JS)</a></li>
+        <li class="nav-item"><a href="topic4.html">4. ข้อผิดพลาดทั่วไป & Live Code</a></li>
+        <li class="nav-item" style="margin-top: 1.5rem;"><a href="../quiz.html" style="background: var(--primary-glow); color: var(--primary-color);">📝 แบบทดสอบ Interactive</a></li>
+        <li class="nav-item"><a href="../presentation.html">📊 สไลด์นำเสนอ</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      
+      <div class="top-bar">
+        <div class="breadcrumb">บทเรียน > โครงสร้างหน้าเว็บ (HTML)</div>
+        <button class="theme-btn" id="themeToggle">☀️ เปลี่ยนธีม</button>
+      </div>
+
+      <h1>บทที่ 1: โครงสร้างหน้าเว็บ (HTML)</h1>
+      <p>HTML (HyperText Markup Language) ทำหน้าที่เปรียบเสมือน <b>"โครงกระดูก"</b> ของเครื่องคิดเลข เราจะใช้แท็ก (Tags) ต่าง ๆ เพื่อสร้างส่วนประกอบพื้นฐาน เช่น หน้าจอแสดงผล และปุ่มกดตัวเลขและเครื่องหมาย</p>
+
+      <h2>ส่วนประกอบหลักของเครื่องคิดเลข</h2>
+      <p>ในการสร้างเครื่องคิดเลข เราจะแบ่งส่วนประกอบหลักออกเป็น 3 ส่วน:</p>
+      <ul>
+        <li><b>คอนเทนเนอร์ (Container):</b> กล่องหลักที่ห่อหุ้มเครื่องคิดเลขทั้งหมด มักใช้แท็ก <code>&lt;div&gt;</code> เพื่อจัดกลุ่มอิลิเมนต์ (Elements) เข้าด้วยกัน</li>
+        <li><b>หน้าจอแสดงผล (Display Screen):</b> ส่วนที่ใช้แสดงตัวเลขที่ผู้ใช้กด รวมถึงผลลัพธ์การคำนวณ มักใช้แท็ก <code>&lt;div&gt;</code> หรือ <code>&lt;input type="text" readonly&gt;</code> (ใช้ readonly เพื่อไม่ให้ผู้ใช้พิมพ์ตัวอักษรลงไปได้โดยตรง)</li>
+        <li><b>แผงปุ่มกด (Button Pad):</b> แท็ก <code>&lt;button&gt;</code> สำหรับตัวเลข (0-9), เครื่องหมายดำเนินการ (Operators: +, -, *, /), ปุ่มล้างค่า (Clear/AC), และปุ่มคำนวณผลลัพธ์ (Equals: =)</li>
+      </ul>
+
+      <h2>ทำความรู้จักศัพท์เทคนิค</h2>
+      <ul>
+        <li><b>DOM (Document Object Model):</b> โครงสร้างของหน้าเว็บที่ถูกสร้างขึ้นจาก HTML ซึ่ง JavaScript สามารถเข้ามาปรับเปลี่ยน แทรกลบ หรือแก้ไขเนื้อหาและคุณสมบัติต่างๆ ได้แบบเรียลไทม์ (Real-time)</li>
+        <li><b>Attributes (คุณลักษณะ):</b> ข้อมูลเพิ่มเติมที่ใส่ลงในแท็ก HTML เช่น <code>class="btn"</code> ใช้สำหรับกำหนดกลุ่มให้ CSS มาตกแต่ง หรือ <code>id="display"</code> ใช้สำหรับระบุตัวตนแบบเจาะจงให้ JavaScript เข้าถึงได้ง่าย</li>
+      </ul>
+
+      <!-- พื้นที่แบบจำลองเชิงโต้ตอบ (Simulation / Visual App) -->
+      <div class="interactive-simulation-box">
+        <h2>💡 โครงสร้าง DOM ของเครื่องคิดเลข (DOM Structure Diagram)</h2>
+        <p>แผนภาพด้านล่างแสดงโครงสร้างแบบต้นไม้ (Tree Structure) ของ HTML ที่เราจะสร้างขึ้น</p>
+
+        <!-- ตัวอย่าง Mermaid Diagram -->
+        <div class="mermaid-container">
+          <pre class="mermaid">
+            graph TD
+              A[div class="calculator"] --> B[div id="display"]
+              A --> C[div class="keypad"]
+              C --> D[button class="btn clear" 'AC']
+              C --> E[button class="btn operator" '/']
+              C --> F[button class="btn number" '7']
+              C --> G[... ปุ่มอื่นๆ ...]
+              C --> H[button class="btn equal" '=']
+          </pre>
+        </div>
+      </div>
+
+      <h2>ตัวอย่างโค้ด HTML พื้นฐาน</h2>
+      <pre class="code-block">
+&lt;div class="calculator"&gt;
+  &lt;!-- หน้าจอแสดงผล --&gt;
+  &lt;div id="display" class="display"&gt;0&lt;/div&gt;
+
+  &lt;!-- แผงปุ่มกด --&gt;
+  &lt;div class="keypad"&gt;
+    &lt;button class="btn clear"&gt;AC&lt;/button&gt;
+    &lt;button class="btn operator"&gt;/&lt;/button&gt;
+    &lt;button class="btn operator"&gt;*&lt;/button&gt;
+    &lt;button class="btn number"&gt;7&lt;/button&gt;
+    &lt;button class="btn number"&gt;8&lt;/button&gt;
+    &lt;button class="btn number"&gt;9&lt;/button&gt;
+    &lt;!-- ... ใส่ปุ่มตัวเลขและเครื่องหมายให้ครบ ... --&gt;
+    &lt;button class="btn equal"&gt;=&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+      </pre>
+
+      <!-- ปุ่มนำทางล่างสุด -->
+      <div class="page-navigation">
+        <a href="index.html" class="nav-btn">⬅️ ย้อนกลับไปสารบัญ</a>
+        <a href="topic2.html" class="nav-btn">บทถัดไป: CSS ➡️</a>
+      </div>
+
+    </main>
+
+  </div>
+
+  <button class="menu-toggle" id="menuToggle">☰</button>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+
+    const themeBtn = document.getElementById('themeToggle');
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      if (isLight) {
+        document.documentElement.removeAttribute('data-theme');
+        themeBtn.textContent = '☀️ เปลี่ยนธีม';
+        mermaid.initialize({ startOnLoad: false, theme: 'default' });
+        location.reload(); // Reload to apply mermaid theme correctly
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        themeBtn.textContent = '🌙 เปลี่ยนธีม';
+        mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+        location.reload();
+      }
+    });
+
+    // Handle theme persistence for mermaid reload issue
+    if (localStorage.getItem('theme') === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+        themeBtn.textContent = '🌙 เปลี่ยนธีม';
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    }
+
+    themeBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (document.documentElement.getAttribute('data-theme') === 'light') {
+            localStorage.setItem('theme', 'dark');
+        } else {
+            localStorage.setItem('theme', 'light');
+        }
+    });
+
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+    });
+  </script>
+</body>
+</html>

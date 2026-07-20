@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แบบทดสอบ: จังหวะดนตรีพื้นฐาน</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --text-color: #f8fafc;
+      --primary-color: #6366f1;
+      --primary-glow: rgba(99, 102, 241, 0.15);
+      --accent-color: #38bdf8;
+      --card-bg: #1e293b;
+      --border-color: #334155;
+      
+      --correct-color: #10b981;
+      --correct-bg: rgba(16, 185, 129, 0.1);
+      --wrong-color: #ef4444;
+      --wrong-bg: rgba(239, 68, 68, 0.1);
+
+      --font-title: 'Outfit', 'Sarabun', sans-serif;
+      --font-body: 'Sarabun', sans-serif;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    [data-theme="light"] {
+      --bg-color: #f8fafc;
+      --text-color: #0f172a;
+      --primary-color: #4f46e5;
+      --primary-glow: rgba(79, 70, 229, 0.1);
+      --accent-color: #0284c7;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --correct-bg: rgba(16, 185, 129, 0.08);
+      --wrong-bg: rgba(239, 68, 68, 0.08);
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* Quiz Card Container */
+    .quiz-container {
+      width: 100%;
+      max-width: 700px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 2.5rem;
+      box-shadow: var(--shadow);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Header styling */
+    .quiz-header {
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .quiz-title {
+      font-family: var(--font-title);
+      font-size: 2rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .quiz-subtitle {
+      font-size: 1.1rem;
+      opacity: 0.7;
+    }
+
+    /* Screen management */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Intro Screen */
+    .quiz-type-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .selector-card {
+      background: var(--primary-glow);
+      border: 2px solid var(--border-color);
+      padding: 2rem;
+      border-radius: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .selector-card:hover {
+      border-color: var(--primary-color);
+      transform: translateY(-4px);
+    }
+
+    .selector-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: var(--primary-color);
+    }
+
+    .selector-card p {
+      font-size: 0.95rem;
+      opacity: 0.8;
+    }
+
+    /* Question Screen */
+    .progress-bar-outer {
+      width: 100%;
+      height: 6px;
+      background-color: var(--border-color);
+      border-radius: 3px;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-bar-inner {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary-color);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .question-number {
+      font-family: var(--font-title);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent-color);
+      margin-bottom: 0.5rem;
+    }
+
+    .question-text {
+      font-size: 1.35rem;
+      line-height: 1.6;
+      margin-bottom: 1.8rem;
+      font-weight: 600;
+    }
+
+    /* Options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .option-btn {
+      background: transparent;
+      border: 1.5px solid var(--border-color);
+      color: var(--text-color);
+      padding: 1.1rem 1.5rem;
+      border-radius: 12px;
+      text-align: left;
+      font-size: 1.1rem;
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .option-btn:hover {
+      background: var(--primary-glow);
+      border-color: var(--primary-color);
+    }
+
+    .option-btn.selected {
+      background: var(--primary-glow);
+      border-color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    /* Feedback Box */
+    .feedback-box {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      border-radius: 12px;
+      display: none;
+      animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feedback-box.correct {
+      display: block;
+      background-color: var(--correct-bg);
+      border-left: 4px solid var(--correct-color);
+    }
+
+    .feedback-box.wrong {
+      display: block;
+      background-color: var(--wrong-bg);
+      border-left: 4px solid var(--wrong-color);
+    }
+
+    .feedback-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .feedback-box.correct .feedback-title { color: var(--correct-color); }
+    .feedback-box.wrong .feedback-title { color: var(--wrong-color); }
+
+    .feedback-explanation {
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    /* Navigation Action Buttons */
+    .action-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 1.5rem;
+    }
+
+    .primary-btn {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 0.9rem 1.8rem;
+      border-radius: 50px;
+      font-family: var(--font-title);
+      font-weight: 600;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Result Screen */
+    .result-score-circle {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 8px solid var(--primary-color);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 2rem auto;
+      font-family: var(--font-title);
+    }
+
+    .score-num {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .score-total {
+      font-size: 1.1rem;
+      opacity: 0.7;
+    }
+
+    .result-comment {
+      text-align: center;
+      font-size: 1.25rem;
+      margin-bottom: 2rem;
+      font-weight: 600;
+    }
+
+    /* Return to Lesson Link styling */
+    .return-lesson-banner {
+      background: var(--primary-glow);
+      border: 1px dashed var(--primary-color);
+      padding: 1.5rem;
+      border-radius: 16px;
+      margin-top: 2rem;
+      text-align: center;
+    }
+
+    /* Theme Toggle */
+    .theme-btn-container {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+    }
+
+    .theme-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-color);
+      font-size: 1.2rem;
+      cursor: pointer;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+    }
+
+    .theme-btn:hover { opacity: 1; }
+
+    @media (max-width: 600px) {
+      .quiz-container { padding: 1.5rem 1rem; }
+      .quiz-type-selector { grid-template-columns: 1fr; gap: 1rem; }
+      .quiz-title { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-container">
+    
+    <!-- ปุ่มเปลี่ยนธีม -->
+    <div class="theme-btn-container">
+      <button class="theme-btn" id="themeToggleBtn">☀️</button>
+    </div>
+
+    <!-- ส่วนหัวบทเรียน -->
+    <div class="quiz-header">
+      <div class="quiz-title" id="lessonTitle">จังหวะดนตรีพื้นฐาน</div>
+      <div class="quiz-subtitle">แบบทดสอบวัดผลการเรียนรู้แบบโต้ตอบ</div>
+    </div>
+
+    <!-- 1. หน้าหลัก (Intro Screen) -->
+    <div class="screen active" id="screenIntro">
+      <p style="text-align: center; font-size: 1.15rem; margin-bottom: 2rem;">
+        ยินดีต้อนรับสู่แบบทดสอบจังหวะและอัตราจังหวะดนตรีสากล โปรดเลือกประเภทแบบทดสอบที่คุณต้องการด้านล่างนี้เพื่อวัดผลลัพธ์:
+      </p>
+      
+      <div class="quiz-type-selector">
+        <div class="selector-card" onclick="startQuiz('pre')">
+          <h3>📝 แบบทดสอบก่อนเรียน</h3>
+          <p>(Pre-Test) วัดความรู้พื้นฐานเรื่องจังหวะก่อนเรียน</p>
+        </div>
+        <div class="selector-card" onclick="startQuiz('post')">
+          <h3>🏆 แบบทดสอบหลังเรียน</h3>
+          <p>(Post-Test) ประเมินความเข้าใจจังหวะหลังเรียนจบ</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. หน้าแสดงคำถาม (Question Screen) -->
+    <div class="screen" id="screenQuestion">
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="quizProgress"></div>
+      </div>
+      
+      <div class="question-number" id="questionNum">ข้อที่ 1 จาก 5</div>
+      <div class="question-text" id="questionText">กำลังโหลดคำถาม...</div>
+
+      <div class="options-list" id="optionsContainer">
+        <!-- ตัวเลือกจะแสดงที่นี่ -->
+      </div>
+
+      <!-- กล่องเฉลย -->
+      <div class="feedback-box" id="feedbackBox">
+        <div class="feedback-title" id="feedbackTitle">คำตอบถูกต้อง!</div>
+        <div class="feedback-explanation" id="feedbackExplanation">
+          คำอธิบายเหตุผล
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="primary-btn" id="actionBtn" onclick="handleAction()" disabled>ตรวจคำตอบ</button>
+      </div>
+    </div>
+
+    <!-- 3. หน้าสรุปผลลัพธ์ (Result Screen) -->
+    <div class="screen" id="screenResult">
+      <h2 style="text-align: center; font-family: var(--font-title);">สรุปคะแนนสอบของคุณ</h2>
+      <div class="result-score-circle">
+        <span class="score-num" id="scoreValue">0</span>
+        <span class="score-total" id="scoreTotal">จาก 5 คะแนน</span>
+      </div>
+      
+      <div class="result-comment" id="resultComment">
+        ผลลัพธ์
+      </div>
+
+      <!-- ลิงก์กลับไปยังบทเรียน -->
+      <div class="return-lesson-banner">
+        <h4>📖 กลับไปเรียนรู้หรือซ้อมเคาะจังหวะ</h4>
+        <p style="font-size: 0.95rem; margin-top: 0.5rem; opacity: 0.9;">
+          ต้องการทำความเข้าใจค่าตัวโน้ต ปรับความเร็ว BPM หรือเข้าไปเล่นเกม Tap เคาะจังหวะอีกครั้ง สามารถทำได้ในบทเรียนหลักครับ
+        </p>
+        <a href="interactive_lesson.html" style="display: inline-block; margin-top: 0.8rem; color: var(--accent-color); font-weight: 600; text-decoration: underline;">กลับไปหน้าหลักของบทเรียน ➔</a>
+      </div>
+
+      <div class="action-row" style="justify-content: center; margin-top: 2rem; gap: 1rem;">
+        <button class="primary-btn" onclick="resetQuiz()">ทำข้อสอบอีกครั้ง</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const quizData = {
+      title: "จังหวะดนตรีพื้นฐาน (Rhythm Basics)",
+      questions: [
+        {
+          question: "หน่วยวัด 'BPM' ย่อมาจากคำว่าอะไร และหมายถึงข้อใดในทางดนตรี?",
+          options: [
+            "Beats Per Measure - จำนวนจังหวะทั้งหมดในเพลงหนึ่งเพลง",
+            "Beats Per Minute - จำนวนจังหวะเคาะชีพจรดนตรีต่อ 1 นาทีเพื่อวัดความเร็ว",
+            "Barlines Per Melody - จำนวนห้องเพลงที่สอดคล้องกับทำนองเพลง",
+            "Base Pitch Modulator - การปรับแต่งความหนาของระดับเสียงเบส"
+          ],
+          correct: 1,
+          explanation: "BPM ย่อมาจาก Beats Per Minute แปลตรงตัวคือ 'จำนวนครั้งที่จังหวะเคาะต่อ 1 นาที' ใช้ระบุความช้าหรือเร็ว (Tempo) ของระดับชีพจรเพลงอย่างเป็นมาตรฐาน"
+        },
+        {
+          question: "โน้ตชนิดใดมีความยาวเทียบเท่ากับโน้ตตัวขาว (Half Note) สองตัวรวมกันพอดี?",
+          options: [
+            "โน้ตตัวเขบ็ต 1 ชั้น (Eighth Note)",
+            "โน้ตตัวกลม (Whole Note)",
+            "โน้ตตัวดำ (Quarter Note)",
+            "โน้ตตัวขาวจุด (Dotted Half Note)"
+          ],
+          correct: 1,
+          explanation: "ตามสัดส่วนคณิตศาสตร์ของตัวโน้ต: โน้ตตัวกลมมีค่า 4 จังหวะ และโน้ตตัวขาวมีค่า 2 จังหวะ ดังนั้น โน้ตตัวขาว 2 ตัวรวมกัน (2 + 2 = 4) จึงมีความยาวเสียงเท่ากับโน้ตตัวกลม 1 ตัวพอดี"
+        },
+        {
+          question: "ในสัญลักษณ์สัดส่วนอัตราจังหวะ 4/4 ตัวเลข '4' ตัวบน หมายถึงข้อใด?",
+          options: [
+            "โน้ตตัวดำมีค่าเท่ากับ 1 จังหวะเคาะ",
+            "เพลงนี้มีความยาวทั้งหมดไม่เกิน 4 นาที",
+            "มีจังหวะเคาะทั้งหมด 4 จังหวะในหนึ่งห้องเพลง",
+            "เสียงเคาะจะเน้นจังหวะที่ 4 ของห้องเสมอ"
+          ],
+          correct: 2,
+          explanation: "ในเลขสัดส่วนจังหวะ ตัวเลขด้านบนจะระบุ 'จำนวนจังหวะเคาะต่อ 1 ห้องเพลง' เสมอ ส่วนตัวเลขตัวล่างจะระบุประเภทโน้ตที่นับเป็น 1 จังหวะ (ซึ่งเลข 4 หมายถึงโน้ตตัวดำ)"
+        },
+        {
+          question: "เครื่องมือหรือเครื่องส่งสัญญาณชนิดใดที่มีไว้เพื่อช่วยเหลือให้นักดนตรีสามารถควบคุมจังหวะ (Tempo) ให้คงที่และเที่ยงตรงขณะฝึกซ้อม?",
+          options: [
+            "จูนเนอร์ (Tuner)",
+            "เมโทรนอม (Metronome)",
+            "ปิ๊กอัพ (Pickup)",
+            "คาโป้ (Capo)"
+          ],
+          correct: 1,
+          explanation: "เมโทรนอม (Metronome) คือเครื่องเคาะให้จังหวะที่จะเคาะสม่ำเสมอตลอดเวลาตามค่าความเร็ว BPM ที่ตั้งไว้ ช่วยรักษาระดับจังหวะของผู้นั่งเล่นดนตรีไม่ให้ยืดช้าลงหรือเร่งเร็วขึ้น"
+        },
+        {
+          question: "ข้อใดเรียงลำดับประเภทของตัวโน้ตตามค่าความยาวของจังหวะจาก 'มากที่สุด' ไปหา 'น้อยที่สุด' ได้ถูกต้อง?",
+          options: [
+            "ตัวดำ -> ตัวขาว -> ตัวกลม -> ตัวเขบ็ต 1 ชั้น",
+            "ตัวกลม -> ตัวขาว -> ตัวดำ -> ตัวเขบ็ต 1 ชั้น",
+            "ตัวเขบ็ต 1 ชั้น -> ตัวดำ -> ตัวขาว -> ตัวกลม",
+            "ตัวขาว -> ตัวกลม -> ตัวดำ -> ตัวเขบ็ต 1 ชั้น"
+          ],
+          correct: 1,
+          explanation: "การเรียงลำดับจากยาวสุดไปสั้นสุดคือ: โน้ตตัวกลม (4 จังหวะ) -> โน้ตตัวขาว (2 จังหวะ) -> โน้ตตัวดำ (1 จังหวะ) -> โน้ตตัวเขบ็ต 1 ชั้น (0.5 จังหวะ)"
+        }
+      ]
+    };
+
+    let quizType = 'pre';
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedOptionIndex = null;
+    let isChecked = false;
+
+    document.getElementById('lessonTitle').textContent = quizData.title;
+
+    function startQuiz(type) {
+      quizType = type;
+      currentQuestionIndex = 0;
+      score = 0;
+      isChecked = false;
+      selectedOptionIndex = null;
+      
+      document.querySelector('.quiz-subtitle').textContent = 
+        quizType === 'pre' ? 'แบบทดสอบก่อนเรียน (Pre-Test)' : 'แบบทดสอบหลังเรียน (Post-Test)';
+
+      switchScreen('screenQuestion');
+      renderQuestion();
+    }
+
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function renderQuestion() {
+      isChecked = false;
+      selectedOptionIndex = null;
+      document.getElementById('feedbackBox').className = 'feedback-box';
+      
+      const q = quizData.questions[currentQuestionIndex];
+      const progressPercent = ((currentQuestionIndex) / quizData.questions.length) * 100;
+      document.getElementById('quizProgress').style.width = `${progressPercent}%`;
+      
+      document.getElementById('questionNum').textContent = `ข้อที่ ${currentQuestionIndex + 1} จาก ${quizData.questions.length}`;
+      document.getElementById('questionText').textContent = q.question;
+      
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+      
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span>${opt}</span> <span class="badge"></span>`;
+        btn.onclick = () => selectOption(idx);
+        optionsContainer.appendChild(btn);
+      });
+      
+      const actionBtn = document.getElementById('actionBtn');
+      actionBtn.textContent = 'ตรวจคำตอบ';
+      actionBtn.disabled = true;
+    }
+
+    function selectOption(index) {
+      if (isChecked) return;
+      
+      selectedOptionIndex = index;
+      const buttons = document.querySelectorAll('.option-btn');
+      
+      buttons.forEach((btn, idx) => {
+        if (idx === index) {
+          btn.classList.add('selected');
+        } else {
+          btn.classList.remove('selected');
+        }
+      });
+      
+      document.getElementById('actionBtn').disabled = false;
+    }
+
+    function handleAction() {
+      const actionBtn = document.getElementById('actionBtn');
+      const q = quizData.questions[currentQuestionIndex];
+      const buttons = document.querySelectorAll('.option-btn');
+      
+      if (!isChecked) {
+        isChecked = true;
+        
+        if (selectedOptionIndex === q.correct) {
+          score++;
+          showFeedback(true, q.explanation);
+          buttons[selectedOptionIndex].style.borderColor = 'var(--correct-color)';
+          buttons[selectedOptionIndex].style.backgroundColor = 'var(--correct-bg)';
+          buttons[selectedOptionIndex].querySelector('.badge').textContent = '✅';
+        } else {
+          showFeedback(false, q.explanation);
+          buttons[selectedOptionIndex].style.borderColor = 'var(--wrong-color)';
+          buttons[selectedOptionIndex].style.backgroundColor = 'var(--wrong-bg)';
+          buttons[selectedOptionIndex].querySelector('.badge').textContent = '❌';
+          
+          buttons[q.correct].style.borderColor = 'var(--correct-color)';
+          buttons[q.correct].style.backgroundColor = 'var(--correct-bg)';
+          buttons[q.correct].querySelector('.badge').textContent = '✅';
+        }
+        
+        buttons.forEach(btn => btn.style.cursor = 'default');
+        
+        if (currentQuestionIndex === quizData.questions.length - 1) {
+          actionBtn.textContent = 'ดูผลลัพธ์การทดสอบ';
+        } else {
+          actionBtn.textContent = 'ข้อถัดไป';
+        }
+      } else {
+        if (currentQuestionIndex < quizData.questions.length - 1) {
+          currentQuestionIndex++;
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      }
+    }
+
+    function showFeedback(isCorrect, explanation) {
+      const box = document.getElementById('feedbackBox');
+      const title = document.getElementById('feedbackTitle');
+      const exp = document.getElementById('feedbackExplanation');
+      
+      box.className = 'feedback-box ' + (isCorrect ? 'correct' : 'wrong');
+      title.textContent = isCorrect ? 'ถูกต้อง! 🎉' : 'คำตอบยังไม่ถูกต้องน้า 🧐';
+      exp.innerHTML = explanation;
+    }
+
+    function showResults() {
+      document.getElementById('quizProgress').style.width = '100%';
+      
+      switchScreen('screenResult');
+      document.getElementById('scoreValue').textContent = score;
+      document.getElementById('scoreTotal').textContent = `จาก ${quizData.questions.length} คะแนน`;
+      
+      const ratio = score / quizData.questions.length;
+      let comment = '';
+      if (ratio === 1) {
+        comment = '🏆 ยอดเยี่ยมระดับโปร! คุณผ่านแบบทดสอบด้วยคะแนนเต็ม มีประสาทสัมผัสและทฤษฎีจังหวะที่ยอดเยี่ยมมากครับ';
+      } else if (ratio >= 0.7) {
+        comment = '👍 เก่งมาก! คุณมีความแม่นยำทางทฤษฎีจังหวะเป็นอย่างดี หมั่นฝึกซ้อมเคาะตาม Metronome สม่ำเสมอนะครับ';
+      } else if (ratio >= 0.5) {
+        comment = '😊 ผ่านเกณฑ์มาตรฐานพอดี! ยังมีบางแนวคิดที่ต้องทำความเข้าใจเพิ่ม ลองทบทวนสัดส่วนตัวโน้ตและทำข้อสอบใหม่อีกครั้ง';
+      } else {
+        comment = '📚 สู้ ๆ นะครับ! แนะนำให้กลับไปทบทวนค่าตัวโน้ตในบทเรียนหลัก และลองเล่นเกม Tap Game เพิ่มความคุ้นเคยจังหวะ';
+      }
+      document.getElementById('resultComment').textContent = comment;
+    }
+
+    function resetQuiz() {
+      switchScreen('screenIntro');
+      document.querySelector('.quiz-subtitle').textContent = 'แบบทดสอบวัดผลการเรียนรู้แบบโต้ตอบ';
+    }
+
+    // จัดการธีมเบื้องต้น
+    const themeBtn = document.getElementById('themeToggleBtn');
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      if (isLight) {
+        document.documentElement.removeAttribute('data-theme');
+        themeBtn.textContent = '☀️';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        themeBtn.textContent = '🌙';
+      }
+    });
+  </script>
+</body>
+</html>

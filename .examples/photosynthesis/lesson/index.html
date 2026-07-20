@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สารบัญบทเรียน: กระบวนการสังเคราะห์ด้วยแสง</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #0b1315;
+      --text-color: #f1f5f9;
+      --primary-color: #10b981;
+      --primary-glow: rgba(16, 185, 129, 0.15);
+      --accent-color: #06b6d4;
+      --card-bg: #111e21;
+      --sidebar-bg: #090f11;
+      --border-color: #203538;
+      --font-title: 'Outfit', 'Sarabun', sans-serif;
+      --font-body: 'Sarabun', sans-serif;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+    }
+
+    [data-theme="light"] {
+      --bg-color: #f0fdf4;
+      --text-color: #0f2d24;
+      --primary-color: #047857;
+      --primary-glow: rgba(4, 120, 87, 0.08);
+      --accent-color: #0369a1;
+      --card-bg: #ffffff;
+      --sidebar-bg: #e6f4ea;
+      --border-color: #d1fae5;
+      --shadow: 0 10px 30px -10px rgba(4, 120, 87, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .app-layout {
+      display: flex;
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: 280px;
+      background-color: var(--sidebar-bg);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 50;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      font-family: var(--font-title);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      margin-bottom: 2rem;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .nav-item a {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      color: var(--text-color);
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      opacity: 0.8;
+    }
+
+    .nav-item a:hover, .nav-item.active a {
+      background-color: var(--primary-glow);
+      color: var(--primary-color);
+      opacity: 1;
+      font-weight: 600;
+    }
+
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      padding: 3rem 4rem;
+      max-width: 1100px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 2rem;
+    }
+
+    .theme-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      padding: 0.6rem 1.2rem;
+      border-radius: 50px;
+      cursor: pointer;
+      font-family: var(--font-title);
+      font-weight: 600;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, var(--primary-glow), transparent);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 3rem;
+      margin-bottom: 3rem;
+    }
+
+    .hero-banner h1 {
+      font-family: var(--font-title);
+      font-size: 2.8rem;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-banner p {
+      font-size: 1.2rem;
+      line-height: 1.7;
+      opacity: 0.85;
+    }
+
+    .section-title {
+      font-family: var(--font-title);
+      font-size: 1.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .topic-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 1.8rem;
+      text-decoration: none;
+      color: var(--text-color);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .topic-card:hover {
+      border-color: var(--primary-color);
+      transform: translateY(-5px);
+    }
+
+    .topic-badge {
+      font-family: var(--font-title);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-color);
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    .topic-card h3 {
+      font-size: 1.4rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .topic-card p {
+      font-size: 1rem;
+      opacity: 0.75;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-title);
+      font-weight: 600;
+      color: var(--primary-color);
+    }
+
+    .menu-toggle {
+      display: none;
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 100;
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; padding: 2rem 1.5rem; }
+      .hero-banner h1 { font-size: 2rem; }
+      .menu-toggle { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">🌿 การสังเคราะห์ด้วยแสง</div>
+      <ul class="nav-list">
+        <li class="nav-item active"><a href="index.html">🏠 หน้าแรกสารบัญ</a></li>
+        <li class="nav-item"><a href="topic1.html">1. สมการและความสำคัญ</a></li>
+        <li class="nav-item"><a href="topic2.html">2. ปฏิกิริยาแสง (Light Reaction)</a></li>
+        <li class="nav-item"><a href="topic3.html">3. วัฏจักรคัลวิน (Calvin Cycle)</a></li>
+        <li class="nav-item" style="margin-top: 1.5rem;"><a href="../quiz.html" style="background: var(--primary-glow); color: var(--primary-color);">📝 แบบทดสอบ Interactive</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      
+      <div class="top-bar">
+        <button class="theme-btn" id="themeToggle">☀️ เปลี่ยนธีม</button>
+      </div>
+
+      <section class="hero-banner">
+        <h1>กระบวนการสังเคราะห์ด้วยแสง</h1>
+        <p>Photosynthesis: กลไกการเปลี่ยนพลังงานแสงอาทิตย์ให้เป็นพลังงานเคมีในรูปของอาหารที่หล่อเลี้ยงสิ่งมีชีวิตทั้งหมดบนโลก</p>
+      </section>
+
+      <section>
+        <h2 class="section-title">📌 สารบัญหัวข้อการเรียนรู้</h2>
+        <div class="topics-grid">
+          
+          <a href="topic1.html" class="topic-card">
+            <div>
+              <div class="topic-badge">บทที่ 1</div>
+              <h3>สมการและความสำคัญของการสังเคราะห์ด้วยแสง</h3>
+              <p>เรียนรู้เกี่ยวกับสารตั้งต้น (คาร์บอนไดออกไซด์และน้ำ) ผลผลิต (กลูโคสและออกซิเจน) และสมการเคมีรวม</p>
+            </div>
+            <div class="card-footer">
+              <span>เข้าสู่บทเรียน</span>
+              <span>➡️</span>
+            </div>
+          </a>
+
+          <a href="topic2.html" class="topic-card">
+            <div>
+              <div class="topic-badge">บทที่ 2</div>
+              <h3>ปฏิกิริยาแสง (Light Reaction)</h3>
+              <p>เจาะลึกกระบวนการที่เกิดบนเยื่อหุ้มไทลาคอยด์ การสลายน้ำด้วยแสง (Photolysis) และการสร้าง ATP กับ NADPH</p>
+            </div>
+            <div class="card-footer">
+              <span>เข้าสู่บทเรียน</span>
+              <span>➡️</span>
+            </div>
+          </a>
+
+          <a href="topic3.html" class="topic-card">
+            <div>
+              <div class="topic-badge">บทที่ 3</div>
+              <h3>วัฏจักรคัลวิน (Calvin Cycle)</h3>
+              <p>ศึกษาการตรึงคาร์บอนไดออกไซด์ในสโตรมาด้วยเอนไซม์ Rubisco และขั้นตอนการสังเคราะห์น้ำตาล</p>
+            </div>
+            <div class="card-footer">
+              <span>เข้าสู่บทเรียน</span>
+              <span>➡️</span>
+            </div>
+          </a>
+
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <button class="menu-toggle" id="menuToggle">☰</button>
+
+  <script>
+    const themeBtn = document.getElementById('themeToggle');
+    themeBtn.addEventListener('click', () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      if (isLight) {
+        document.documentElement.removeAttribute('data-theme');
+        themeBtn.textContent = '☀️ เปลี่ยนธีม';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        themeBtn.textContent = '🌙 เปลี่ยนธีม';
+      }
+    });
+
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+    });
+  </script>
+</body>
+</html>

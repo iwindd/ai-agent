@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>บทเรียนการเล่นกีต้าร์เบื้องต้น (Guitar Basics Interactive Lesson)</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #0d0d0f;
+      --panel-bg: #16161b;
+      --panel-border: #2a2a35;
+      --gold-primary: #d4af37;
+      --gold-glow: rgba(212, 175, 55, 0.2);
+      --gold-hover: #f3cf65;
+      --wood-dark: #3d2314;
+      --wood-light: #5c3a21;
+      --text-white: #f5f5f7;
+      --text-gray: #a1a1aa;
+      --accent-cyan: #38bdf8;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      
+      --font-title: 'Outfit', 'Sarabun', sans-serif;
+      --font-body: 'Sarabun', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-dark);
+      color: var(--text-white);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+      position: relative;
+    }
+
+    .lesson-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--wood-dark), var(--panel-bg));
+      border: 1px solid var(--gold-primary);
+      color: var(--gold-primary);
+      padding: 0.4rem 1.2rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 1rem;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.15);
+    }
+
+    h1 {
+      font-family: var(--font-title);
+      font-size: 2.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 40%, var(--gold-primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--text-gray);
+      font-size: 1.15rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Tab controls */
+    .tabs-container {
+      display: flex;
+      justify-content: center;
+      gap: 0.8rem;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      color: var(--text-gray);
+      padding: 0.8rem 1.6rem;
+      border-radius: 12px;
+      font-family: var(--font-title);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--gold-primary);
+      color: var(--text-white);
+      transform: translateY(-2px);
+    }
+
+    .tab-btn.active {
+      background-color: var(--gold-primary);
+      border-color: var(--gold-primary);
+      color: var(--bg-dark);
+      box-shadow: 0 4px 20px var(--gold-glow);
+    }
+
+    /* Lesson Panels */
+    .panel {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 24px;
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      font-family: var(--font-title);
+      font-size: 1.8rem;
+      color: var(--gold-primary);
+      margin-bottom: 1.5rem;
+      border-left: 4px solid var(--gold-primary);
+      padding-left: 0.8rem;
+    }
+
+    p {
+      color: var(--text-gray);
+      margin-bottom: 1.2rem;
+      font-size: 1.05rem;
+    }
+
+    .bold-white {
+      color: var(--text-white);
+      font-weight: 600;
+    }
+
+    /* Tuning Simulator Styles */
+    .tuner-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .tuner-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tuning-interface {
+      background: linear-gradient(145deg, #1e1e24, #121215);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .tuner-screen {
+      background-color: #050507;
+      border: 2px solid #222;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tuner-target {
+      font-size: 1.1rem;
+      color: var(--text-gray);
+      margin-bottom: 0.5rem;
+    }
+
+    .tuner-note-display {
+      font-family: var(--font-title);
+      font-size: 4rem;
+      font-weight: 800;
+      color: var(--text-white);
+      line-height: 1;
+      margin-bottom: 0.8rem;
+      text-shadow: 0 0 10px rgba(255,255,255,0.1);
+    }
+
+    .tuner-note-display.tuned {
+      color: var(--accent-green);
+      text-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+    }
+
+    .meter-container {
+      width: 100%;
+      height: 20px;
+      background-color: #1a1a24;
+      border-radius: 10px;
+      position: relative;
+      margin-bottom: 0.5rem;
+    }
+
+    .meter-center {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 4px;
+      height: 100%;
+      background-color: var(--accent-green);
+      transform: translateX(-50%);
+      z-index: 2;
+    }
+
+    .meter-pointer {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      background-color: var(--gold-primary);
+      border-radius: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: left 0.15s ease-out;
+      box-shadow: 0 0 8px var(--gold-primary);
+    }
+
+    .meter-pointer.tuned {
+      background-color: var(--accent-green);
+      box-shadow: 0 0 12px var(--accent-green);
+    }
+
+    .tuning-status-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .pegs-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .peg-button {
+      background-color: #1f1f28;
+      border: 1px solid var(--panel-border);
+      color: var(--text-white);
+      padding: 0.8rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--font-title);
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .peg-button:hover {
+      border-color: var(--gold-primary);
+      background-color: #272733;
+    }
+
+    .peg-button.active {
+      background-color: var(--gold-primary);
+      color: var(--bg-dark);
+      border-color: var(--gold-primary);
+      box-shadow: 0 4px 12px var(--gold-glow);
+    }
+
+    .peg-sub {
+      font-size: 0.75rem;
+      opacity: 0.7;
+      display: block;
+    }
+
+    .tuner-slider-container {
+      margin-top: 1.5rem;
+      display: none; /* Show only when active peg is selected */
+    }
+
+    .tuner-slider-container.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tuner-slider {
+      width: 100%;
+      -webkit-appearance: none;
+      height: 8px;
+      border-radius: 5px;
+      background: #1a1a24;
+      outline: none;
+      margin: 1rem 0;
+    }
+
+    .tuner-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--gold-primary);
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    /* Fretboard Interface */
+    .fretboard-container {
+      overflow-x: auto;
+      background-color: #0b0b0d;
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 1.5rem 1rem;
+      margin-bottom: 2rem;
+      position: relative;
+    }
+
+    .fretboard {
+      width: 100%;
+      min-width: 800px;
+      height: 200px;
+      background: linear-gradient(to right, var(--wood-dark), var(--wood-light));
+      position: relative;
+      border-radius: 6px;
+      border-left: 15px solid #222; /* Nut */
+      border-right: 4px solid #444;
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.8);
+      display: flex;
+    }
+
+    .fret-wire {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(to right, #999, #555);
+      border-right: 1px solid #111;
+      z-index: 2;
+    }
+
+    /* Fret markers (dots) */
+    .fret-marker {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background-color: #ddd;
+      border-radius: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0.65;
+      z-index: 1;
+    }
+
+    /* Guitar Strings on Fretboard */
+    .string-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to bottom, #ccc, #777);
+      z-index: 3;
+      pointer-events: none;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+      transition: transform 0.05s ease;
+    }
+
+    /* Hover interactive zones for frets */
+    .fret-zone {
+      position: absolute;
+      height: 100%;
+      cursor: pointer;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    .fret-zone:hover {
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    /* Interactive pluck-able nodes */
+    .string-note-node {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: transparent;
+      transition: all 0.2s ease;
+      position: relative;
+      z-index: 5;
+    }
+
+    .string-note-node:hover {
+      background-color: rgba(255,255,255,0.2);
+      color: #fff;
+      box-shadow: 0 0 8px #fff;
+    }
+
+    /* Active chord finger positions */
+    .string-note-node.finger-active {
+      background-color: var(--gold-primary);
+      color: var(--bg-dark);
+      box-shadow: 0 0 12px var(--gold-primary);
+      transform: scale(1.2);
+    }
+
+    .string-note-node.finger-active::after {
+      content: attr(data-finger);
+      font-family: var(--font-title);
+      font-weight: 800;
+      color: var(--bg-dark);
+    }
+
+    /* String Vibration Effect */
+    @keyframes vibrate {
+      0% { transform: translateY(0); }
+      20% { transform: translateY(-2px); }
+      40% { transform: translateY(2px); }
+      60% { transform: translateY(-1px); }
+      80% { transform: translateY(1px); }
+      100% { transform: translateY(0); }
+    }
+
+    .vibrating {
+      animation: vibrate 0.2s linear;
+    }
+
+    /* Chord Selection Layout */
+    .chord-explorer {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 900px) {
+      .chord-explorer {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chord-sidebar {
+      background-color: #1e1e24;
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .chord-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+    }
+
+    .chord-select-btn {
+      background-color: #121215;
+      border: 1.5px solid var(--panel-border);
+      color: var(--text-white);
+      padding: 1rem 0.5rem;
+      border-radius: 10px;
+      font-family: var(--font-title);
+      font-weight: 600;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .chord-select-btn:hover {
+      border-color: var(--gold-primary);
+      transform: translateY(-2px);
+    }
+
+    .chord-select-btn.active {
+      background-color: var(--gold-primary);
+      border-color: var(--gold-primary);
+      color: var(--bg-dark);
+      box-shadow: 0 4px 15px var(--gold-glow);
+    }
+
+    .strum-area {
+      background: linear-gradient(135deg, #2c1a11, #16161b);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .strum-pad {
+      width: 100%;
+      height: 80px;
+      background: #0f0f12;
+      border: 2px dashed var(--panel-border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .strum-pad:hover {
+      border-color: var(--gold-primary);
+      background: #15151a;
+    }
+
+    .strum-pad::before {
+      content: '↔️ ลากเมาส์ผ่านช่องนี้เพื่อดีด (Virtual Strum)';
+      color: var(--text-gray);
+      font-size: 0.95rem;
+      font-weight: 600;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .strum-string-indicator {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background-color: rgba(212,175,55,0.4);
+      pointer-events: none;
+      display: none;
+    }
+
+    /* Strumming & Rhythm Tab Styles */
+    .strum-pattern-card {
+      background-color: #1e1e24;
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .pattern-visual {
+      display: flex;
+      justify-content: space-around;
+      margin: 1.5rem 0;
+      background-color: #0b0b0d;
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 1px solid var(--panel-border);
+    }
+
+    .beat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .beat-num {
+      font-family: var(--font-title);
+      font-weight: bold;
+      color: var(--gold-primary);
+      font-size: 1.2rem;
+    }
+
+    .arrow-indicator {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--text-white);
+      transition: transform 0.2s;
+    }
+
+    .arrow-indicator.active {
+      color: var(--gold-primary);
+      transform: scale(1.3);
+      text-shadow: 0 0 10px var(--gold-glow);
+    }
+
+    .beat-label {
+      font-size: 0.85rem;
+      color: var(--text-gray);
+    }
+
+    .play-pattern-btn {
+      background-color: var(--gold-primary);
+      color: var(--bg-dark);
+      border: none;
+      padding: 0.8rem 2rem;
+      border-radius: 30px;
+      font-family: var(--font-title);
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+      margin: 0 auto;
+    }
+
+    .play-pattern-btn:hover {
+      background-color: var(--gold-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px var(--gold-glow);
+    }
+
+    /* Anatomy Cards styling */
+    .anatomy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .anatomy-card {
+      background-color: #1e1e24;
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .anatomy-card:hover {
+      border-color: var(--gold-primary);
+      transform: translateY(-4px);
+    }
+
+    .anatomy-card h3 {
+      font-family: var(--font-title);
+      color: var(--gold-primary);
+      font-size: 1.25rem;
+      margin-bottom: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .anatomy-card-num {
+      background: var(--gold-glow);
+      color: var(--gold-primary);
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    /* Sound confirmation banner */
+    .sound-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0,0,0,0.85);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .sound-modal {
+      background-color: var(--panel-bg);
+      border: 2px solid var(--gold-primary);
+      padding: 2.5rem;
+      border-radius: 24px;
+      max-width: 500px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+      margin: 1rem;
+    }
+
+    .sound-modal h3 {
+      font-family: var(--font-title);
+      font-size: 1.8rem;
+      color: var(--gold-primary);
+      margin-bottom: 1rem;
+    }
+
+    .sound-modal p {
+      margin-bottom: 2rem;
+    }
+
+    .sound-modal button {
+      background-color: var(--gold-primary);
+      color: var(--bg-dark);
+      border: none;
+      padding: 1rem 2.5rem;
+      border-radius: 50px;
+      font-family: var(--font-title);
+      font-weight: 800;
+      font-size: 1.15rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 15px var(--gold-glow);
+    }
+
+    .sound-modal button:hover {
+      background-color: var(--gold-hover);
+      transform: scale(1.05);
+    }
+
+    /* Footer Nav */
+    .footer-nav {
+      margin-top: 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--panel-border);
+      padding-top: 2rem;
+    }
+
+    .quiz-link-btn {
+      background: linear-gradient(135deg, var(--gold-primary), #b89025);
+      color: var(--bg-dark);
+      border: none;
+      padding: 0.9rem 1.8rem;
+      border-radius: 50px;
+      font-family: var(--font-title);
+      font-weight: bold;
+      font-size: 1.1rem;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 15px var(--gold-glow);
+      transition: all 0.2s ease;
+    }
+
+    .quiz-link-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px var(--gold-glow);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- โมดอลยืนยันการใช้เสียงเพื่อเปิดสิทธิ์ Web Audio API -->
+  <div class="sound-overlay" id="soundOverlay">
+    <div class="sound-modal">
+      <h3>🎸 เริ่มต้นการเรียนรู้กีต้าร์</h3>
+      <p>บทเรียนนี้มีการจำลองเสียงกีต้าร์จริงผ่านเบราว์เซอร์ เพื่อให้ระบบเสียง Web Audio API ทำงานได้อย่างสมบูรณ์ กรุณากดปุ่มด้านล่างเพื่อเปิดใช้งานเสียง</p>
+      <button onclick="enableAudio()">เริ่มต้นเปิดเสียงและเข้าสู่บทเรียน</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="lesson-badge">กีต้าร์พื้นฐาน • Lesson 1</div>
+      <h1>การเล่นกีต้าร์เบื้องต้น</h1>
+      <p class="subtitle">เรียนรู้ส่วนประกอบ การตั้งสาย การดีด และหัดจับคอร์ดพื้นฐานด้วยสื่อจำลองเสมือนจริง</p>
+    </header>
+
+    <!-- แท็บควบคุมเนื้อหา -->
+    <div class="tabs-container">
+      <button class="tab-btn active" onclick="switchTab('anatomy')">🔍 ส่วนประกอบกีต้าร์</button>
+      <button class="tab-btn" onclick="switchTab('tuning')">🔧 การตั้งสาย (Tuner)</button>
+      <button class="tab-btn" onclick="switchTab('chords')">🎸 คอร์ดพื้นฐาน (Chords)</button>
+      <button class="tab-btn" onclick="switchTab('strumming')">🥁 จังหวะดีดเบื้องต้น</button>
+    </div>
+
+    <!-- แท็บที่ 1: ส่วนประกอบของกีต้าร์ -->
+    <div class="panel active" id="tab-anatomy">
+      <h2>ส่วนประกอบของกีต้าร์ (Guitar Anatomy)</h2>
+      <p>ก่อนที่เราจะเริ่มดีดหรือจับคอร์ด มาทำความรู้จักกับส่วนประกอบสำคัญของกีต้าร์กันก่อน การรู้ชื่อเหล่านี้จะช่วยให้เราเข้าใจการอธิบายตำแหน่งการวางนิ้วและวิธีการตั้งสายได้ง่ายขึ้นครับ</p>
+      
+      <div class="anatomy-grid">
+        <div class="anatomy-card">
+          <h3><span>หัวกีต้าร์ (Headstock)</span> <span class="anatomy-card-num">1</span></h3>
+          <p>ส่วนบนสุดของกีต้าร์ เป็นที่ติดตั้งของลูกบิดสำหรับยึดและปรับสาย</p>
+        </div>
+        <div class="anatomy-card">
+          <h3><span>ลูกบิด (Tuning Pegs)</span> <span class="anatomy-card-num">2</span></h3>
+          <p>แกนหมุนโลหะ ใช้สำหรับปรับความตึงหรือหย่อนของสายเพื่อจูนเสียงสายเปล่าแต่ละสาย</p>
+        </div>
+        <div class="anatomy-card">
+          <h3><span>หย่องบน (Nut)</span> <span class="anatomy-card-num">3</span></h3>
+          <p>แท่งพลาสติกแข็งหรือกระดูก ทำหน้าที่รองรับสายและกำหนดระยะความห่างของสายบริเวณหัวกีต้าร์</p>
+        </div>
+        <div class="anatomy-card">
+          <h3><span>คอกีต้าร์ (Neck)</span> <span class="anatomy-card-num">4</span></h3>
+          <p>ส่วนไม้ยาวๆ ที่เป็นแกนรองรับสายและแผ่นฟิงเกอร์บอร์ด เป็นตำแหน่งที่นิ้วมือซ้ายใช้ประคองและกดสาย</p>
+        </div>
+        <div class="anatomy-card">
+          <h3><span>เฟรต (Frets)</span> <span class="anatomy-card-num">5</span></h3>
+          <p>แท่งเหล็กขนาดเล็กขวางคอกีต้าร์ การกดสายลงในช่องเฟรตต่างๆ จะทำให้ความยาวสายเปลี่ยนไปและทำให้เกิดระดับเสียงที่ต่างกัน</p>
+        </div>
+        <div class="anatomy-card">
+          <h3><span>ตัวกีต้าร์ (Body)</span> <span class="anatomy-card-num">6</span></h3>
+          <p>ตัวเครื่องกีต้าร์หลัก กีต้าร์โปร่งจะมีโพรงเสียง (Sound Hole) ทำหน้าที่ขยายเสียงให้ดังกังวานจากการสั่นของสาย</p>
+        </div>
+        <div class="anatomy-card">
+          <h3><span>สะพานสาย (Bridge)</span> <span class="anatomy-card-num">7</span></h3>
+          <p>ส่วนที่ยึดสายกีต้าร์เข้ากับตัวกีต้าร์ ทำหน้าที่รับการสั่นสะเทือนของสายและส่งต่อไปยังกล่องเสียง</p>
+        </div>
+        <div class="anatomy-card">
+          <h3><span>สายกีต้าร์ (Strings)</span> <span class="anatomy-card-num">8</span></h3>
+          <p>มีทั้งหมด 6 สาย <span class="bold-white">สายนับ 1 คือสายล่างสุด (เส้นเล็กที่สุด เสียงแหลมสุด)</span> ไล่ขึ้นไปถึงสาย 6 (เส้นใหญ่สุด เสียงทุ้มต่ำสุด)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- แท็บที่ 2: เครื่องตั้งสายจำลอง -->
+    <div class="panel" id="tab-tuning">
+      <h2>การตั้งสายกีต้าร์มาตรฐาน (Standard Tuning)</h2>
+      <p>ระดับเสียงกีต้าร์มาตรฐานจากสายที่ 6 (บนสุด) ไปหา 1 (ล่างสุด) คือ <span class="bold-white" style="color: var(--gold-primary);">E - A - D - G - B - E</span> การจูนสายให้ตรงก่อนเล่นทุกครั้งเป็นสิ่งสำคัญมากเพื่อให้คอร์ดที่เราดีดออกมามีเสียงประสานที่ถูกต้อง</p>
+      
+      <div class="tuner-grid">
+        <div class="tuning-info">
+          <p style="margin-bottom: 1.5rem;">ทดลองใช้ <span class="bold-white">เครื่องตั้งสายจำลอง (Tuning Simulator)</span>:</p>
+          <ol style="margin-left: 1.5rem; color: var(--text-gray); display: flex; flex-direction: column; gap: 0.8rem;">
+            <li>คลิกเลือก <span class="bold-white">สายกีต้าร์ (เช่น E6, A5)</span> ที่ต้องการตั้งเสียง</li>
+            <li>กดปุ่มหรือฟังเสียงเปรียบเทียบ</li>
+            <li>หากเสียงเบี่ยงเบน ให้ลองลาก <span class="bold-white">แถบสไลเดอร์ปรับความตึง</span> ไปทางซ้าย (เสียงต่ำ/Flat) หรือขวา (เสียงสูง/Sharp)</li>
+            <li>เป้าหมายคือปรับให้เข็มอยู่ตรงกึ่งกลางจนแถบหน้าจอกลายเป็น <span class="bold-white" style="color: var(--accent-green);">สีเขียว (Tuned)</span></li>
+          </ol>
+        </div>
+
+        <div class="tuning-interface">
+          <div class="tuner-screen" id="tunerScreen">
+            <div class="tuner-target" id="tunerTargetLabel">กรุณาเลือกสายเพื่อเริ่มต้น</div>
+            <div class="tuner-note-display" id="tunerNoteDisplay">-</div>
+            <div class="meter-container">
+              <div class="meter-center"></div>
+              <div class="meter-pointer" id="tunerPointer" style="left: 50%;"></div>
+            </div>
+            <div class="tuning-status-text" id="tunerStatusText" style="color: var(--text-gray);">คลิกปุ่มด้านล่างเพื่อฟังเสียงอ้างอิง</div>
+          </div>
+
+          <div class="pegs-container">
+            <button class="peg-button" onclick="selectTuningString(6)" id="peg-6">E6<span class="peg-sub">สาย 6 (ต่ำ)</span></button>
+            <button class="peg-button" onclick="selectTuningString(5)" id="peg-5">A5<span class="peg-sub">สาย 5</span></button>
+            <button class="peg-button" onclick="selectTuningString(4)" id="peg-4">D4<span class="peg-sub">สาย 4</span></button>
+            <button class="peg-button" onclick="selectTuningString(3)" id="peg-3">G3<span class="peg-sub">สาย 3</span></button>
+            <button class="peg-button" onclick="selectTuningString(2)" id="peg-2">B2<span class="peg-sub">สาย 2</span></button>
+            <button class="peg-button" onclick="selectTuningString(1)" id="peg-1">E1<span class="peg-sub">สาย 1 (สูง)</span></button>
+          </div>
+
+          <div class="tuner-slider-container" id="tunerSliderContainer">
+            <p style="font-size: 0.9rem; margin-top: 1rem;">บิดลูกบิดจำลอง (จูนระดับเสียง):</p>
+            <input type="range" min="-100" max="100" value="0" class="tuner-slider" id="tunerSlider" oninput="adjustTuning(this.value)">
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-gray);">
+              <span>หย่อน (Flat)</span>
+              <span>ตึงพอดี (In Tune)</span>
+              <span>ตึงเกิน (Sharp)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- แท็บที่ 3: คอร์ดพื้นฐานจำลอง -->
+    <div class="panel" id="tab-chords">
+      <h2>คอร์ดพื้นฐาน 5 คอร์ดหลัก (The Big 5 Open Chords)</h2>
+      <p>คอร์ดคือการผสมผสานของตัวโน้ตหลายๆ ตัวที่ดีดออกเสียงพร้อมกัน นี่คือคอร์ดเปิดยอดนิยมสำหรับผู้เริ่มต้นที่ฝึกง่ายและจับได้ง่ายที่สุด</p>
+
+      <div class="fretboard-container">
+        <h4 style="margin-bottom: 0.8rem; font-family: var(--font-title); color: var(--gold-primary);">คอกีต้าร์จำลองเสมือนจริง (Interactive Guitar Fretboard)</h4>
+        <p style="font-size: 0.85rem; margin-bottom: 1.2rem;">* คลิกสายและเฟรตใดก็ได้เพื่อส่งเสียงโน้ต หรือเลือกคอร์ดด้านซ้ายเพื่อดูการวางนิ้ว (เลขในปุ่มสีทองคือตัวเลขนิ้ว: 1=ชี้, 2=กลาง, 3=นาง)</p>
+        
+        <div class="fretboard" id="guitarFretboard">
+          <!-- Strings and frets will be rendered by Javascript -->
+        </div>
+      </div>
+
+      <div class="chord-explorer">
+        <div class="chord-sidebar">
+          <h3 style="font-family: var(--font-title); font-size: 1.2rem; color: var(--gold-primary);">เลือกคอร์ดเพื่อหัดจับ:</h3>
+          <div class="chord-grid">
+            <button class="chord-select-btn" onclick="selectChord('C')" id="chord-C">C</button>
+            <button class="chord-select-btn" onclick="selectChord('Am')" id="chord-Am">Am</button>
+            <button class="chord-select-btn" onclick="selectChord('G')" id="chord-G">G</button>
+            <button class="chord-select-btn" onclick="selectChord('Em')" id="chord-Em">Em</button>
+            <button class="chord-select-btn" onclick="selectChord('D')" id="chord-D">D</button>
+          </div>
+          <button class="play-pattern-btn" style="width: 100%; border-radius: 10px; margin-top: 0.5rem;" onclick="strumCurrentChord()">
+            🔊 ดีดคอร์ดพร้อมกัน (Strum)
+          </button>
+        </div>
+
+        <div class="strum-area">
+          <h3 style="font-family: var(--font-title); font-size: 1.2rem; color: var(--gold-primary);">ทดลองดีดสายกีต้าร์จำลอง</h3>
+          <p style="font-size: 0.9rem;">ลากนิ้ว/เมาส์ผ่านกล่องด้านล่างในแนวตั้ง (บนลงล่าง หรือ ล่างขึ้นบน) เพื่อสัมผัสการดีดที่สอดคล้องกับคอร์ดที่เลือก!</p>
+          <div class="strum-pad" id="strumPad" onmousemove="handleStrumPad(event)" onmouseleave="resetStrumPad()">
+            <!-- Strum interaction line -->
+            <div class="strum-string-indicator" id="strumIndicator"></div>
+          </div>
+          
+          <div id="chord-details" style="font-size: 0.95rem; text-align: left; width: 100%; background-color: #121215; padding: 1rem; border-radius: 10px; border: 1px solid var(--panel-border);">
+            <div class="bold-white" style="color: var(--gold-primary); margin-bottom: 0.5rem;" id="chordNameLabel">คอร์ด C Major (คอร์ด C)</div>
+            <div id="chordDescLabel">กดสาย 5 (เฟรต 3) ด้วยนิ้วนาง, สาย 4 (เฟรต 2) ด้วยนิ้วกลาง, สาย 2 (เฟรต 1) ด้วยนิ้วชี้ และระวังไม่ดีดสาย 6 (มีสัญลักษณ์ X)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- แท็บที่ 4: จังหวะการดีดเบื้องต้น -->
+    <div class="panel" id="tab-strumming">
+      <h2>จังหวะการดีดเบื้องต้น (Basic Strumming Pattern)</h2>
+      <p>เมื่อฝึกซ้ายมือในการจับคอร์ดเรียบร้อยแล้ว มือขวาคือหัวใจในการสร้างจังหวะ (Rhythm) แพทเทิร์นจังหวะยอดนิยมที่เล่นได้กับแทบทุกเพลงคือ <span class="bold-white" style="color: var(--gold-primary);">ลง - ลง - ขึ้น - ขึ้น - ลง (D - D - U - U - D)</span> ในหนึ่งห้อง (จังหวะ 4/4)</p>
+      
+      <div class="strum-pattern-card">
+        <h3 style="font-family: var(--font-title); font-size: 1.2rem; color: var(--gold-primary); margin-bottom: 0.5rem;">ภาพรวมจังหวะ: ลง - ลง - ขึ้น - ขึ้น - ลง</h3>
+        <p style="font-size: 0.95rem;">ลองกดเล่นตัวอย่างจังหวะจำลองด้านล่างเพื่อฟังเสียงดีดและฝึกตามจังหวะเคาะ</p>
+        
+        <div class="pattern-visual">
+          <div class="beat-box" id="beat-1">
+            <span class="beat-num">1</span>
+            <span class="arrow-indicator" id="arrow-1">⬇️</span>
+            <span class="beat-label">ลง (D)</span>
+          </div>
+          <div class="beat-box" id="beat-2">
+            <span class="beat-num">2</span>
+            <span class="arrow-indicator" id="arrow-2">⬇️</span>
+            <span class="beat-label">ลง (D)</span>
+          </div>
+          <div class="beat-box" id="beat-2e">
+            <span class="beat-num">&</span>
+            <span class="arrow-indicator" id="arrow-3">⬆️</span>
+            <span class="beat-label">ขึ้น (U)</span>
+          </div>
+          <div class="beat-box" id="beat-3e">
+            <span class="beat-num">&</span>
+            <span class="arrow-indicator" id="arrow-4">⬆️</span>
+            <span class="beat-label">ขึ้น (U)</span>
+          </div>
+          <div class="beat-box" id="beat-4">
+            <span class="beat-num">4</span>
+            <span class="arrow-indicator" id="arrow-5">⬇️</span>
+            <span class="beat-label">ลง (D)</span>
+          </div>
+        </div>
+
+        <button class="play-pattern-btn" onclick="playStrumPattern()" id="playPatternBtn">
+          ▶️ เล่นเสียงแพทเทิร์นตัวอย่าง (Strum Loop)
+        </button>
+      </div>
+
+      <div style="background-color: #1e1e24; border: 1px solid var(--panel-border); border-radius: 16px; padding: 1.5rem;">
+        <h3 style="font-family: var(--font-title); font-size: 1.25rem; color: var(--gold-primary); margin-bottom: 1rem;">💡 กฎเหล็ก 3 ข้อของการดีดจังหวะ:</h3>
+        <ul style="margin-left: 1.5rem; display: flex; flex-direction: column; gap: 0.8rem; color: var(--text-gray);">
+          <li><span class="bold-white">รักษาทิศทางการเคลื่อนไหวของข้อมือให้สม่ำเสมอ:</span> ข้อมือขวาควรขยับขึ้นลงตามจังหวะอย่างต่อเนื่องเหมือนลูกตุ้มนาฬิกา แม้ว่าบางจังหวะเราจะไม่ได้ดีดโดนสายก็ตาม</li>
+          <li><span class="bold-white">ดีดเบาๆ ผ่อนคลายข้อมือ:</span> ไม่เกร็งนิ้วและข้อมือ การเกร็งจะทำให้จังหวะกระตุกและเสียงที่ออกมาจะแข็งและดังเกินไป</li>
+          <li><span class="bold-white">เน้นสายให้ถูกต้อง:</span> จังหวะ "ลง" แรกของห้องควรเน้นดีดให้โดนสายเบส (สาย 6, 5, 4) เพื่อให้ได้ความหนักแน่นของจังหวะ</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ส่วนท้ายและการเข้าสู่แบบทดสอบ -->
+    <div class="footer-nav">
+      <div>
+        <p style="margin: 0; font-size: 0.95rem; color: var(--text-gray);">เมื่อคุณทำความเข้าใจบทเรียนและจำลองการฝึกเล่นเรียบร้อยแล้ว</p>
+        <p style="margin: 0; font-size: 0.95rem; font-weight: bold; color: var(--text-white);">ลองทดสอบความรู้เพื่อประเมินระดับความเข้าใจของคุณกันเลย!</p>
+      </div>
+      <a href="quiz.html" class="quiz-link-btn">
+        📝 ไปที่แบบทดสอบประจำบทเรียน ➔
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // --- ระบบจำลองเสียง (Web Audio API Guitar Pluck Synth) ---
+    let audioCtx = null;
+    
+    function enableAudio() {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      } catch (e) {
+        console.warn("Web Audio API is not supported or blocked in this browser:", e);
+      }
+      document.getElementById('soundOverlay').style.display = 'none';
+    }
+
+    // ฟังก์ชันสร้างคลื่นเสียงกีต้าร์จำลอง
+    function pluckGuitarString(frequency, delay = 0, volume = 0.4) {
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const osc = audioCtx.createOscillator();
+      const noise = audioCtx.createOscillator(); // เพิ่มความสว่างและสั่นไหวของเสียงเหล็ก
+      const gainNode = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      // สุ่มลักษณะคลื่นเสียงกีต้าร์
+      osc.type = 'triangle';
+      noise.type = 'sawtooth';
+
+      // กำหนดความถี่
+      osc.frequency.setValueAtTime(frequency, audioCtx.currentTime + delay);
+      noise.frequency.setValueAtTime(frequency * 2.01, audioCtx.currentTime + delay); // ความถี่คู่แปดเบี่ยงเบนเล็กน้อยช่วยให้เสียงดูสมจริง
+
+      // ปรับปรุง Filter (Lowpass Sweep) เพื่อให้เสียงดูทึบขึ้นเมื่อคลายตัวเหมือนเนื้อไม้
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1200, audioCtx.currentTime + delay);
+      filter.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + delay + 1.2);
+
+      // ซองเสียง (Envelope Node)
+      gainNode.gain.setValueAtTime(0, audioCtx.currentTime + delay);
+      // โจมตีเร็ว (Attack)
+      gainNode.gain.linearRampToValueAtTime(volume, audioCtx.currentTime + delay + 0.008);
+      // ค่อยๆ ผ่อนคลายลงช้าๆ (Decay / Release)
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + 2.0);
+
+      // เชื่อมโยงอุปกรณ์เสียง
+      osc.connect(filter);
+      
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.setValueAtTime(volume * 0.25, audioCtx.currentTime + delay);
+      noiseGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + 0.15); // หายไปอย่างรวดเร็วหลังดีด (Transient)
+      
+      noise.connect(noiseGain);
+      noiseGain.connect(filter);
+
+      filter.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      osc.start(audioCtx.currentTime + delay);
+      noise.start(audioCtx.currentTime + delay);
+
+      osc.stop(audioCtx.currentTime + delay + 2.2);
+      noise.stop(audioCtx.currentTime + delay + 2.2);
+    }
+
+    // --- ข้อมูลความถี่สายเปล่าของกีต้าร์ (Standard Tuning) ---
+    // สาย 6: E2 (82.41 Hz), สาย 5: A2 (110.00 Hz), สาย 4: D3 (146.83 Hz), สาย 3: G3 (196.00 Hz), สาย 2: B3 (246.94 Hz), สาย 1: E4 (329.63 Hz)
+    const baseFrequencies = {
+      6: 82.41,
+      5: 110.00,
+      4: 146.83,
+      3: 196.00,
+      2: 246.94,
+      1: 329.63
+    };
+
+    // ฟังก์ชันคำนวณความถี่จากเลขสายและเฟรต
+    // f = f_base * 2^(fret / 12)
+    function getFrequency(stringNum, fretNum) {
+      const baseFreq = baseFrequencies[stringNum];
+      if (!baseFreq) return 0;
+      return baseFreq * Math.pow(2, fretNum / 12);
+    }
+
+    // --- จัดการแท็บ (Tab Switching) ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
+      
+      // หาปุ่มที่คลิกและตั้งเป็น active
+      const clickedBtn = Array.from(document.querySelectorAll('.tab-btn')).find(btn => btn.getAttribute('onclick').includes(tabId));
+      if (clickedBtn) clickedBtn.classList.add('active');
+      
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+    }
+
+    // --- ระบบตั้งสายจำลอง (Tuner) ---
+    let selectedTunerStringNum = null;
+    let currentTuningOffset = 0; // -100 to +100 cents
+
+    function selectTuningString(stringNum) {
+      selectedTunerStringNum = stringNum;
+      
+      // อัปเดตปุ่มแอคทีฟ
+      document.querySelectorAll('.peg-button').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`peg-${stringNum}`).classList.add('active');
+      
+      // อัปเดตหน้าจอจูนเนอร์
+      const notes = { 6: 'E', 5: 'A', 4: 'D', 3: 'G', 2: 'B', 1: 'E' };
+      document.getElementById('tunerTargetLabel').textContent = `กำลังตั้งสายที่ ${stringNum}`;
+      document.getElementById('tunerNoteDisplay').textContent = notes[stringNum];
+      document.getElementById('tunerSliderContainer').classList.add('active');
+      
+      // รีเซ็ตค่าสไลเดอร์และเล่นเสียง
+      document.getElementById('tunerSlider').value = 0;
+      currentTuningOffset = 0;
+      updateTunerMeter();
+      playTunerPitch();
+    }
+
+    function adjustTuning(value) {
+      currentTuningOffset = parseInt(value);
+      updateTunerMeter();
+      // ดับเสียงเก่ายิงเสียงใหม่ (ถ้าขยับมากให้ดีดซ้ำ)
+      if (Math.abs(currentTuningOffset) % 15 === 0 || currentTuningOffset === 0) {
+        playTunerPitch();
+      }
+    }
+
+    function playTunerPitch() {
+      if (!selectedTunerStringNum) return;
+      const baseFreq = baseFrequencies[selectedTunerStringNum];
+      // คำนวณความถี่แบบเบี่ยงเบนตาม offset
+      // 100 cents = 1 semitone = factor of 2^(1/12)
+      const offsetFactor = Math.pow(2, (currentTuningOffset / 100) / 12);
+      const targetFreq = baseFreq * offsetFactor;
+      
+      pluckGuitarString(targetFreq, 0, 0.5);
+    }
+
+    function updateTunerMeter() {
+      const pointer = document.getElementById('tunerPointer');
+      const text = document.getElementById('tunerStatusText');
+      const display = document.getElementById('tunerNoteDisplay');
+      
+      // คำนวณความกว้างใน CSS (50% คือตรงกลาง)
+      // offset จาก -100 ถึง +100 จะแมปเป็น 10% ถึง 90% ของหน้าปัด
+      const percent = 50 + (currentTuningOffset * 0.4);
+      pointer.style.left = `${percent}%`;
+
+      if (Math.abs(currentTuningOffset) <= 5) {
+        pointer.className = 'meter-pointer tuned';
+        display.className = 'tuner-note-display tuned';
+        text.textContent = 'ยอดเยี่ยม! สายนี้ได้เสียงตรงและตรงตามระดับมาตรฐานแล้ว';
+        text.style.color = 'var(--accent-green)';
+      } else {
+        pointer.className = 'meter-pointer';
+        display.className = 'tuner-note-display';
+        if (currentTuningOffset < 0) {
+          text.textContent = `เสียงต่ำเกินไป (Flat) เล็กน้อย ขันลูกบิดให้ตึงขึ้นอีก`;
+          text.style.color = 'var(--accent-cyan)';
+        } else {
+          text.textContent = `เสียงสูงเกินไป (Sharp) เล็กน้อย คลายลูกบิดลงหน่อย`;
+          text.style.color = 'var(--accent-red)';
+        }
+      }
+    }
+
+    // --- คอตารางคอร์ดเสมือนจริง (Interactive Fretboard) ---
+    // กำหนดโครงสร้างคอร์ดพื้นฐาน
+    // string: 6 to 1. fret: 0 to 12. finger: 1-4
+    const chordsData = {
+      'C': {
+        name: 'C Major (คอร์ด C)',
+        desc: 'กดสาย 5 (เฟรต 3) ด้วยนิ้วนาง (3), สาย 4 (เฟรต 2) ด้วยนิ้วกลาง (2), และสาย 2 (เฟรต 1) ด้วยนิ้วชี้ (1) หลีกเลี่ยงดีดสาย 6 (X)',
+        muted: [6],
+        fingers: [
+          { string: 5, fret: 3, finger: 3 },
+          { string: 4, fret: 2, finger: 2 },
+          { string: 2, fret: 1, finger: 1 }
+        ]
+      },
+      'Am': {
+        name: 'A Minor (คอร์ด Am)',
+        desc: 'กดสาย 4 (เฟรต 2) ด้วยนิ้วกลาง (2), สาย 3 (เฟรต 2) ด้วยนิ้วนาง (3), และสาย 2 (เฟรต 1) ด้วยนิ้วชี้ (1) หลีกเลี่ยงดีดสาย 6 (X)',
+        muted: [6],
+        fingers: [
+          { string: 4, fret: 2, finger: 2 },
+          { string: 3, fret: 2, finger: 3 },
+          { string: 2, fret: 1, finger: 1 }
+        ]
+      },
+      'G': {
+        name: 'G Major (คอร์ด G)',
+        desc: 'กดสาย 6 (เฟรต 3) ด้วยนิ้วกลาง (2), สาย 5 (เฟรต 2) ด้วยนิ้วชี้ (1), และสาย 1 (เฟรต 3) ด้วยนิ้วนาง (3) ดีดออกเสียงได้ทุกสาย',
+        muted: [],
+        fingers: [
+          { string: 6, fret: 3, finger: 2 },
+          { string: 5, fret: 2, finger: 1 },
+          { string: 1, fret: 3, finger: 3 }
+        ]
+      },
+      'Em': {
+        name: 'E Minor (คอร์ด Em)',
+        desc: 'กดสาย 5 (เฟรต 2) ด้วยนิ้วชี้ (1) และสาย 4 (เฟรต 2) ด้วยนิ้วกลาง (2) ดีดออกเสียงได้ทุกสาย เป็นคอร์ดที่จับง่ายที่สุด',
+        muted: [],
+        fingers: [
+          { string: 5, fret: 2, finger: 1 },
+          { string: 4, fret: 2, finger: 2 }
+        ]
+      },
+      'D': {
+        name: 'D Major (คอร์ด D)',
+        desc: 'กดสาย 3 (เฟรต 2) ด้วยนิ้วชี้ (1), สาย 1 (เฟรต 2) ด้วยนิ้วกลาง (2), และสาย 2 (เฟรต 3) ด้วยนิ้วนาง (3) หลีกเลี่ยงการดีดสาย 6 และสาย 5 (X)',
+        muted: [6, 5],
+        fingers: [
+          { string: 3, fret: 2, finger: 1 },
+          { string: 2, fret: 3, finger: 3 },
+          { string: 1, fret: 2, finger: 2 }
+        ]
+      }
+    };
+
+    let selectedChordName = 'C';
+
+    function buildFretboard() {
+      const board = document.getElementById('guitarFretboard');
+      board.innerHTML = '';
+      
+      const fretsCount = 12;
+      const stringsCount = 6;
+      
+      // สร้างเส้นเหล็กแบ่งเฟรต (Fret wires)
+      for (let f = 1; f <= fretsCount; f++) {
+        const wire = document.createElement('div');
+        wire.className = 'fret-wire';
+        // คำนวณความห่างของเฟรตให้แคบลงเรื่อยๆ ตามหลักฟิสิกส์ (fret width decreases)
+        const leftPercent = (1 - Math.pow(0.9438, f)) * 100;
+        wire.style.left = `${leftPercent}%`;
+        board.appendChild(wire);
+        
+        // จุดบอกตำแหน่งเฟรต (Fret markers on 3, 5, 7, 9)
+        if ([3, 5, 7, 9].includes(f)) {
+          const prevLeft = (1 - Math.pow(0.9438, f-1)) * 100;
+          const centerLeft = prevLeft + (leftPercent - prevLeft) / 2;
+          const marker = document.createElement('div');
+          marker.className = 'fret-marker';
+          marker.style.left = `${centerLeft}%`;
+          board.appendChild(marker);
+        }
+        // เฟรต 12 มีสองจุด
+        if (f === 12) {
+          const prevLeft = (1 - Math.pow(0.9438, 11)) * 100;
+          const centerLeft = prevLeft + (leftPercent - prevLeft) / 2;
+          
+          const marker1 = document.createElement('div');
+          marker1.className = 'fret-marker';
+          marker1.style.left = `${centerLeft}%`;
+          marker1.style.top = '30%';
+          
+          const marker2 = document.createElement('div');
+          marker2.className = 'fret-marker';
+          marker2.style.left = `${centerLeft}%`;
+          marker2.style.top = '70%';
+          
+          board.appendChild(marker1);
+          board.appendChild(marker2);
+        }
+      }
+
+      // สร้างสายสายต่างๆ
+      for (let s = 1; s <= stringsCount; s++) {
+        const strLine = document.createElement('div');
+        strLine.className = 'string-line';
+        strLine.id = `string-line-${s}`;
+        // ปรับความหนาของสาย (สาย 6 หนาสุด, สาย 1 บางสุด)
+        const thickness = 0.8 + (stringsCount - s) * 0.7;
+        strLine.style.height = `${thickness}px`;
+        // จัดแนวสายให้อยู่สม่ำเสมอ
+        const topPercent = ((s - 0.5) / stringsCount) * 100;
+        strLine.style.top = `${topPercent}%`;
+        board.appendChild(strLine);
+      }
+
+      // สร้าง Fret zones สำหรับรับการคลิก
+      // เฟรต 0 (สายเปล่า)
+      createFretZone(0, 0, (1 - Math.pow(0.9438, 1)) * 0.4 * 100);
+
+      for (let f = 1; f <= fretsCount; f++) {
+        const prevLeft = (1 - Math.pow(0.9438, f-1)) * 100;
+        const currentLeft = (1 - Math.pow(0.9438, f)) * 100;
+        createFretZone(f, prevLeft, currentLeft - prevLeft);
+      }
+    }
+
+    function createFretZone(fretNum, leftPercent, widthPercent) {
+      const board = document.getElementById('guitarFretboard');
+      const zone = document.createElement('div');
+      zone.className = 'fret-zone';
+      zone.style.left = `${leftPercent}%`;
+      zone.style.width = `${widthPercent}%`;
+      
+      // สร้างปุ่มโหนดโน้ตสำหรับแต่ละสายในเฟรตนี้
+      for (let s = 6; s >= 1; s--) {
+        const node = document.createElement('div');
+        node.className = 'string-note-node';
+        node.id = `node-${s}-${fretNum}`;
+        node.setAttribute('data-string', s);
+        node.setAttribute('data-fret', fretNum);
+        
+        // รับสัญลักษณ์โน้ตคร่าวๆ
+        const notesArr = getNoteName(s, fretNum);
+        node.textContent = notesArr;
+        
+        node.onclick = (e) => {
+          e.stopPropagation();
+          triggerStringPluck(s, fretNum);
+        };
+        
+        zone.appendChild(node);
+      }
+      
+      board.appendChild(zone);
+    }
+
+    // แปลงสายและเฟรตเป็นชื่อโน้ต
+    function getNoteName(stringNum, fretNum) {
+      const stringNotes = {
+        6: ['E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B', 'C', 'C#', 'D', 'D#', 'E'],
+        5: ['A', 'A#', 'B', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A'],
+        4: ['D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B', 'C', 'C#', 'D'],
+        3: ['G', 'G#', 'A', 'A#', 'B', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G'],
+        2: ['B', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'],
+        1: ['E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B', 'C', 'C#', 'D', 'D#', 'E']
+      };
+      return stringNotes[stringNum][fretNum % 12];
+    }
+
+    function triggerStringPluck(stringNum, fretNum) {
+      const freq = getFrequency(stringNum, fretNum);
+      pluckGuitarString(freq, 0, 0.4);
+      
+      // เอฟเฟกต์ภาพสั่นสาย
+      const strLine = document.getElementById(`string-line-${stringNum}`);
+      strLine.classList.add('vibrating');
+      setTimeout(() => strLine.classList.remove('vibrating'), 200);
+
+      // แสดงอนิเมชั่นระลอกวงกลมรอบโหนด
+      const node = document.getElementById(`node-${stringNum}-${fretNum}`);
+      node.style.transform = 'scale(1.4)';
+      setTimeout(() => {
+        node.style.transform = '';
+      }, 150);
+    }
+
+    // อัปเดต Fretboard ให้แสดงการวางนิ้วตามคอร์ดที่เลือก
+    function selectChord(chordName) {
+      selectedChordName = chordName;
+      
+      // อัปเดตความตื่นตัวของปุ่มเลือกคอร์ด
+      document.querySelectorAll('.chord-select-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`chord-${chordName}`).classList.add('active');
+      
+      // รีเซ็ตโหนดวางนิ้วทั้งหมดบนบอร์ดก่อน
+      document.querySelectorAll('.string-note-node').forEach(node => {
+        node.classList.remove('finger-active');
+        node.removeAttribute('data-finger');
+      });
+      
+      const chord = chordsData[chordName];
+      
+      // แสดงจุดนิ้ว
+      chord.fingers.forEach(f => {
+        const node = document.getElementById(`node-${f.string}-${f.fret}`);
+        if (node) {
+          node.classList.add('finger-active');
+          node.setAttribute('data-finger', f.finger);
+        }
+      });
+      
+      // อัปเดตข้อมูลคำอธิบายคอร์ด
+      document.getElementById('chordNameLabel').textContent = chord.name;
+      document.getElementById('chordDescLabel').textContent = chord.desc;
+    }
+
+    function strumCurrentChord() {
+      const chord = chordsData[selectedChordName];
+      
+      // วนลูปสาย 6 ไป 1
+      for (let s = 6; s >= 1; s--) {
+        // หากสายนั้นต้องไม่ดีด (Mute) ข้ามเลย
+        if (chord.muted.includes(s)) continue;
+        
+        // หาว่าสาย s มีเฟรตที่ต้องกดในคอร์ดนี้หรือไม่
+        const fingerPress = chord.fingers.find(f => f.string === s);
+        const fret = fingerPress ? fingerPress.fret : 0; // ถ้าไม่มี แสดงว่าเป็นสายเปล่า
+        
+        // ดีดด้วยจังหวะหน่วงเวลานิดๆ (0.04 วินาทีระหว่างสาย) ทำให้ได้จังหวะการรูด (Strum)
+        const delay = (6 - s) * 0.04;
+        setTimeout(() => {
+          triggerStringPluck(s, fret);
+        }, delay * 1000);
+      }
+    }
+
+    // --- การดีดด้วยกล่องลาก (Virtual Strum Pad) ---
+    let crossedStrings = new Set();
+    
+    function handleStrumPad(event) {
+      if (!audioCtx) return;
+      const pad = document.getElementById('strumPad');
+      const rect = pad.getBoundingClientRect();
+      
+      // ตรวจสอบตำแหน่งเมาส์ในแนวตั้ง
+      const y = event.clientY - rect.top;
+      const height = rect.height;
+      
+      // แบ่งความกว้างความสูงกล่องเป็น 6 โซนสาย
+      const ratio = y / height;
+      const stringNum = Math.floor(ratio * 6) + 1; // 1 (บนสุด) ถึง 6 (ล่างสุด)
+      
+      // แสดงเส้นขีดตำแหน่งดีดเสมือน
+      const indicator = document.getElementById('strumIndicator');
+      indicator.style.display = 'block';
+      indicator.style.top = `${ratio * 100}%`;
+
+      if (stringNum >= 1 && stringNum <= 6 && !crossedStrings.has(stringNum)) {
+        crossedStrings.add(stringNum);
+        
+        // ดีดตามเสียงคอร์ดที่ตั้งไว้
+        const chord = chordsData[selectedChordName];
+        if (!chord.muted.includes(stringNum)) {
+          const press = chord.fingers.find(f => f.string === stringNum);
+          const fret = press ? press.fret : 0;
+          triggerStringPluck(stringNum, fret);
+        }
+      }
+    }
+
+    function resetStrumPad() {
+      crossedStrings.clear();
+      document.getElementById('strumIndicator').style.display = 'none';
+    }
+
+    // --- จังหวะการดีดตัวอย่าง (Strum Rhythm Player) ---
+    let rhythmInterval = null;
+    let isPlayingRhythm = false;
+    let currentBeatStep = 0;
+
+    // จังหวะ D - D - U - U - D
+    // แปลเป็นสเต็ปเวลา (นับห้องเป็น 8 สเต็ปของโน้ตตัวเขบ็ต 1 ชั้น - Eighth Notes)
+    // index: 0=D(Beat 1), 1=ว่าง, 2=D(Beat 2), 3=U(Beat 2&), 4=ว่าง, 5=U(Beat 3&), 6=D(Beat 4), 7=ว่าง
+    const rhythmPattern = [
+      { beatId: 1, type: 'down', sound: true },     // Beat 1
+      { beatId: null, type: null, sound: false },
+      { beatId: 2, type: 'down', sound: true },     // Beat 2
+      { beatId: 3, type: 'up', sound: true },       // Beat 2 &
+      { beatId: null, type: null, sound: false },
+      { beatId: 4, type: 'up', sound: true },       // Beat 3 &
+      { beatId: 5, type: 'down', sound: true },     // Beat 4
+      { beatId: null, type: null, sound: false }
+    ];
+
+    function playStrumPattern() {
+      if (isPlayingRhythm) {
+        // หยุด
+        clearInterval(rhythmInterval);
+        isPlayingRhythm = false;
+        document.getElementById('playPatternBtn').textContent = '▶️ เล่นเสียงแพทเทิร์นตัวอย่าง (Strum Loop)';
+        resetVisualBeats();
+        return;
+      }
+
+      isPlayingRhythm = true;
+      document.getElementById('playPatternBtn').textContent = '⏹️ หยุดการเล่นแพทเทิร์นเสียง';
+      currentBeatStep = 0;
+      
+      const tempoMs = 280; // อัตราความเร็วจังหวะ (ความห่างแต่ละ step)
+      
+      rhythmInterval = setInterval(() => {
+        resetVisualBeats();
+        const step = rhythmPattern[currentBeatStep];
+        
+        if (step.beatId !== null) {
+          // ไฮไลต์รูปภาพจังหวะ
+          const arrow = document.getElementById(`arrow-${step.beatId}`);
+          if (arrow) arrow.classList.add('active');
+          
+          if (step.sound) {
+            // ดีดคอร์ดปัจจุบัน
+            strumSimulation(step.type);
+          }
+        }
+        
+        currentBeatStep = (currentBeatStep + 1) % rhythmPattern.length;
+      }, tempoMs);
+    }
+
+    function strumSimulation(type) {
+      const chord = chordsData[selectedChordName];
+      if (type === 'down') {
+        // ดีดจากบนลงล่าง (6 ไป 1)
+        for (let s = 6; s >= 1; s--) {
+          if (chord.muted.includes(s)) continue;
+          const press = chord.fingers.find(f => f.string === s);
+          const fret = press ? press.fret : 0;
+          const delay = (6 - s) * 0.02;
+          setTimeout(() => pluckGuitarString(getFrequency(s, fret), 0, 0.3), delay * 1000);
+        }
+      } else {
+        // ดีดจากล่างขึ้นบน (1 ไป 6)
+        for (let s = 1; s <= 6; s++) {
+          if (chord.muted.includes(s)) continue;
+          const press = chord.fingers.find(f => f.string === s);
+          const fret = press ? press.fret : 0;
+          const delay = (s - 1) * 0.02;
+          setTimeout(() => pluckGuitarString(getFrequency(s, fret), 0, 0.25), delay * 1000);
+        }
+      }
+    }
+
+    function resetVisualBeats() {
+      for (let i = 1; i <= 5; i++) {
+        const arrow = document.getElementById(`arrow-${i}`);
+        if (arrow) arrow.classList.remove('active');
+      }
+    }
+
+    // --- โหลดระบบเริ่มต้น ---
+    window.onload = () => {
+      buildFretboard();
+      selectChord('C'); // ตั้งต้นที่คอร์ด C
+    };
+  </script>
+</body>
+</html>

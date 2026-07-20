@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ห้องเรียนจำลองเชิงโต้ตอบ: วัฏจักรน้ำ (Water Cycle Simulation)</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --text-color: #f8fafc;
+      --card-bg: #1e293b;
+      --border-color: #334155;
+      --primary-color: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.15);
+      --accent-color: #06b6d4;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+      --font-title: 'Outfit', 'Sarabun', sans-serif;
+      --font-body: 'Sarabun', sans-serif;
+      --svg-bg: #e0f2fe;
+    }
+
+    [data-theme="light"] {
+      --bg-color: #f8fafc;
+      --text-color: #0f172a;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --primary-color: #2563eb;
+      --primary-glow: rgba(37, 99, 235, 0.1);
+      --accent-color: #0891b2;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+      --svg-bg: #f0f9ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border-color);
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--card-bg);
+    }
+
+    .logo-container h1 {
+      font-family: var(--font-title);
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-container p {
+      font-size: 0.9rem;
+      opacity: 0.7;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btn {
+      padding: 0.6rem 1.2rem;
+      border-radius: 50px;
+      font-family: var(--font-title);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid var(--border-color);
+      background-color: var(--card-bg);
+      color: var(--text-color);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary-color);
+    }
+
+    .btn-primary {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    /* Main Layout */
+    .main-container {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 2rem;
+      padding: 2rem;
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Simulation Screen */
+    .simulation-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .simulation-title-bar {
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .simulation-title-bar h2 {
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+
+    .simulation-viewport {
+      flex: 1;
+      position: relative;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      overflow: hidden;
+      background-color: var(--svg-bg);
+      min-height: 480px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Sidebar / Control Panel */
+    .control-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .panel-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.5rem;
+      color: var(--primary-color);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Simulation Controls */
+    .control-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .control-status {
+      font-size: 0.85rem;
+      color: var(--accent-color);
+    }
+
+    .slider-input {
+      width: 100%;
+      height: 6px;
+      background: var(--border-color);
+      border-radius: 3px;
+      outline: none;
+      -webkit-appearance: none;
+      accent-color: var(--primary-color);
+    }
+
+    /* Switch Style (iOS style) */
+    .switch-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-switch {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: var(--border-color);
+      transition: .3s;
+      border-radius: 24px;
+    }
+
+    .slider-switch:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider-switch {
+      background-color: var(--primary-color);
+    }
+
+    input:checked + .slider-switch:before {
+      transform: translateX(22px);
+    }
+
+    /* Information Card */
+    .info-display {
+      transition: all 0.3s ease;
+    }
+
+    .info-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.75rem;
+    }
+
+    .info-title-th {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+
+    .info-title-en {
+      font-size: 1rem;
+      font-family: var(--font-title);
+      opacity: 0.8;
+      font-style: italic;
+    }
+
+    .info-badge {
+      background: var(--primary-glow);
+      color: var(--primary-color);
+      border: 1px solid var(--primary-color);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+
+    .info-body {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      opacity: 0.95;
+    }
+
+    .info-mechanism {
+      margin-top: 1rem;
+      background: var(--primary-glow);
+      border-left: 3px solid var(--accent-color);
+      padding: 0.75rem 1rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+    }
+
+    .info-mechanism strong {
+      color: var(--accent-color);
+    }
+
+    /* SVG Styling and Animations */
+    svg {
+      width: 100%;
+      height: auto;
+      max-height: 520px;
+    }
+
+    /* Hotspot Styling */
+    .hotspot {
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .hs-circle {
+      fill: var(--primary-color);
+      stroke: white;
+      stroke-width: 2.5;
+      transition: all 0.3s ease;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    }
+
+    .hs-pulse {
+      fill: var(--primary-color);
+      opacity: 0.4;
+      transform-origin: center;
+      animation: pulseGlow 2s infinite;
+      pointer-events: none;
+    }
+
+    .hs-text {
+      fill: white;
+      font-family: var(--font-title);
+      font-weight: 800;
+      font-size: 14px;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .hotspot:hover .hs-circle {
+      fill: var(--accent-color);
+      transform: scale(1.25);
+      stroke-width: 3;
+    }
+
+    .hotspot.active .hs-circle {
+      fill: #ef4444;
+      stroke: white;
+      transform: scale(1.3);
+    }
+
+    @keyframes pulseGlow {
+      0% {
+        transform: scale(1);
+        opacity: 0.4;
+      }
+      100% {
+        transform: scale(2.2);
+        opacity: 0;
+      }
+    }
+
+    /* Animation on SVG elements */
+    .evap-line {
+      animation: floatUp 3s infinite linear;
+      stroke-dasharray: 6, 6;
+    }
+
+    .trans-line {
+      animation: floatUpGreen 4s infinite linear;
+      stroke-dasharray: 4, 4;
+    }
+
+    .rain-drop {
+      animation: rainFall 1.5s infinite linear;
+    }
+
+    .gw-arrow {
+      animation: flowLeft 6s infinite linear;
+    }
+
+    .runoff-arrow {
+      animation: dashFlow 2s infinite linear;
+      stroke-dasharray: 8, 4;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+      20% {
+        opacity: 0.8;
+      }
+      80% {
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(-80px);
+        opacity: 0;
+      }
+    }
+
+    @keyframes floatUpGreen {
+      0% {
+        transform: translateY(15px);
+        opacity: 0;
+      }
+      20% {
+        opacity: 0.7;
+      }
+      80% {
+        opacity: 0.7;
+      }
+      100% {
+        transform: translateY(-60px);
+        opacity: 0;
+      }
+    }
+
+    @keyframes rainFall {
+      0% {
+        transform: translate(0, -20px);
+        opacity: 0;
+      }
+      30% {
+        opacity: 0.7;
+      }
+      100% {
+        transform: translate(-10px, 40px);
+        opacity: 0.1;
+      }
+    }
+
+    @keyframes flowLeft {
+      0% {
+        stroke-dashoffset: 0;
+      }
+      100% {
+        stroke-dashoffset: -24;
+      }
+    }
+
+    @keyframes dashFlow {
+      0% {
+        stroke-dashoffset: 24;
+      }
+      100% {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .moving-cloud {
+      animation: drift 25s infinite linear alternate;
+    }
+
+    @keyframes drift {
+      0% {
+        transform: translate(250px, 40px);
+      }
+      100% {
+        transform: translate(320px, 45px);
+      }
+    }
+
+    /* Warning Overlay style in SVG */
+    .warning-text {
+      font-size: 10px;
+      font-weight: bold;
+      fill: #f43f5e;
+      font-family: var(--font-body);
+      animation: blink 1s infinite alternate;
+    }
+
+    @keyframes blink {
+      0% { opacity: 0.2; }
+      100% { opacity: 1; }
+    }
+
+    /* Footer styling */
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 1.5rem 2rem;
+      text-align: center;
+      font-size: 0.9rem;
+      opacity: 0.7;
+      background-color: var(--card-bg);
+      margin-top: auto;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .main-container {
+        grid-template-columns: 1fr;
+      }
+      .simulation-viewport {
+        min-height: 380px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+      }
+      .main-container {
+        padding: 1rem;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ส่วนหัวห้องเรียน -->
+  <header>
+    <div class="logo-container">
+      <h1>Water Cycle Lab</h1>
+      <p>ห้องปฏิบัติการเรียนรู้จำลองแบบโต้ตอบ: วัฏจักรน้ำ</p>
+    </div>
+    <div class="header-actions">
+      <!-- ปุ่มสลับธีม -->
+      <button class="btn" id="themeBtn" aria-label="Toggle Theme">☀️ สลับโหมดสว่าง</button>
+      <!-- ลิงก์เข้าสู่แบบทดสอบ -->
+      <a href="quiz.html" class="btn btn-primary">📝 ทำแบบทดสอบวัดความรู้</a>
+    </div>
+  </header>
+
+  <!-- พื้นที่หลักจำลองสถานการณ์ -->
+  <div class="main-container">
+    
+    <!-- 1. คอลัมน์ซ้าย: ตัวจำลอง SVG -->
+    <div class="simulation-card">
+      <div class="simulation-title-bar">
+        <h2>แผนภาพระบบธรรมชาติจำลอง (Hydrological Simulation)</h2>
+        <span class="control-status" id="simStatus">สถานะปกติ • พร้อมใช้งาน</span>
+      </div>
+      
+      <div class="simulation-viewport">
+        <!-- SVG แผนภาพและระบบจำลอง -->
+        <svg viewBox="0 0 800 500" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <!-- Sky and Sun Heat Color (Gradient transition inside Javascript) -->
+          <defs>
+            <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" id="skyStop0" stop-color="#bae6fd" />
+              <stop offset="60%" id="skyStop1" stop-color="#e0f2fe" />
+              <stop offset="100%" id="skyStop2" stop-color="#f0f9ff" />
+            </linearGradient>
+            
+            <linearGradient id="aquiferGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.75" />
+              <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.85" />
+            </linearGradient>
+
+            <linearGradient id="soilGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#a16207" />
+              <stop offset="100%" stop-color="#451a03" />
+            </linearGradient>
+            
+            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="6" result="blur" />
+              <feComposite in="SourceGraphic" in2="blur" operator="over" />
+            </filter>
+            
+            <!-- Arrow Marker for flows -->
+            <marker id="arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6" />
+            </marker>
+            <marker id="arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+            </marker>
+          </defs>
+          
+          <!-- Sky Background -->
+          <rect id="skyBg" x="0" y="0" width="800" height="500" fill="url(#skyGrad)" transition="fill 0.5s" />
+          
+          <!-- Sun -->
+          <circle id="sun" cx="720" cy="70" r="32" fill="#f59e0b" filter="url(#glow)" />
+          
+          <!-- Clouds (Precipitation & Condensation source) -->
+          <!-- Cloud Left (over mountain) -->
+          <g id="cloud1" class="moving-cloud" style="animation: drift 40s infinite linear alternate;">
+            <path d="M 30 50 A 15 15 0 0 1 50 30 A 20 20 0 0 1 85 35 A 15 15 0 0 1 100 50 L 105 50 A 10 10 0 0 1 115 60 A 10 10 0 0 1 105 70 L 25 70 A 10 10 0 0 1 15 60 A 10 10 0 0 1 25 50 Z" fill="#ffffff" opacity="0.9" />
+          </g>
+          
+          <!-- Cloud Right (main precipitation controller) -->
+          <g id="cloud2" style="transform: translate(320px, 35px);">
+            <!-- Cloud base pathway -->
+            <path id="cloudBody" d="M 20 50 A 25 25 0 0 1 60 20 A 35 35 0 0 1 120 25 A 25 25 0 0 1 150 50 A 15 15 0 0 1 160 65 L 10 65 A 15 15 0 0 1 20 50 Z" fill="#ffffff" opacity="0.95" style="transition: fill 0.5s;" />
+          </g>
+          
+          <!-- Evaporation curves rising from ocean -->
+          <g id="evapArrows">
+            <path class="evap-line" d="M 580 370 Q 570 310 580 250" stroke="#60a5fa" stroke-width="3" fill="none" />
+            <path class="evap-line" d="M 640 365 Q 635 300 645 240" stroke="#60a5fa" stroke-width="3" fill="none" style="animation-delay: 0.5s;" />
+            <path class="evap-line" d="M 700 370 Q 695 315 710 255" stroke="#60a5fa" stroke-width="3" fill="none" style="animation-delay: 1s;" />
+            <path class="evap-line" d="M 760 375 Q 750 310 765 250" stroke="#60a5fa" stroke-width="3" fill="none" style="animation-delay: 1.5s;" />
+          </g>
+          
+          <!-- Transpiration curves rising from forest -->
+          <g id="transArrows" opacity="0.8">
+            <path class="trans-line" d="M 80 200 Q 75 160 85 120" stroke="#10b981" stroke-width="2" fill="none" />
+            <path class="trans-line" d="M 125 180 Q 120 140 130 100" stroke="#10b981" stroke-width="2" fill="none" style="animation-delay: 0.8s;" />
+            <path class="trans-line" d="M 190 220 Q 185 180 200 140" stroke="#10b981" stroke-width="2" fill="none" style="animation-delay: 1.6s;" />
+          </g>
+          
+          <!-- Precipitation (Raindrops) under cloud2 (x=330 to 470) -->
+          <g id="rainGroup" opacity="0.6">
+            <line class="rain-drop" x1="340" y1="95" x2="332" y2="120" stroke="#3b82f6" stroke-width="2" />
+            <line class="rain-drop" x1="380" y1="95" x2="372" y2="120" stroke="#3b82f6" stroke-width="2" style="animation-delay: 0.2s;" />
+            <line class="rain-drop" x1="420" y1="95" x2="412" y2="120" stroke="#3b82f6" stroke-width="2" style="animation-delay: 0.4s;" />
+            <line class="rain-drop" x1="460" y1="95" x2="452" y2="120" stroke="#3b82f6" stroke-width="2" style="animation-delay: 0.1s;" />
+            
+            <line class="rain-drop" x1="360" y1="125" x2="352" y2="150" stroke="#3b82f6" stroke-width="2" style="animation-delay: 0.6s;" />
+            <line class="rain-drop" x1="400" y1="125" x2="392" y2="150" stroke="#3b82f6" stroke-width="2" style="animation-delay: 0.8s;" />
+            <line class="rain-drop" x1="440" y1="125" x2="432" y2="150" stroke="#3b82f6" stroke-width="2" style="animation-delay: 0.5s;" />
+            
+            <line class="rain-drop" x1="350" y1="160" x2="342" y2="185" stroke="#3b82f6" stroke-width="2" style="animation-delay: 0.3s;" />
+            <line class="rain-drop" x1="390" y1="165" x2="382" y2="190" stroke="#3b82f6" stroke-width="2" style="animation-delay: 0.9s;" />
+            <line class="rain-drop" x1="430" y1="160" x2="422" y2="185" stroke="#3b82f6" stroke-width="2" style="animation-delay: 0.7s;" />
+          </g>
+          
+          <!-- Ocean Area -->
+          <path id="oceanWater" d="M 500 375 Q 650 370 800 375 L 800 500 L 500 500 Z" fill="#2563eb" style="transition: fill 0.3s;" />
+          <path id="oceanWave" d="M 500 375 Q 575 372 650 375 Q 725 378 800 375" stroke="#60a5fa" stroke-width="2" fill="none" />
+          
+          <!-- Underground Structure Base -->
+          <path id="groundBase" d="M 0 500 L 0 250 L 110 150 L 250 280 L 370 210 L 500 375 L 500 500 Z" fill="url(#soilGrad)" />
+          
+          <!-- Natural Green Surface Layer -->
+          <path id="soilSurfaceGreen" d="M 0 250 L 110 150 L 250 280 L 370 210 L 500 375" fill="none" stroke="#22c55e" stroke-width="8" stroke-linecap="round" style="transition: opacity 0.5s;" />
+          
+          <!-- Bald brown surface layer (active when deforestation is on) -->
+          <path id="soilSurfaceBald" d="M 0 250 L 110 150 L 250 280 L 370 210 L 500 375" fill="none" stroke="#a16207" stroke-width="8" stroke-linecap="round" opacity="0" style="transition: opacity 0.5s;" />
+          
+          <!-- Aquifer (Groundwater Storage) - dynamic polygon -->
+          <path id="aquiferWater" d="M 0 500 L 0 380 Q 250 395 500 420 L 500 500 Z" fill="url(#aquiferGrad)" style="transition: d 0.8s ease, fill 0.5s;" />
+          
+          <!-- Natural Trees (Forest) -->
+          <g id="forestGroup" style="transition: opacity 0.5s;">
+            <!-- Tree 1 on mountain -->
+            <polygon points="50,225 62,195 74,225" fill="#047857" />
+            <rect x="59" y="225" width="6" height="10" fill="#451a03" />
+            <!-- Tree 2 -->
+            <polygon points="85,190 97,160 109,190" fill="#047857" />
+            <rect x="94" y="190" width="6" height="10" fill="#451a03" />
+            <!-- Tree 3 -->
+            <polygon points="135,175 147,145 159,175" fill="#065f46" />
+            <rect x="144" y="175" width="6" height="8" fill="#451a03" />
+            <!-- Tree 4 -->
+            <polygon points="265,270 277,245 289,270" fill="#047857" />
+            <rect x="274" y="270" width="6" height="8" fill="#451a03" />
+            <!-- Tree 5 -->
+            <polygon points="325,240 337,215 349,240" fill="#065f46" />
+            <rect x="334" y="240" width="6" height="8" fill="#451a03" />
+          </g>
+
+          <!-- Runoff Streams & Arrows -->
+          <!-- Slanted lines representing runoff down the hill slopes -->
+          <path d="M 120 160 Q 180 220 240 270" stroke="#3b82f6" stroke-width="2.5" fill="none" opacity="0.6" />
+          <path d="M 375 220 Q 430 280 490 365" stroke="#3b82f6" stroke-width="2.5" fill="none" opacity="0.6" />
+          
+          <g id="runoffGroup">
+            <path class="runoff-arrow" d="M 130 170 L 170 210" stroke="#2563eb" stroke-width="4.5" fill="none" marker-end="url(#arrow-blue)" />
+            <path class="runoff-arrow" d="M 390 235 L 440 295" stroke="#2563eb" stroke-width="4.5" fill="none" marker-end="url(#arrow-blue)" />
+          </g>
+
+          <!-- Infiltration paths (downward through soil) -->
+          <g id="infilGroup">
+            <line x1="290" y1="295" x2="290" y2="330" stroke="#60a5fa" stroke-width="3.5" stroke-dasharray="4 4" marker-end="url(#arrow-blue)" />
+            <line x1="355" y1="250" x2="355" y2="285" stroke="#60a5fa" stroke-width="3.5" stroke-dasharray="4 4" marker-end="url(#arrow-blue)" />
+            <!-- Infiltration rate indicators -->
+            <text id="infilText" x="260" y="350" fill="#60a5fa" font-size="10" font-weight="bold" font-family="var(--font-body)">Infiltration: OK</text>
+          </g>
+
+          <!-- Groundwater Flow (Flowing to ocean) -->
+          <g id="gwFlowGroup">
+            <path class="gw-arrow" d="M 80 420 Q 250 435 420 450" stroke="#93c5fd" stroke-width="4.5" fill="none" />
+            <path class="gw-arrow" d="M 120 460 Q 260 470 410 480" stroke="#93c5fd" stroke-width="3.5" fill="none" />
+          </g>
+
+          <!-- Concrete City / Urbanization Overlay (placed at plain plain plain) -->
+          <g id="urbanGroup" opacity="0" style="transition: opacity 0.5s; pointer-events: none;">
+            <!-- Concrete base slab -->
+            <path d="M 330 236 L 495 371 L 495 385 L 330 250 Z" fill="#94a3b8" />
+            
+            <!-- City buildings -->
+            <rect x="360" y="195" width="22" height="40" fill="#475569" />
+            <rect x="364" y="200" width="4" height="6" fill="#fef08a" />
+            <rect x="372" y="200" width="4" height="6" fill="#fef08a" />
+            <rect x="364" y="215" width="4" height="6" fill="#fef08a" />
+            <rect x="372" y="215" width="4" height="6" fill="#fef08a" />
+
+            <rect x="388" y="180" width="28" height="60" fill="#64748b" />
+            <rect x="392" y="188" width="5" height="8" fill="#fef08a" opacity="0.9" />
+            <rect x="404" y="188" width="5" height="8" fill="#fef08a" opacity="0.9" />
+            <rect x="392" y="205" width="5" height="8" fill="#fef08a" opacity="0.9" />
+            <rect x="404" y="205" width="5" height="8" fill="#fef08a" opacity="0.9" />
+            <rect x="392" y="222" width="5" height="8" fill="#fef08a" opacity="0.9" />
+            <rect x="404" y="222" width="5" height="8" fill="#fef08a" opacity="0.9" />
+
+            <rect x="424" y="210" width="20" height="65" fill="#475569" />
+            
+            <rect x="450" y="250" width="30" height="60" fill="#334155" />
+            <rect x="456" y="260" width="5" height="8" fill="#fef08a" />
+            <rect x="468" y="260" width="5" height="8" fill="#fef08a" />
+            <rect x="456" y="278" width="5" height="8" fill="#fef08a" />
+            <rect x="468" y="278" width="5" height="8" fill="#fef08a" />
+
+            <!-- Red blocked infiltration warning symbol -->
+            <circle cx="355" cy="275" r="9" fill="#ef4444" />
+            <line x1="351" y1="271" x2="359" y2="279" stroke="white" stroke-width="2" />
+            <line x1="359" y1="271" x2="351" y2="279" stroke="white" stroke-width="2" />
+          </g>
+
+          <!-- Dam structure on the stream -->
+          <g id="damStructure" transform="translate(225, 235)">
+            <!-- Gray concrete dam wall -->
+            <polygon points="0,30 24,0 36,0 36,45 0,45" fill="#94a3b8" stroke="#475569" stroke-width="1.5" />
+            <!-- Water reservoir behind dam -->
+            <path d="M -70,-30 Q -20,-10 0,30 L 0,45 Q -30,20 -70,-30 Z" fill="#3b82f6" opacity="0.5" />
+          </g>
+
+          <!-- Groundwater Well Drilling & Pump (x=300, y=270 to y=440) -->
+          <g id="wellStructure" opacity="0" style="transition: opacity 0.5s;">
+            <!-- Well shaft -->
+            <line x1="310" y1="280" x2="310" y2="445" stroke="#ef4444" stroke-width="3.5" stroke-dasharray="5 3" />
+            <!-- Pump house at surface -->
+            <rect x="298" y="265" width="24" height="20" fill="#b91c1c" rx="2" />
+            <rect x="306" y="250" width="8" height="15" fill="#f87171" />
+            
+            <!-- Flow dots going up well shaft -->
+            <circle cx="310" cy="410" r="3" fill="#ffffff" class="well-flow" />
+            <circle cx="310" cy="370" r="3" fill="#ffffff" class="well-flow" style="animation-delay: 0.5s;" />
+            <circle cx="310" cy="330" r="3" fill="#ffffff" class="well-flow" style="animation-delay: 1s;" />
+          </g>
+
+          <!-- Dynamic Warning Labels (displayed only when triggered) -->
+          <g id="subsidenceWarning" opacity="0" style="transition: opacity 0.4s;">
+            <rect x="250" y="125" width="130" height="24" fill="#f87171" rx="4" opacity="0.9" />
+            <text x="315" y="141" font-size="10" font-family="var(--font-body)" font-weight="bold" fill="#7f1d1d" text-anchor="middle">⚠️ แผ่นดินทรุด (Subsidence)</text>
+          </g>
+
+          <g id="saltwaterWarning" opacity="0" style="transition: opacity 0.4s;">
+            <path d="M 450 435 Q 480 440 500 460" stroke="#ef4444" stroke-width="3" fill="none" stroke-dasharray="3 2" />
+            <rect x="420" y="470" width="140" height="24" fill="#f87171" rx="4" opacity="0.9" />
+            <text x="490" y="486" font-size="10" font-family="var(--font-body)" font-weight="bold" fill="#7f1d1d" text-anchor="middle">⚠️ น้ำเค็มรุกเข้าชั้นดิน (Intrusion)</text>
+          </g>
+          
+          <!-- Interactive Hotspots (Circles 1 to 8) -->
+          <!-- 1. Evaporation (Ocean) -->
+          <g class="hotspot active" id="hs-1" transform="translate(640, 310)">
+            <circle r="28" class="hs-pulse" />
+            <circle r="18" class="hs-circle" />
+            <text y="0" class="hs-text">1</text>
+          </g>
+
+          <!-- 2. Transpiration (Forest Canopy) -->
+          <g class="hotspot" id="hs-2" transform="translate(90, 160)">
+            <circle r="28" class="hs-pulse" />
+            <circle r="18" class="hs-circle" />
+            <text y="0" class="hs-text">2</text>
+          </g>
+
+          <!-- 3. Evapotranspiration (General Soil/Veg area) -->
+          <g class="hotspot" id="hs-3" transform="translate(240, 195)">
+            <circle r="28" class="hs-pulse" />
+            <circle r="18" class="hs-circle" />
+            <text y="0" class="hs-text">3</text>
+          </g>
+
+          <!-- 4. Condensation (Clouds) -->
+          <g class="hotspot" id="hs-4" transform="translate(400, 50)">
+            <circle r="28" class="hs-pulse" />
+            <circle r="18" class="hs-circle" />
+            <text y="0" class="hs-text">4</text>
+          </g>
+
+          <!-- 5. Precipitation (Rain) -->
+          <g class="hotspot" id="hs-5" transform="translate(420, 140)">
+            <circle r="28" class="hs-pulse" />
+            <circle r="18" class="hs-circle" />
+            <text y="0" class="hs-text">5</text>
+          </g>
+
+          <!-- 6. Runoff (Mountain Stream/Slope) -->
+          <g class="hotspot" id="hs-6" transform="translate(195, 275)">
+            <circle r="28" class="hs-pulse" />
+            <circle r="18" class="hs-circle" />
+            <text y="0" class="hs-text">6</text>
+          </g>
+
+          <!-- 7. Infiltration (Soil Surface Entry) -->
+          <g class="hotspot" id="hs-7" transform="translate(340, 310)">
+            <circle r="28" class="hs-pulse" />
+            <circle r="18" class="hs-circle" />
+            <text y="0" class="hs-text">7</text>
+          </g>
+
+          <!-- 8. Groundwater Storage (Aquifer deep down) -->
+          <g class="hotspot" id="hs-8" transform="translate(180, 450)">
+            <circle r="28" class="hs-pulse" />
+            <circle r="18" class="hs-circle" />
+            <text y="0" class="hs-text">8</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    
+    <!-- 2. คอลัมน์ขวา: แผงควบคุมและรายละเอียดการเรียนรู้ -->
+    <div class="control-sidebar">
+      
+      <!-- แผงจำลองข้อมูลเชิงเทคนิค (Environmental Controls) -->
+      <div class="panel-card">
+        <h3>⚙️ แผงจำลองปัจจัยทางอุณหภูมิและมนุษย์</h3>
+        
+        <!-- Heat control -->
+        <div class="control-group">
+          <div class="control-label">
+            <span>ระดับความร้อนดวงอาทิตย์ / โลกร้อน</span>
+            <span class="control-status" id="heatVal">ปกติ (50%)</span>
+          </div>
+          <input type="range" min="0" max="100" value="50" class="slider-input" id="heatSlider">
+        </div>
+        
+        <!-- Forest switch -->
+        <div class="switch-container">
+          <div class="control-label" style="margin-bottom:0; flex-direction:column;">
+            <span>การคงอยู่ของผืนป่า (Forest Cover)</span>
+            <span class="control-status" id="forestStatus">ป่าไม้อุดมสมบูรณ์</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="forestSwitch" checked>
+            <span class="slider-switch"></span>
+          </label>
+        </div>
+        
+        <!-- Urbanization switch -->
+        <div class="switch-container">
+          <div class="control-label" style="margin-bottom:0; flex-direction:column;">
+            <span>การขยายตัวของเมือง (Urbanization)</span>
+            <span class="control-status" id="urbanStatus">ไม่มีเมืองคอนกรีต</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="urbanSwitch">
+            <span class="slider-switch"></span>
+          </label>
+        </div>
+        
+        <!-- Groundwater Extraction switch -->
+        <div class="switch-container">
+          <div class="control-label" style="margin-bottom:0; flex-direction:column;">
+            <span>สูบน้ำบาดาลขึ้นมาใช้ (GW Extraction)</span>
+            <span class="control-status" id="extractionStatus">ปิดการสูบน้ำ</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="extractionSwitch">
+            <span class="slider-switch"></span>
+          </label>
+        </div>
+      </div>
+      
+      <!-- การ์ดแสดงรายละเอียดหัวข้อที่คลิก (Interactive Explanations) -->
+      <div class="panel-card">
+        <div class="info-display" id="infoPanel">
+          <div class="info-header">
+            <div>
+              <div class="info-title-th" id="infoTh">การระเหย</div>
+              <div class="info-title-en" id="infoEn">Evaporation</div>
+            </div>
+            <span class="info-badge" id="infoIndex">จุดที่ 1 / 8</span>
+          </div>
+          <div class="info-body" id="infoDesc">
+            กระบวนการที่น้ำในสถานะของเหลวตามแหล่งน้ำผิวดิน เช่น มหาสมุทร แม่น้ำ ทะเลสาบ ได้รับพลังงานความร้อนจากดวงอาทิตย์จนโมเลกุลมีพลังงานจลน์สูงพอที่จะหลุดออกและเปลี่ยนสถานะเป็นแก๊สหรือไอน้ำ (Water Vapor) ลอยขึ้นสู่บรรยากาศ
+          </div>
+          <div class="info-mechanism" id="infoMech">
+            <strong>กลไกทางวิทยาศาสตร์:</strong> พลังงานความร้อนทำลายพันธะไฮโดรเจน (Hydrogen bonds) ระหว่างโมเลกุลของน้ำ ทำให้โมเลกุลน้ำเคลื่อนที่อย่างรวดเร็วจนแยกตัวออกจากกันและกลายเป็นก๊าซในที่สุด
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+
+  <!-- ส่วนท้าย -->
+  <footer>
+    <p>© 2026 Interactive Hydrological Simulator - พัฒนาขึ้นโดยอ้างอิงข้อมูลจากหน่วยงานอุตุนิยมวิทยาและ USGS</p>
+  </footer>
+
+  <script>
+    // ข้อมูลจำลองความรู้ 8 กระบวนการหลักของวัฏจักรน้ำ
+    const hotspotsData = {
+      1: {
+        th: "การระเหย",
+        en: "Evaporation",
+        desc: "กระบวนการที่น้ำในสถานะของเหลวตามแหล่งน้ำผิวดิน เช่น มหาสมุทร แม่น้ำ ทะเลสาบ ได้รับพลังงานความร้อนจากดวงอาทิตย์จนโมเลกุลมีพลังงานจลน์สูงพอที่จะหลุดออกและเปลี่ยนสถานะเป็นแก๊สหรือไอน้ำ (Water Vapor) ลอยขึ้นสู่ชั้นบรรยากาศ",
+        mech: "พลังงานความร้อนทำลายพันธะไฮโดรเจน (Hydrogen bonds) ระหว่างโมเลกุลของน้ำ ทำให้โมเลกุลน้ำเคลื่อนที่อย่างรวดเร็วจนแยกตัวออกจากกันและกลายเป็นก๊าซในที่สุด"
+      },
+      2: {
+        th: "การคายน้ำของพืช",
+        en: "Transpiration",
+        desc: "กระบวนการที่พืชดึงน้ำและแร่ธาตุขึ้นมาจากดินผ่านระบบราก จากนั้นน้ำจะเดินทางผ่านลำต้นไปยังใบ และระเหยออกสู่ชั้นบรรยากาศในรูปของไอน้ำผ่านทาง ปากใบ (Stomata) ที่มีขนาดเล็กมาก",
+        mech: "การคายน้ำช่วยสร้างแรงดึงจากการคายน้ำ (Transpiration pull) ซึ่งทำหน้าที่ลำเลียงน้ำและแร่ธาตุต้านแรงโน้มถ่วงขึ้นสู่ยอดพืช และช่วยลดอุณหภูมิของใบในวันแดดจัด"
+      },
+      3: {
+        th: "การระเหยคายน้ำ",
+        en: "Evapotranspiration",
+        desc: "ผลรวมของปริมาณน้ำทั้งหมดที่สูญเสียไปในรูปของไอน้ำสู่บรรยากาศ โดยเกิดจากกระบวนการระเหย (Evaporation) จากดินและแหล่งน้ำผิวดิน ร่วมกับการคายน้ำ (Transpiration) ของพืชพรรณที่ขึ้นปกคลุมดินในบริเวณนั้นๆ",
+        mech: "เป็นตัวแปรสำคัญในระบบนิเวศและเกษตรกรรมเพื่อประเมินความจำเป็นในการชลประทานและการหมุนเวียนน้ำจืดในท้องถิ่น"
+      },
+      4: {
+        th: "การควบแน่น",
+        en: "Condensation",
+        desc: "กระบวนการที่ไอน้ำในชั้นบรรยากาศลอยสูงขึ้นและเจอมวลอากาศเย็น ทำให้สูญเสียพลังงานความร้อนและเปลี่ยนสถานะกลับเป็นละอองน้ำหรือผลึกน้ำแข็งขนาดเล็ก ละอองน้ำเหล่านี้จะเกาะกลุ่มรอบฝุ่นผงในอากาศ (Condensation Nuclei) กลายเป็นเมฆและหมอก",
+        mech: "เกิดขึ้นเมื่อความชื้นสัมพัทธ์ในอากาศสูงถึง 100% หรืออุณหภูมิลดลงต่ำกว่าจุดน้ำค้าง (Dew Point) ไอน้ำจะคายความร้อนแฝง (Latent heat) ออกมาและควบแน่น"
+      },
+      5: {
+        th: "หยาดน้ำฟ้า",
+        en: "Precipitation",
+        desc: "กระบวนการที่ละอองน้ำหรือเกล็ดน้ำแข็งในเมฆรวมตัวกันหนาแน่นจนมีน้ำหนักมากเกินกว่าที่กระแสอากาศจะพยุงไว้ได้ จึงตกลงสู่พื้นผิวโลกตามแรงโน้มถ่วง ซึ่งเกิดขึ้นในรูปของเหลว เช่น ฝน (Rain) หรือของแข็ง เช่น หิมะ (Snow) และลูกเห็บ (Hail)",
+        mech: "เกิดจากปฏิกิริยาการชนและรวมตัวกัน (Coalescence) ของละอองน้ำในเขตร้อน หรือผ่าน Bergeron process ในเขตหนาวซึ่งคริสตัลน้ำแข็งเติบโตโดยจับไอน้ำโดยรอบ"
+      },
+      6: {
+        th: "การไหลบ่าบนผิวดิน",
+        en: "Surface Runoff",
+        desc: "น้ำจากหยาดน้ำฟ้าที่ตกลงมาสู่ผิวดินแต่ไม่สามารถซึมลงสู่ใต้ดินได้ (เนื่องจากดินอิ่มตัวหรือพื้นผิวทึบน้ำ) น้ำจะไหลไหลบ่าไปตามความลาดชันของภูมิประเทศ ลงสู่แม่น้ำ ลำธาร และกลับคืนสู่ทะเลหรือมหาสมุทร",
+        mech: "เกิดขึ้นเมื่ออัตราหยาดน้ำฟ้าตกสูงกว่าอัตราการซึมน้ำของดิน (Infiltration rate) ส่งผลให้น้ำท่วมผิวดินและกัดเซาะหน้าดินไหลลงสู่ลุ่มน้ำต่ำกว่าตามแรงโน้มถ่วง"
+      },
+      7: {
+        th: "การซึมลงใต้ดิน",
+        en: "Infiltration",
+        desc: "กระบวนการที่น้ำผิวดินหรือน้ำฝนซึมผ่านหน้าดิน รูพรุน และรอยแตกของหินลึกลงสู่ชั้นใต้ดินตามแรงโน้มถ่วง อัตราการซึมขึ้นกับประเภทดิน (ดินทรายซึมเร็ว ดินเหนียวซึมช้า) และพืชคลุมดิน",
+        mech: "พืชคลุมดินจะช่วยลดแรงกระแทกของหยดฝนและชะลอการไหลของน้ำผิวดิน ทำให้น้ำมีเวลาซึมผ่านรูพรุนของดินลงไปได้นานขึ้นและป้องกันน้ำท่วมขังรวดเร็ว"
+      },
+      8: {
+        th: "แหล่งสะสมน้ำใต้ดิน / น้ำบาดาล",
+        en: "Groundwater Storage / Aquifer",
+        desc: "น้ำที่ซึมลึกลงไปสะสมอยู่ในชั้นหินอุ้มน้ำ (Aquifer) ซึ่งเป็นโพรงหรือช่องว่างระหว่างอนุภาคของดิน ทราย และรอยแตกหินใต้ดิน น้ำใต้ดินจะเคลื่อนตัวช้าๆ เพื่อไปหล่อเลี้ยงตาน้ำ แม่น้ำ หรือคืนกลับสู่มหาสมุทร",
+        mech: "น้ำใต้ดินทำหน้าที่พยุงแผ่นดินไม่ให้ทรุดตัว และเป็นแหล่งกักเก็บน้ำจืดที่ใหญ่ที่สุดบนบก การเคลื่อนตัวของน้ำบาดาลขึ้นกับความดันชลศาสตร์และสัมประสิทธิ์การซึมผ่านของชั้นหิน"
+      }
+    };
+
+    // State Variables
+    let currentHotspot = 1;
+    let theme = 'dark';
+    let heatLevel = 50;
+    let isForest = true;
+    let isUrban = false;
+    let isExtraction = false;
+
+    // DOM Elements
+    const bodyEl = document.body;
+    const themeBtn = document.getElementById('themeBtn');
+    const heatSlider = document.getElementById('heatSlider');
+    const heatVal = document.getElementById('heatVal');
+    const forestSwitch = document.getElementById('forestSwitch');
+    const forestStatus = document.getElementById('forestStatus');
+    const urbanSwitch = document.getElementById('urbanSwitch');
+    const urbanStatus = document.getElementById('urbanStatus');
+    const extractionSwitch = document.getElementById('extractionSwitch');
+    const extractionStatus = document.getElementById('extractionStatus');
+
+    const infoPanel = document.getElementById('infoPanel');
+    const infoTh = document.getElementById('infoTh');
+    const infoEn = document.getElementById('infoEn');
+    const infoIndex = document.getElementById('infoIndex');
+    const infoDesc = document.getElementById('infoDesc');
+    const infoMech = document.getElementById('infoMech');
+
+    // SVG elements
+    const skyStop0 = document.getElementById('skyStop0');
+    const skyStop1 = document.getElementById('skyStop1');
+    const skyStop2 = document.getElementById('skyStop2');
+    const sunEl = document.getElementById('sun');
+    const cloudBody = document.getElementById('cloudBody');
+    const forestGroup = document.getElementById('forestGroup');
+    const soilSurfaceGreen = document.getElementById('soilSurfaceGreen');
+    const soilSurfaceBald = document.getElementById('soilSurfaceBald');
+    const urbanGroup = document.getElementById('urbanGroup');
+    const runoffGroup = document.getElementById('runoffGroup');
+    const infilText = document.getElementById('infilText');
+    const aquiferWater = document.getElementById('aquiferWater');
+    const wellStructure = document.getElementById('wellStructure');
+    const subsidenceWarning = document.getElementById('subsidenceWarning');
+    const saltwaterWarning = document.getElementById('saltwaterWarning');
+    const transArrows = document.getElementById('transArrows');
+    const rainGroup = document.getElementById('rainGroup');
+
+    // Hotspot Click Event Registration
+    document.querySelectorAll('.hotspot').forEach(hs => {
+      hs.addEventListener('click', function() {
+        const id = parseInt(this.id.split('-')[1]);
+        selectHotspot(id);
+      });
+    });
+
+    function selectHotspot(id) {
+      document.querySelectorAll('.hotspot').forEach(hs => hs.classList.remove('active'));
+      document.getElementById(`hs-${id}`).classList.add('active');
+      currentHotspot = id;
+      
+      // Update Info display with fade effect
+      infoPanel.style.opacity = 0.3;
+      setTimeout(() => {
+        const data = hotspotsData[id];
+        infoTh.textContent = data.th;
+        infoEn.textContent = data.en;
+        infoIndex.textContent = `จุดที่ ${id} / 8`;
+        infoDesc.textContent = data.desc;
+        infoMech.innerHTML = `<strong>กลไกทางวิทยาศาสตร์:</strong> ${data.mech}`;
+        infoPanel.style.opacity = 1;
+      }, 150);
+    }
+
+    // Solar Heat Slider Control
+    heatSlider.addEventListener('input', function() {
+      heatLevel = this.value;
+      updateSimulation();
+    });
+
+    // Forest Switch
+    forestSwitch.addEventListener('change', function() {
+      isForest = this.checked;
+      updateSimulation();
+    });
+
+    // Urbanization Switch
+    urbanSwitch.addEventListener('change', function() {
+      isUrban = this.checked;
+      updateSimulation();
+    });
+
+    // Extraction Switch
+    extractionSwitch.addEventListener('change', function() {
+      isExtraction = this.checked;
+      updateSimulation();
+    });
+
+    // Light/Dark Theme Switch
+    themeBtn.addEventListener('click', function() {
+      if (document.documentElement.getAttribute('data-theme') === 'light') {
+        document.documentElement.removeAttribute('data-theme');
+        theme = 'dark';
+        this.innerHTML = '☀️ สลับโหมดสว่าง';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        theme = 'light';
+        this.innerHTML = '🌙 สลับโหมดมืด';
+      }
+      updateSimulation();
+    });
+
+    function updateSimulation() {
+      // 1. Update Heat Values / Sky colors
+      heatVal.textContent = `${heatLevel}% (${heatLevel > 75 ? 'ร้อนจัด/ภัยแล้ง' : heatLevel < 25 ? 'เย็นตัว/แดดอ่อน' : 'ปกติ'})`;
+      
+      let skyColor0, skyColor1, skyColor2;
+      let sunRadius = 32 + (heatLevel - 50) * 0.2;
+      let sunColor = "#f59e0b";
+      
+      // Interpolate colors based on heat level
+      if (theme === 'dark') {
+        // Dark mode sky: deep navy to dark slate
+        if (heatLevel <= 50) {
+          skyColor0 = "#0f172a";
+          skyColor1 = "#1e293b";
+          skyColor2 = "#334155";
+        } else {
+          // Dark mode + Global warming = hot red/orange sky
+          let ratio = (heatLevel - 50) / 50;
+          skyColor0 = interpolateColor("#0f172a", "#451a03", ratio);
+          skyColor1 = interpolateColor("#1e293b", "#7c2d12", ratio);
+          skyColor2 = interpolateColor("#334155", "#9a3412", ratio);
+          sunColor = interpolateColor("#f59e0b", "#f97316", ratio);
+        }
+      } else {
+        // Light mode sky: sky blue to sunset orange/red
+        if (heatLevel <= 50) {
+          let ratio = heatLevel / 50;
+          skyColor0 = interpolateColor("#bae6fd", "#7dd3fc", ratio);
+          skyColor1 = interpolateColor("#e0f2fe", "#bae6fd", ratio);
+          skyColor2 = interpolateColor("#f0f9ff", "#e0f2fe", ratio);
+        } else {
+          let ratio = (heatLevel - 50) / 50;
+          skyColor0 = interpolateColor("#7dd3fc", "#fdba74", ratio);
+          skyColor1 = interpolateColor("#bae6fd", "#fed7aa", ratio);
+          skyColor2 = interpolateColor("#e0f2fe", "#ffedd5", ratio);
+          sunColor = interpolateColor("#f59e0b", "#ef4444", ratio);
+        }
+      }
+      
+      skyStop0.setAttribute('stop-color', skyColor0);
+      skyStop1.setAttribute('stop-color', skyColor1);
+      skyStop2.setAttribute('stop-color', skyColor2);
+      sunEl.setAttribute('r', sunRadius);
+      sunEl.setAttribute('fill', sunColor);
+
+      // Cloud color change under high heat (dark storm cloud)
+      if (heatLevel > 70) {
+        cloudBody.setAttribute('fill', '#475569'); // Dark gray storm clouds
+      } else if (heatLevel < 30) {
+        cloudBody.setAttribute('fill', '#f8fafc'); // Light pure cloud
+      } else {
+        cloudBody.setAttribute('fill', '#ffffff'); // Normal white
+      }
+
+      // Dynamic Evaporation Line Animation Speed & Opacity
+      const evapLines = document.querySelectorAll('.evap-line');
+      evapLines.forEach(line => {
+        let speed = 4 - (heatLevel / 30); // 0 -> 4s, 100 -> 0.6s
+        speed = Math.max(0.6, speed);
+        line.style.animation = `floatUp ${speed}s infinite linear`;
+        // Higher heat -> more dense/visible vapor
+        line.setAttribute('stroke-width', 2 + (heatLevel / 35));
+        line.setAttribute('opacity', 0.2 + (heatLevel / 120));
+      });
+
+      // Precipitation (Rain) Control
+      // Higher heat -> thicker storm clouds -> heavy precipitation
+      if (heatLevel > 70) {
+        rainGroup.setAttribute('opacity', 0.95);
+        document.querySelectorAll('.rain-drop').forEach(drop => {
+          drop.style.animationDuration = '0.7s'; // Falls very fast
+          drop.setAttribute('stroke-width', 3);
+          drop.setAttribute('stroke', '#2563eb');
+        });
+      } else if (heatLevel < 20) {
+        rainGroup.setAttribute('opacity', 0.1); // Barely raining
+      } else {
+        rainGroup.setAttribute('opacity', 0.6); // Normal rain
+        document.querySelectorAll('.rain-drop').forEach(drop => {
+          drop.style.animationDuration = '1.5s';
+          drop.setAttribute('stroke-width', 2);
+          drop.setAttribute('stroke', '#3b82f6');
+        });
+      }
+
+      // 2. Deforestation (Forest On/Off)
+      if (isForest) {
+        forestStatus.textContent = "ป่าไม้อุดมสมบูรณ์";
+        forestStatus.style.color = "";
+        forestGroup.style.opacity = 1;
+        soilSurfaceGreen.style.opacity = 1;
+        soilSurfaceBald.style.opacity = 0;
+        transArrows.style.opacity = 0.8;
+      } else {
+        forestStatus.textContent = "ป่าไม้ถูกทำลาย (คายน้ำเป็นศูนย์)";
+        forestStatus.style.color = "#ef4444";
+        forestGroup.style.opacity = 0.1;
+        soilSurfaceGreen.style.opacity = 0;
+        soilSurfaceBald.style.opacity = 1;
+        transArrows.style.opacity = 0.05; // Drop transpiration to nearly 0
+      }
+
+      // 3. Urbanization (Concrete City On/Off)
+      if (isUrban) {
+        urbanStatus.textContent = "ขยายตัวเป็นเมืองคอนกรีต";
+        urbanStatus.style.color = "#a855f7";
+        urbanGroup.style.opacity = 1;
+        infilText.textContent = "Infiltration: BLOCKED";
+        infilText.setAttribute('fill', '#ef4444');
+        
+        // Block infiltration on the city slope (make arrows red and crossed)
+        document.querySelectorAll('.infil-arrow').forEach(arrow => {
+          arrow.setAttribute('stroke', '#ef4444');
+          arrow.setAttribute('stroke-dasharray', '1 4');
+        });
+
+        // Runoff is thick and flashing rapidly (Simulating Flash floods)
+        document.querySelectorAll('.runoff-arrow').forEach(arrow => {
+          arrow.setAttribute('stroke', '#f43f5e');
+          arrow.setAttribute('stroke-width', '7');
+          arrow.style.animation = 'dashFlow 0.8s infinite linear';
+        });
+      } else {
+        urbanStatus.textContent = "ไม่มีเมืองคอนกรีต";
+        urbanStatus.style.color = "";
+        urbanGroup.style.opacity = 0;
+        infilText.textContent = "Infiltration: OK";
+        infilText.setAttribute('fill', '#60a5fa');
+
+        document.querySelectorAll('.infil-arrow').forEach(arrow => {
+          arrow.setAttribute('stroke', '#60a5fa');
+          arrow.setAttribute('stroke-dasharray', '4 4');
+        });
+
+        // Normal runoff
+        document.querySelectorAll('.runoff-arrow').forEach(arrow => {
+          arrow.setAttribute('stroke', '#2563eb');
+          arrow.setAttribute('stroke-width', '4.5');
+          arrow.style.animation = 'dashFlow 2s infinite linear';
+        });
+      }
+
+      // Adjust infiltration based on both forest and urbanization
+      if (!isForest && !isUrban) {
+        infilText.textContent = "Infiltration: LOW (-80%)";
+        infilText.setAttribute('fill', '#f59e0b');
+        document.querySelectorAll('.infil-arrow').forEach(arrow => {
+          arrow.setAttribute('stroke', '#f59e0b');
+          arrow.setAttribute('stroke-dasharray', '2 6');
+        });
+      }
+
+      // 4. Groundwater Overextraction
+      if (isExtraction) {
+        extractionStatus.textContent = "กำลังสูบน้ำ (บาดาลลดตัว)";
+        extractionStatus.style.color = "#f43f5e";
+        wellStructure.style.opacity = 1;
+        
+        // Lower Aquifer Level
+        aquiferWater.setAttribute('d', 'M 0 500 L 0 420 Q 250 435 500 450 L 500 500 Z');
+        
+        // Trigger Warning labels
+        subsidenceWarning.style.opacity = 1;
+        saltwaterWarning.style.opacity = 1;
+      } else {
+        extractionStatus.textContent = "ปิดการสูบน้ำ";
+        extractionStatus.style.color = "";
+        wellStructure.style.opacity = 0;
+        
+        // Restore Aquifer level
+        aquiferWater.setAttribute('d', 'M 0 500 L 0 380 Q 250 395 500 420 L 500 500 Z');
+        
+        // Hide warning labels
+        subsidenceWarning.style.opacity = 0;
+        saltwaterWarning.style.opacity = 0;
+      }
+
+      // Overall Lab Status Text Update
+      const simStatus = document.getElementById('simStatus');
+      if (isExtraction || isUrban || !isForest || heatLevel > 75) {
+        simStatus.textContent = "⚠️ สภาพแวดล้อมเสียสมดุล";
+        simStatus.style.color = "#ef4444";
+      } else {
+        simStatus.textContent = "สถานะปกติ • พร้อมใช้งาน";
+        simStatus.style.color = "";
+      }
+    }
+
+    // Helper function to blend HEX colors
+    function interpolateColor(color1, color2, factor) {
+      if (arguments.length < 3) { factor = 0.5; }
+      let result = color1.slice(1).match(/.{2}/g).map((hex, i) => {
+        let v1 = parseInt(hex, 16);
+        let v2 = parseInt(color2.slice(1).match(/.{2}/g)[i], 16);
+        let diff = v2 - v1;
+        let newGrad = Math.round(v1 + diff * factor);
+        let hexOut = newGrad.toString(16);
+        return hexOut.length == 1 ? "0" + hexOut : hexOut;
+      });
+      return "#" + result.join("");
+    }
+
+    // Initialize Simulation Setup on page load
+    selectHotspot(1);
+    updateSimulation();
+
+  </script>
+</body>
+</html>
